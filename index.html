@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christopher &amp; Victoria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+/* ============================================================
+   EDIT EVERYTHING HERE — this is the only part you need to change.
+   ============================================================ */
+const CONFIG = {
+  draft: true,                     // true shows a "draft" ribbon. Set false before sharing.
+  names: { one: "Christopher", two: "Victoria", full: "Christopher Bolinger & Victoria Perko" },
+  dateISO: "2027-06-11T16:00:00",  // ceremony start, local time (time is a sample)
+  dateText: "Friday, June 11, 2027",
+  place: "Berks County, Pennsylvania",
+  heroPhoto: "photos/hero.jpg",     // header background photo
+  rsvpBy: "May 1, 2027",
+
+  // Paste your Google Apps Script web-app URL here (see SETUP.md). Empty = preview mode.
+  rsvpEndpoint: "",
+
+  story: [
+    "Write a few sentences about how you met here.",
+    "And maybe one about the proposal. Guests love that part."
+  ],
+
+  events: [
+    { time: "4:00 pm", title: "Ceremony", place: "Venue name", address: "Street, Town, PA", note: "Please arrive 20 minutes early." },
+    { time: "5:00 pm", title: "Cocktail hour", place: "Venue name", address: "", note: "" },
+    { time: "6:00 pm", title: "Dinner & dancing", place: "Venue name", address: "", note: "Until 11:00 pm." }
+  ],
+  dressCode: "Formal attire",
+
+  // Meal choices. Leave empty until the menu is set; guests can RSVP now and pick later.
+  // Example: { id: "beef", name: "Filet mignon", desc: "Red wine jus, roasted potatoes" }
+  meals: [],
+  maxExtraGuests: 4,               // how many people beyond the main guest one RSVP can add
+
+  // Photos: put image files in photos/engagement and photos/wedding, then list them here.
+  // Example: { src: "photos/engagement/01.jpg", alt: "Christopher and Victoria at the lake" }
+  engagementPhotos: [],
+  weddingPhotos: [],
+  weddingAlbumLink: "",            // optional: a shared Google Photos / photographer gallery link
+
+  travel: [
+    // { name: "Hotel name", detail: "Room block under Bolinger–Perko until Aug 1", link: "https://..." }
+  ],
+  registry: [
+    // { name: "Amazon", link: "https://..." }
+  ],
+  faq: [
+    { q: "Can I bring a guest?", a: "Your invitation lists everyone who's included. If you have questions, reach out to us directly." },
+    { q: "Are kids welcome?", a: "We'll update this soon." },
+    { q: "Can I change my RSVP?", a: "Yes. Submit the form again with the same email and we'll keep your latest answers." }
+  ],
+  contactEmail: ""                 // optional, shown in the footer
+};
+</script>
+
+<style>
+/* VOICE  tender, formal, unhurried — a lot of air
+   IDEA   a letterpress invitation suite: card stock, deep ink, a gold-foil wreath
+   PICTURE an evergreen botanical wreath around the monogram and date
+   COLOUR ivory stock, evergreen ink, champagne foil; at night, the same suite on deep green
+   TYPE   Cormorant Garamond for names and headings, Jost for small text
+   LAYOUT centred card hero, then calm single-column bands; RSVP in one column */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f8f4ea,#0f1a14);--card:light-dark(#fffdf8,#16241c);--ink:light-dark(#1f3829,#efe8d8);
+ --soft:light-dark(#5a6b5f,#b1bdb2);--gold:light-dark(#b08a46,#d9b977);--leaf:light-dark(#46745a,#86b394);
+ --leaf2:light-dark(#2f5640,#5f8f72);--rose:#d7a29c;--rose2:#b97a76;--bloom:#fbf6ec;
+ --line:light-dark(#e3dccb,#2a3b31);--band:light-dark(#eef0e4,#132019);
+ --moss:#1f3428;--moss2:#2c4a37;--mossInk:#f3ecdc;--script:"Great Vibes","Pinyon Script",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16.5px/1.65 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-family:var(--script);font-weight:400;font-size:clamp(48px,7vw,68px);line-height:1.1;text-align:center;margin-bottom:6px}
+h3{font-size:26px}
+a{color:inherit}
+.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.band{position:relative;overflow:hidden}
+.band.alt{background:var(--band)}
+.band.moss{background:radial-gradient(120% 90% at 50% 0%,var(--moss2),var(--moss) 70%);color:var(--mossInk);--ink:var(--mossInk);--soft:#c9cfbf;--line:rgba(243,236,220,.18);--card:rgba(255,255,255,.04)}
+.band>*{position:relative;z-index:1}
+.wrap{max-width:760px;margin:0 auto}
+.lede{text-align:center;color:var(--soft);margin:0 auto 36px;max-width:56ch}
+.orn{display:block;margin:0 auto 4px;width:190px;height:40px}
+
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:6px 22px;padding:10px 18px;flex-wrap:wrap;justify-content:center}
+nav .mono{font-family:"Cormorant Garamond",serif;font-size:22px;text-decoration:none;margin-right:auto}
+nav .links{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:center}
+nav .links a{text-decoration:none;font-size:14px;color:var(--soft);padding:8px 2px}
+nav .links a:hover{color:var(--ink)}
+@media(max-width:700px){nav .mono{display:none}nav .links{gap:0 14px}}
+
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:min(92vh,860px);display:grid;place-items:center;padding:40px 18px 56px;text-align:center;background:var(--band)}
+.hero .bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.hero>div:not(.bg){position:relative;z-index:1}
+.hero .bg img{width:100%;height:100%;object-fit:cover;object-position:62% 45%;display:block}
+.hero .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(16,32,22,.05),rgba(12,26,18,.55)),linear-gradient(180deg,rgba(12,26,18,.35),rgba(12,26,18,0) 35%,rgba(12,26,18,.5))}
+.vine{position:absolute;top:0;width:clamp(150px,24vw,300px);height:auto;z-index:0;pointer-events:none}
+.vine.l{left:0}.vine.r{right:0;transform:scaleX(-1)}
+.disc{position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--bg) 96%,transparent) 55%,color-mix(in srgb,var(--bg) 84%,transparent));backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(217,185,119,.35),0 24px 70px rgba(0,0,0,.35),0 0 90px rgba(255,236,180,.25)}
+.wreath{position:relative;width:min(560px,92vw);aspect-ratio:1}
+.wreath svg{position:absolute;inset:0;width:100%;height:100%}
+.wreath .txt{position:absolute;inset:17%;display:grid;place-content:center;gap:10px}
+.kicker{font-size:13px;letter-spacing:.04em;color:var(--soft)}
+.names{font-family:var(--script);font-size:clamp(40px,7.6vw,68px);font-weight:400;line-height:1.08}
+.amp{color:var(--gold);display:block;font-size:.6em;line-height:1}
+.when{font-family:"Cormorant Garamond",serif;font-size:clamp(19px,2.6vw,24px)}
+.where{font-size:14px;color:var(--soft)}
+.count{display:flex;gap:clamp(16px,4vw,34px);justify-content:center;margin:22px auto 0;width:fit-content;padding:12px clamp(20px,4vw,34px);border-radius:999px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(3px)}
+.count:empty{display:none}
+.count div{display:grid}
+.count b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(30px,5vw,42px);line-height:1;font-variant-numeric:tabular-nums}
+.count span{font-size:13px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 30px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:400 15px Jost,sans-serif;text-decoration:none;cursor:pointer;transition:.2s}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--bg)}
+.hero .btn{margin-top:22px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+.story p{font-family:"Cormorant Garamond",serif;font-size:clamp(20px,2.4vw,24px);line-height:1.5;text-align:center;margin:0 0 18px}
+
+.sched{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.sched li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.sched .t{font-family:"Cormorant Garamond",serif;font-size:28px;font-style:italic;color:var(--gold);white-space:nowrap;line-height:1.1}
+.sched p{margin:4px 0 0;color:var(--soft)}
+.dress{text-align:center;margin-top:30px;color:var(--soft)}
+.dress b{color:var(--ink);font-weight:400}
+@media(max-width:560px){.sched li{grid-template-columns:1fr;gap:2px}}
+
+form{display:grid;gap:22px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:clamp(22px,4vw,40px)}
+label,.lbl{display:block;font-size:14px;font-weight:400;margin-bottom:6px}
+.req{color:var(--gold)}
+input[type=text],input[type=email],select,textarea{width:100%;font:300 16px Jost,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:12px 14px;min-height:48px}
+textarea{min-height:90px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible,.choice input:focus-visible+span,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0}
+.choice span{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--line);border-radius:4px;cursor:pointer;text-align:center;padding:8px;font-family:"Cormorant Garamond",serif;font-size:20px;transition:.15s}
+.choice input:checked+span{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+@media(max-width:480px){.choices{grid-template-columns:1fr}}
+.guest{border:1px solid var(--line);border-radius:4px;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+.guest.solo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.guest .x{min-height:48px;width:48px;border:1px solid var(--line);background:none;color:var(--soft);border-radius:4px;cursor:pointer;font-size:20px}
+@media(max-width:600px){.guest,.guest.solo{grid-template-columns:1fr}.guest .x{width:100%}}
+.hint{font-size:13.5px;color:var(--soft);margin:6px 0 0}
+.menu-note{border-left:2px solid var(--gold);padding:4px 0 4px 14px;color:var(--soft);font-size:15px}
+.err{color:#b3412e;font-size:14px;min-height:1em;margin:0}
+.hp{position:absolute;left:-9999px}
+.thanks{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:48px 24px}
+.thanks h3{font-size:34px;margin-bottom:10px}
+[hidden]{display:none!important}
+.adds{display:grid;gap:12px}
+
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;max-width:1100px;margin:0 auto}
+.gallery button{padding:0;border:0;background:none;cursor:zoom-in;aspect-ratio:4/5;overflow:hidden;border-radius:3px}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.gallery button:hover img{transform:scale(1.03)}
+.empty{max-width:560px;margin:0 auto;text-align:center;border:1px dashed var(--line);border-radius:6px;padding:40px 24px;color:var(--soft)}
+.empty svg{width:70px;height:70px;color:var(--leaf);margin-bottom:10px}
+.center{text-align:center;margin-top:26px}
+
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,16,13,.94);display:grid;place-items:center;padding:56px 12px}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.lb button{position:absolute;background:none;border:0;color:#fff;font-size:34px;width:56px;height:56px;cursor:pointer}
+.lb .c{top:8px;right:8px}.lb .p{left:4px;top:50%;translate:0 -50%}.lb .n{right:4px;top:50%;translate:0 -50%}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.cards a,.cards div{display:block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px;text-decoration:none}
+.cards p{margin:6px 0 0;color:var(--soft);font-size:15px}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-family:"Cormorant Garamond",serif;font-size:22px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:32px;align-items:center}
+summary::after{content:"+";color:var(--gold);font-size:26px}
+details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;color:var(--soft)}
+footer{text-align:center;padding:56px 18px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+footer .names{font-size:52px;color:var(--ink);display:block;margin-bottom:6px}
+.ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3c2;box-shadow:0 0 6px 2px rgba(255,226,140,.9),0 0 18px 6px rgba(255,214,110,.35);opacity:0;pointer-events:none;z-index:0}
+@media(prefers-reduced-motion:no-preference){.ff{animation:fly var(--d) ease-in-out var(--w) infinite}}
+@media(prefers-reduced-motion:reduce){.ff{opacity:.6}}
+@keyframes fly{0%,100%{opacity:0;transform:translate(0,0)}20%{opacity:1}50%{opacity:.35;transform:translate(var(--x),var(--y))}75%{opacity:1}}
+form,.thanks{position:relative}
+.corner{position:absolute;width:110px;height:110px;pointer-events:none}
+.corner.tl{top:-18px;left:-18px}.corner.br{bottom:-18px;right:-18px;transform:rotate(180deg)}
+@media(max-width:600px){.corner{width:76px;height:76px}.corner.tl{top:-14px;left:-14px}.corner.br{bottom:-14px;right:-14px}}
+footer{background:var(--moss);color:#c9cfbf;border:0}footer .names{color:var(--mossInk)}
+.ribbon{position:fixed;bottom:14px;left:14px;z-index:30;background:var(--gold);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px}
+@media(prefers-reduced-motion:no-preference){.wreath svg .grow{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.6s ease-out .2s forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#14231a" flood-opacity=".3"/></filter>
+  <filter id="softL" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy=".8" stdDeviation=".9" flood-color="#14231a" flood-opacity=".22"/></filter>
+  <linearGradient id="gLeafA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a6347"/><stop offset=".55" stop-color="#5f8c69"/><stop offset="1" stop-color="#8fb394"/></linearGradient>
+  <linearGradient id="gLeafB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#284735"/><stop offset=".6" stop-color="#4a7256"/><stop offset="1" stop-color="#6e967a"/></linearGradient>
+  <radialGradient id="gEuc" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#bccdbf"/><stop offset=".6" stop-color="#8fa898"/><stop offset="1" stop-color="#6a8676"/></radialGradient>
+  <linearGradient id="gBlossom" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ecdcc9"/><stop offset=".5" stop-color="#fbf5ec"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+</defs></svg>
+
+<nav><div class="in">
+  <a class="mono" href="#top" id="navMono">C &amp; V</a>
+  <div class="links" id="navLinks">
+    <a href="#story">Our story</a><a href="#details">Details</a><a href="#rsvp">RSVP</a><a href="#photos">Photos</a>
+    <a href="#travel" data-opt="travel">Travel</a><a href="#registry" data-opt="registry">Registry</a><a href="#faq">FAQ</a>
+  </div>
+</div></nav>
+
+<header class="hero ffz" id="top">
+  <div class="bg" id="heroBg"></div>
+  <svg class="vine l" viewBox="0 0 300 300" aria-hidden="true"></svg><svg class="vine r" viewBox="0 0 300 300" aria-hidden="true"></svg>
+  <div>
+    <div class="wreath">
+      <div class="disc"></div>
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <circle class="grow" cx="200" cy="200" r="168" fill="none" stroke="var(--gold)" stroke-width="1"/>
+        <circle cx="200" cy="200" r="176" fill="none" stroke="var(--gold)" stroke-width=".5" opacity=".55"/>
+        <g id="green"></g><g id="flowers" filter="url(#soft)"></g>
+      </svg>
+      <div class="txt">
+        <div class="kicker">Together with their families</div>
+        <h1 class="names"><span id="n1">Christopher</span><span class="amp">&amp;</span><span id="n2">Victoria</span></h1>
+        <div class="when" id="when"></div>
+        <div class="where" id="where"></div>
+      </div>
+    </div>
+    <div class="count" id="count" aria-label="Countdown to the wedding"></div>
+    <a class="btn" href="#rsvp">RSVP</a>
+  </div>
+</header>
+
+<section class="band moss story ffz" id="story"><div class="wrap">
+  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+  <h2>Our story</h2>
+  <div id="storyText" style="margin-top:26px"></div>
+</div></section>
+
+<section class="band" id="details"><div class="wrap">
+  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+  <h2>The day</h2>
+  <p class="lede" id="dayLede"></p>
+  <ul class="sched" id="sched"></ul>
+  <p class="dress" id="dress"></p>
+</div></section>
+
+<section class="band alt" id="rsvp"><div class="wrap" style="max-width:640px">
+  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+  <h2>RSVP</h2>
+  <p class="lede" id="rsvpLede"></p>
+
+  <form id="form" novalidate>
+    <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
+    <div class="hp" aria-hidden="true"><label for="website">Leave empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div>
+      <span class="lbl">Will you be joining us? <span class="req">*</span></span>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="attending" value="yes"><span>Joyfully accepts</span></label>
+        <label class="choice"><input type="radio" name="attending" value="no"><span>Regretfully declines</span></label>
+      </div>
+    </div>
+    <div class="guest solo">
+      <div><label for="g0">Your full name <span class="req">*</span></label><input id="g0" type="text" autocomplete="name"></div>
+      <div><label for="email">Email <span class="req">*</span></label><input id="email" type="email" autocomplete="email"></div>
+      <div class="mealWrap" style="grid-column:1/-1"><label for="m0">Meal choice</label><select id="m0" class="meal"></select></div>
+    </div>
+
+    <div id="yesOnly" hidden>
+      <div class="adds" id="adds"></div>
+      <button type="button" class="btn ghost" id="addBtn" style="margin-top:12px">+ Add a guest from your invitation</button>
+      <p class="menu-note" id="menuNote" hidden style="margin-top:18px">We're still finalizing the menu. Send your RSVP now, and we'll let you know when it's time to pick meals.</p>
+      <div style="margin-top:22px"><label for="diet">Allergies or dietary needs</label><input id="diet" type="text" placeholder="For anyone in your party"></div>
+      <div style="margin-top:22px"><label for="song">A song that will get you on the dance floor</label><input id="song" type="text"></div>
+    </div>
+    <div><label for="note">A note for the couple</label><textarea id="note"></textarea></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" type="submit" id="send">Send RSVP</button>
+  </form>
+
+  <div class="thanks" id="thanks" hidden>
+    <h3 id="thxH">Thank you!</h3>
+    <p id="thxP" style="color:var(--soft);margin:0 0 22px"></p>
+    <button class="btn ghost" type="button" id="again">Edit or send another RSVP</button>
+  </div>
+</div></section>
+
+<section class="band" id="photos">
+  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+  <h2>Engagement photos</h2>
+  <p class="lede">A few favorites from our engagement session.</p>
+  <div id="engGal"></div>
+
+  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true" style="margin-top:80px"></svg>
+  <h2 id="wedding-photos">Wedding photos</h2>
+  <p class="lede">The day itself, once our photographer sends them over.</p>
+  <div id="wedGal"></div>
+</section>
+
+<section class="band moss ffz" id="travel" data-opt="travel"><div class="wrap">
+  <h2>Travel &amp; stay</h2><p class="lede">Places to stay near the venue.</p>
+  <div class="cards" id="travelList"></div>
+</div></section>
+
+<section class="band" id="registry" data-opt="registry"><div class="wrap">
+  <h2>Registry</h2><p class="lede">Your presence is the best gift. If you'd like to give something more, we're registered here.</p>
+  <div class="cards" id="regList"></div>
+</div></section>
+
+<section class="band moss ffz" id="faq"><div class="wrap">
+  <h2>Questions</h2>
+  <div id="faqList" style="margin-top:28px"></div>
+</div></section>
+
+<footer>
+  <span class="names" id="footNames"></span>
+  <span id="footDate"></span>
+  <p id="footContact"></p>
+</footer>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <img id="lbImg" alt="">
+  <button class="c" id="lbC" aria-label="Close">×</button>
+  <button class="p" id="lbP" aria-label="Previous">‹</button>
+  <button class="n" id="lbN" aria-label="Next">›</button>
+</div>
+
+<script>
+{
+const C = CONFIG, $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https:\/\//.test(u || "") ? u : "#";
+
+/* ---------- botanical library (watercolor style) ---------- */
+const NS = document.querySelector("svg defs");
+const PAL = {
+  blush: ["#a85f5b", "#d4908a", "#f0c4bc", "#fbe6e0", "#8e4a48"],
+  cream: ["#c9ad83", "#e8d6b6", "#f7eedd", "#fffbf3", "#b8966a"],
+  mauve: ["#8d5a66", "#b98390", "#dcb2ba", "#f3dde0", "#74424f"]
+};
+let defsHtml = "";
+for (const k in PAL) {
+  const [d, m, l, t, c] = PAL[k];
+  defsHtml += `<linearGradient id="gP-${k}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${d}"/><stop offset=".45" stop-color="${m}"/><stop offset=".85" stop-color="${l}"/><stop offset="1" stop-color="${t}"/></linearGradient>
+  <radialGradient id="gC-${k}" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="${c}"/><stop offset=".7" stop-color="${d}"/><stop offset="1" stop-color="${m}"/></radialGradient>`;
+  const petal = (sc, rot, op) => `<path d="M0 -1.5C-12 -3 -14.5 -18 -6 -21.5C-2 -23 2 -23 6 -21.5C14.5 -18 12 -3 0 -1.5Z" fill="url(#gP-${k})" stroke="${d}" stroke-width=".35" stroke-opacity=".55" opacity="${op}" transform="rotate(${rot}) scale(${sc})"/>`;
+  let g = `<g id="rose-${k}">`;
+  for (let i = 0; i < 9; i++) g += petal(1, i * 40, .96);
+  for (let i = 0; i < 7; i++) g += petal(.76, i * 51 + 22, 1);
+  for (let i = 0; i < 5; i++) g += petal(.52, i * 72 + 10, 1);
+  for (let i = 0; i < 4; i++) g += petal(.32, i * 90 + 40, 1);
+  g += `<circle r="4.2" fill="url(#gC-${k})"/><path d="M-2.6 1.2C-3.2-2 1-3.6 3-1.2C4.6 1 2.2 3.6-.4 3M-1 .4C-.6-1.2 1.4-1 1.2.6" fill="none" stroke="${m}" stroke-width=".6" stroke-linecap="round" opacity=".55"/></g>`;
+  defsHtml += g;
+  /* rosebud */
+  defsHtml += `<g id="bud-${k}"><path d="M0 0C-3 -2-3.5-6-2-9C-1-6 0-4 0-2C0-4 1-6 2-9C3.5-6 3-2 0 0Z" fill="#4a7256"/><path d="M0-4C-5-6-5.5-13-1.5-16.5C0-17.4 1-17.4 2-16.5C5.5-13 5-6 0-4Z" fill="url(#gP-${k})" stroke="${d}" stroke-width=".3"/><path d="M-1.5-14C0-12 1-9 .5-5.5" fill="none" stroke="${d}" stroke-width=".5" opacity=".6"/></g>`;
+}
+defsHtml += `<g id="leafA"><path d="M0 0C7-5.6 20-6.8 31 0C20 6.8 7 5.6 0 0Z" fill="url(#gLeafA)"/><path d="M1 0Q16-.9 29 0M8-.3l4-3.2M14-.5l4.5-3.4M20-.4l4-2.6M8 .3l4 3.2M14 .5l4.5 3.4M20 .4l4 2.6" fill="none" stroke="#d9e8d6" stroke-width=".45" stroke-opacity=".5"/></g>
+<g id="leafB"><path d="M0 0C7-5.6 20-6.8 31 0C20 6.8 7 5.6 0 0Z" fill="url(#gLeafB)"/><path d="M1 0Q16-.9 29 0M9-.3l4-3M16-.5l4-3M9 .3l4 3M16 .5l4 3" fill="none" stroke="#cfe0cc" stroke-width=".45" stroke-opacity=".45"/></g>
+<g id="euc"><path d="M0 0Q20-2.5 42 0" fill="none" stroke="#7d8f80" stroke-width=".9"/>${[6, 14, 22, 30, 37].map((x, i) => { const r = 5.2 - i * .55; return `<ellipse cx="${x}" cy="${-r * .75}" rx="${r * 1.15}" ry="${r * .8}" fill="url(#gEuc)" stroke="#5f7b6b" stroke-width=".3" opacity=".95" transform="rotate(-18 ${x} ${-r * .75})"/><ellipse cx="${x + 2}" cy="${r * .75}" rx="${r * 1.15}" ry="${r * .8}" fill="url(#gEuc)" stroke="#5f7b6b" stroke-width=".3" opacity=".95" transform="rotate(18 ${x + 2} ${r * .75})"/>`; }).join("")}<ellipse cx="43" cy="0" rx="2.6" ry="2.3" fill="url(#gEuc)"/></g>
+<g id="fern"><path d="M0 0Q22-1.5 44 0" fill="none" stroke="#3f6449" stroke-width=".7"/>${Array.from({ length: 9 }, (_, i) => { const x = 4 + i * 4.6, s = 1 - i * .08; return `<path d="M${x} 0q3-${5 * s} ${7 * s}-${6 * s}q-2 ${3 * s}-${7 * s} ${6 * s}zM${x} 0q3 ${5 * s} ${7 * s} ${6 * s}q-2-${3 * s}-${7 * s}-${6 * s}z" fill="#4f7a5c"/>`; }).join("")}</g>
+<g id="blossom">${[0, 72, 144, 216, 288].map(r => `<path d="M0 0C-5.2-2.5-5.6-9.2 0-10.6C5.6-9.2 5.2-2.5 0 0Z" fill="url(#gBlossom)" stroke="#d8c3ad" stroke-width=".3" transform="rotate(${r})"/>`).join("")}<circle r="2" fill="#d8b25a"/>${[0, 72, 144, 216, 288].map(r => `<circle cx="0" cy="-3.2" r=".55" fill="#a8813a" transform="rotate(${r + 36})"/>`).join("")}</g>
+<g id="bb"><path d="M0 0Q4-8 2-16M0 0Q-5-6-9-11M1-7Q6-10 9-14M-4-5Q-3-11-5-15" fill="none" stroke="#8aa08f" stroke-width=".45"/>${[[2, -16], [-9, -11], [9, -14], [-5, -15], [4, -18], [-1, -19], [11, -11], [-11, -14], [6, -12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fffdf8" stroke="#d9d2c4" stroke-width=".25"/>`).join("")}</g>`;
+NS.insertAdjacentHTML("beforeend", defsHtml);
+
+const U = (id, x, y, rot = 0, s = 1) => `<use href="#${id}" transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) rotate(${(+rot).toFixed(0)}) scale(${(+s).toFixed(2)})"/>`;
+const at = (a, r) => { const t = a * Math.PI / 180; return [200 + r * Math.cos(t), 200 + r * Math.sin(t)]; };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* greenery ring */
+let G = `<circle cx="200" cy="200" r="171" fill="none" stroke="#5b7a62" stroke-width="1.1" opacity=".8"/>`;
+for (let i = 0; i < 64; i++) {
+  const a = i * 5.625 + rnd() * 3, out = i % 2, r = 171 + (out ? 2 : -2);
+  const [x, y] = at(a, r);
+  G += U(i % 3 ? "leafA" : "leafB", x, y, a + 90 + (out ? -34 : 34) + (rnd() * 14 - 7), .42 + rnd() * .22);
+}
+for (const a of [82, 160, 280, 330]) { const [x, y] = at(a, 172); G += U("euc", x, y, a + 90, .55); }
+$("#green").innerHTML = `<g filter="url(#softL)">${G}</g>`;
+
+/* two flower clusters, Canva style: heavy top-left, lighter bottom-right */
+const cluster = (A, k) => {
+  let o = "", p = (da, dr) => at(A + da, 171 + dr);
+  const greens = [["euc", -24, 2, -90, 1.05], ["euc", 24, -2, 90, 1.05], ["fern", -16, 8, -100, .95], ["fern", 18, -8, 80, .9],
+                  ["leafB", -10, 16, -60, .75], ["leafA", 12, 16, 60, .7], ["leafA", -6, -18, -130, .7], ["leafB", 8, -16, 130, .65],
+                  ["euc", -4, 20, 0, .8], ["euc", 4, -22, 180, .75]];
+  greens.forEach(([id, da, dr, rot, s]) => { const [x, y] = p(da * k, dr); o += U(id, x, y, A + rot, s * k); });
+  [[-20, -6], [22, 6], [-2, 22]].forEach(([da, dr]) => { const [x, y] = p(da * k, dr); o += U("bb", x, y, A + 90 + da * 3, .9 * k); });
+  const flowers = [["bud-blush", -17, -3, -70, .95], ["bud-cream", 18, 4, 100, .85],
+    ["rose-cream", -9, 6, 10, 1.0], ["rose-mauve", 9, -5, 40, .78], ["rose-blush", 0, 0, 0, 1.38],
+    ["rose-cream", 13, 9, 70, .6], ["blossom", -14, -13, 0, .8], ["blossom", 4, 19, 30, .9], ["blossom", 19, -7, 15, .7], ["blossom", -21, 9, 50, .65]];
+  flowers.forEach(([id, da, dr, rot, s]) => { const [x, y] = p(da * k, dr * k); o += U(id, x, y, A + rot, s * k); });
+  return o;
+};
+let F = cluster(218, 1) + cluster(36, .78);
+[[300, 0], [128, 0], [332, 4], [104, -3]].forEach(([a, dr], i) => { const [x, y] = at(a, 171 + dr); F += U(i % 2 ? "bb" : "blossom", x, y, a + 90, i % 2 ? .7 : .6); });
+$("#flowers").innerHTML = F;
+
+const leaf = (x, y, rot, s, fill) => U(/2f5640|leaf2/.test(fill) ? "leafB" : "leafA", x, y, rot, s * .85);
+const rose = (x, y, s) => `<g filter="url(#soft)">${U("rose-blush", x, y, 0, s * .62)}</g>`;
+const bloom = (x, y, s) => U("blossom", x, y, 0, s * .75);
+/* section flourish: a stem with leaves and a rose in the middle */
+const orn = (() => { let o = `<path d="M8 22C50 6 70 34 95 20C120 6 140 34 182 18" fill="none" stroke="var(--gold)" stroke-width="1.2"/>`;
+  for (let i = 0; i < 8; i++) { const x = 18 + i * 21 + (i > 3 ? 14 : 0) - (i > 3 ? 0 : 6); if (Math.abs(x - 95) < 16) continue; const y = 20 + Math.sin(x / 14) * 7; o += leaf(x, y, (i % 2 ? -40 : 140) + (x > 95 ? 180 : 0), .62, i % 2 ? "var(--leaf)" : "var(--leaf2)"); }
+  return o + rose(95, 20, .82) + bloom(72, 15, .7) + bloom(118, 26, .7); })();
+document.querySelectorAll(".orn").forEach(s => s.innerHTML = orn);
+/* hanging vines from the top corners of the hero */
+const vine = (() => { let v = "", pts = [];
+  for (let t = 0; t <= 1.0001; t += .04) { const x = 300 * (1 - t) ** 3 * 0 + 3 * (1 - t) ** 2 * t * 140 + 3 * (1 - t) * t * t * 40 + t ** 3 * 70, y = 3 * (1 - t) ** 2 * t * 20 + 3 * (1 - t) * t * t * 120 + t ** 3 * 280; pts.push([x, y]); }
+  v += `<path d="M${pts.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L")}" fill="none" stroke="#3b5f48" stroke-width="2"/>`;
+  pts.forEach(([x, y], i) => { if (i % 1 === 0 && i > 0) v += leaf(x, y, (i % 2 ? 20 : 160) + i * 4, .9 - i * .015, i % 3 ? "#4f7d61" : "#2f5640"); });
+  const p2 = []; for (let t = 0; t <= 1.0001; t += .06) p2.push([240 * (1 - t) + 110 * t + Math.sin(t * 5) * 14, 160 * t * t]);
+  v += `<path d="M0 6C80 20 160 4 300 2" fill="none" stroke="#3b5f48" stroke-width="2.4"/>`;
+  for (let x = 10; x < 300; x += 18) v += leaf(x, 8 + Math.sin(x / 30) * 5, x % 36 ? 60 : 120, .8, x % 54 ? "#4f7d61" : "#2f5640");
+  [[pts[6], .9], [pts[14], .75], [pts[22], .6]].forEach(([p, s]) => v += rose(p[0].toFixed(1), p[1].toFixed(1), s));
+  [[180, 12], [96, 26], [pts[10][0] + 8, pts[10][1]], [pts[18][0] - 6, pts[18][1]]].forEach(([x, y]) => v += bloom(x.toFixed ? x.toFixed(1) : x, y.toFixed ? y.toFixed(1) : y, .9));
+  return v; })();
+document.querySelectorAll(".vine").forEach(s => s.innerHTML = vine);
+/* corner sprigs on the RSVP card */
+const corner = (() => { let c = `<path d="M10 10C30 12 48 22 64 40M10 10C12 30 22 48 40 64" fill="none" stroke="var(--gold)" stroke-width="1"/>`;
+  [[26, 12, 20], [44, 22, 32], [12, 26, 70], [22, 44, 58]].forEach(([x, y, r], i) => c += leaf(x, y, r + (i % 2 ? 0 : 180), .7, i % 2 ? "var(--leaf)" : "var(--leaf2)"));
+  return c + rose(14, 14, .9) + bloom(30, 30, .6); })();
+document.querySelectorAll(".corner").forEach(s => s.innerHTML = corner);
+/* fireflies */
+document.querySelectorAll(".ffz").forEach(sec => {
+  const n = sec.id === "top" ? 26 : 14;
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement("i"); f.className = "ff";
+    f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--d:${(6 + Math.random() * 8).toFixed(1)}s;--w:${(-Math.random() * 10).toFixed(1)}s;--x:${(Math.random() * 80 - 40).toFixed(0)}px;--y:${(Math.random() * 60 - 40).toFixed(0)}px;transform:scale(${(.5 + Math.random() * .8).toFixed(2)})`;
+    sec.prepend(f);
+  }
+});
+
+/* text */
+if (C.heroPhoto) $("#heroBg").innerHTML = `<img src="${esc(C.heroPhoto)}" alt="">`;
+$("#n1").textContent = C.names.one; $("#n2").textContent = C.names.two;
+$("#navMono").textContent = `${C.names.one[0]} & ${C.names.two[0]}`;
+document.title = `${C.names.one} & ${C.names.two}`;
+$("#when").textContent = C.dateText; $("#where").textContent = C.place;
+$("#storyText").innerHTML = C.story.map(p => `<p>${esc(p)}</p>`).join("");
+$("#dayLede").textContent = `${C.dateText} · ${C.place}`;
+$("#sched").innerHTML = C.events.map(e => `<li><div class="t">${esc(e.time)}</div><div><h3>${esc(e.title)}</h3>
+  <p>${esc(e.place)}${e.address ? " · " + esc(e.address) : ""}</p>${e.note ? `<p>${esc(e.note)}</p>` : ""}</div></li>`).join("");
+$("#dress").innerHTML = C.dressCode ? `Dress code: <b>${esc(C.dressCode)}</b>` : "";
+$("#rsvpLede").textContent = `Kindly reply by ${C.rsvpBy}.`;
+$("#footNames").textContent = `${C.names.one} & ${C.names.two}`;
+$("#footDate").textContent = C.dateText;
+$("#footContact").textContent = C.contactEmail ? `Questions? ${C.contactEmail}` : "";
+if (C.draft) document.body.insertAdjacentHTML("beforeend", `<div class="ribbon">Draft — sample details</div>`);
+
+/* countdown */
+const target = new Date(C.dateISO).getTime();
+const tick = () => {
+  const d = target - Date.now();
+  if (!(d > 0)) { $("#count").innerHTML = isNaN(target) ? "" : `<div><b>Just married</b></div>`; return; }
+  const u = [["days", 864e5], ["hours", 36e5], ["minutes", 6e4]];
+  let r = d;
+  $("#count").innerHTML = u.map(([n, ms]) => { const v = Math.floor(r / ms); r -= v * ms; return `<div><b>${v}</b><span>${n}</span></div>`; }).join("");
+};
+tick(); setInterval(tick, 30000);
+
+/* optional sections */
+const opt = { travel: C.travel, registry: C.registry };
+for (const k in opt) if (!opt[k].length) document.querySelectorAll(`[data-opt="${k}"]`).forEach(el => el.hidden = true);
+$("#travelList").innerHTML = C.travel.map(t => `<a href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener"><h3>${esc(t.name)}</h3><p>${esc(t.detail)}</p></a>`).join("");
+$("#regList").innerHTML = C.registry.map(t => `<a href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener"><h3>${esc(t.name)}</h3><p>View registry →</p></a>`).join("");
+$("#faqList").innerHTML = C.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
+
+/* galleries + lightbox */
+const leafIcon = `<svg viewBox="0 0 70 70" aria-hidden="true"><rect x="8" y="14" width="54" height="42" rx="3" fill="none" stroke="currentColor"/><circle cx="24" cy="28" r="5" fill="none" stroke="currentColor"/><path d="M12 52l16-14 10 8 10-12 12 18" fill="none" stroke="currentColor"/></svg>`;
+let cur = [], idx = 0;
+const gallery = (el, list, emptyText, link) => {
+  if (!list.length) {
+    el.innerHTML = `<div class="empty">${leafIcon}<p>${esc(emptyText)}</p></div>`;
+  } else {
+    el.innerHTML = `<div class="gallery">${list.map((p, i) => `<button type="button" data-i="${i}" aria-label="Open photo ${i + 1}"><img src="${esc(p.src)}" alt="${esc(p.alt || "")}" loading="lazy"></button>`).join("")}</div>`;
+    el.querySelectorAll("button").forEach(b => b.onclick = () => openLb(list, +b.dataset.i));
+  }
+  if (link) el.insertAdjacentHTML("beforeend", `<div class="center"><a class="btn ghost" href="${esc(safeUrl(link))}" target="_blank" rel="noopener">See the full album</a></div>`);
+};
+gallery($("#engGal"), C.engagementPhotos, "Engagement photos are on their way. Check back soon.");
+gallery($("#wedGal"), C.weddingPhotos, "Come back after the big day. We'll post photos here as soon as we have them.", C.weddingAlbumLink);
+const lb = $("#lb"), show = () => { $("#lbImg").src = cur[idx].src; $("#lbImg").alt = cur[idx].alt || ""; };
+function openLb(list, i) { cur = list; idx = i; show(); lb.hidden = false; $("#lbC").focus(); }
+const step = n => { idx = (idx + n + cur.length) % cur.length; show(); };
+$("#lbC").onclick = () => lb.hidden = true; $("#lbP").onclick = () => step(-1); $("#lbN").onclick = () => step(1);
+lb.onclick = e => { if (e.target === lb) lb.hidden = true; };
+document.addEventListener("keydown", e => { if (lb.hidden) return; if (e.key === "Escape") lb.hidden = true; if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+
+/* RSVP */
+const hasMeals = C.meals.length > 0;
+const mealOpts = `<option value="">Choose a meal</option>` + C.meals.map(m => `<option value="${esc(m.id)}">${esc(m.name)}${m.desc ? " — " + esc(m.desc) : ""}</option>`).join("");
+$("#m0").innerHTML = mealOpts;
+const form = $("#form"), adds = $("#adds");
+const att = () => form.querySelector("input[name=attending]:checked")?.value;
+const syncMode = () => {
+  const yes = att() === "yes";
+  $("#yesOnly").hidden = !yes;
+  document.querySelectorAll(".mealWrap").forEach(w => w.hidden = !(yes && hasMeals));
+  $("#menuNote").hidden = !(yes && !hasMeals);
+};
+form.querySelectorAll("input[name=attending]").forEach(r => r.onchange = syncMode);
+syncMode();
+let gid = 0;
+const countAdds = () => adds.children.length;
+$("#addBtn").onclick = () => {
+  if (countAdds() >= C.maxExtraGuests) return;
+  const id = ++gid;
+  adds.insertAdjacentHTML("beforeend", `<div class="guest" data-g="${id}">
+    <div><label for="gn${id}">Guest's full name</label><input id="gn${id}" class="gname" type="text"></div>
+    <div class="mealWrap"><label for="gm${id}">Meal choice</label><select id="gm${id}" class="meal">${mealOpts}</select></div>
+    <button type="button" class="x" aria-label="Remove guest">×</button></div>`);
+  const row = adds.lastElementChild;
+  row.querySelector(".x").onclick = () => { row.remove(); $("#addBtn").hidden = false; };
+  if (countAdds() >= C.maxExtraGuests) $("#addBtn").hidden = true;
+  syncMode(); row.querySelector("input").focus();
+};
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#err"); err.textContent = "";
+  if (form.website.value) return;                                   // spam bot
+  const name = $("#g0").value.trim(), email = $("#email").value.trim(), a = att();
+  if (!a) return err.textContent = "Please let us know if you can make it.";
+  if (!name) return err.textContent = "Please add your name.";
+  if (!/^\S+@\S+\.\S+$/.test(email)) return err.textContent = "Please add a valid email so we can reach you.";
+  const guests = [{ name, meal: hasMeals && a === "yes" ? $("#m0").value : "" }];
+  if (a === "yes") adds.querySelectorAll(".guest").forEach(g => {
+    const n = g.querySelector(".gname").value.trim();
+    if (n) guests.push({ name: n, meal: hasMeals ? g.querySelector(".meal").value : "" });
+  });
+  if (a === "yes" && hasMeals && guests.some(g => !g.meal)) return err.textContent = "Please choose a meal for everyone in your party.";
+  const mealName = id => (C.meals.find(m => m.id === id) || {}).name || "";
+  const body = new URLSearchParams({
+    name, email, attending: a, partySize: a === "yes" ? guests.length : 0,
+    guests: guests.map(g => g.name + (g.meal ? ` (${mealName(g.meal)})` : "")).join("; "),
+    dietary: $("#diet").value.trim(), song: $("#song").value.trim(), note: $("#note").value.trim()
+  });
+  const btn = $("#send"); btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    if (C.rsvpEndpoint) await fetch(C.rsvpEndpoint, { method: "POST", mode: "no-cors", body });
+    $("#thxH").textContent = a === "yes" ? "We can't wait to celebrate with you!" : "You'll be missed!";
+    $("#thxP").textContent = C.rsvpEndpoint
+      ? (a === "yes" ? `We've got ${guests.length === 1 ? "you" : "your party of " + guests.length} down. Need to change something? Just send the form again with the same email.` : "Thank you for letting us know.")
+      : "Preview mode: this RSVP wasn't saved. Add your Google Sheet link in CONFIG to start collecting replies.";
+    form.hidden = true; $("#thanks").hidden = false;
+    $("#rsvp").scrollIntoView({ behavior: "smooth" });
+  } catch (x) {
+    err.textContent = "Something went wrong sending your RSVP. Please try again in a moment.";
+  } finally { btn.disabled = false; btn.textContent = "Send RSVP"; }
+});
+$("#again").onclick = () => { $("#thanks").hidden = true; form.hidden = false; };
+}
+</script>
+</body>
+</html>
