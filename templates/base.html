@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.one }} &amp; {{ site.two }}{% endblock %}</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<meta name="csrf" content="{{ csrf_token() }}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% include "_defs.html" %}
+<nav><div class="in">
+  <a class="mono" href="/">C &amp; V</a>
+  <div class="links"><a href="/">RSVP</a><a href="/details">Wedding details</a></div>
+</div></nav>
+{% block content %}{% endblock %}
+{% if draft %}<div class="ribbon">Draft</div>{% endif %}
+<script src="{{ url_for('static', filename='garden.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

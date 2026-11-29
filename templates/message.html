@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block bodyclass %}guided{% endblock %}
+{% block content %}
+<main class="stage ffz">
+  {% include "_stage.html" %}
+  <div class="panel"><article class="page">
+    <h1 class="script">{{ title }}</h1>
+    <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+    <p class="tale">{{ text }}</p>
+    <p class="center"><a class="btn ghost" href="/">Back to the beginning</a></p>
+  </article></div>
+</main>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Thank you · {{ site.one }} &amp; {{ site.two }}{% endblock %}
+{% block bodyclass %}guided{% endblock %}
+{% block content %}
+<main class="stage ffz">
+  {% include "_stage.html" %}
+  <div class="panel">
+    {% set step = 4 %}{% include "_steps.html" %}
+    <article class="page">
+      <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
+      {% if g.status == 'yes' %}
+      <p class="chapter">The End</p>
+      <h1 class="script">…until June 11</h1>
+      <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+      <p class="tale">Thank you, {{ g.first_name }}. Your seat beneath the trees is saved, and the next chapter is one we'll write together.</p>
+      {% else %}
+      <p class="chapter">The End</p>
+      <h1 class="script">You'll be missed</h1>
+      <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+      <p class="tale">Thank you for letting us know, {{ g.first_name }}. We'll be thinking of you, and we'll share the story (and the photos) when it's told.</p>
+      {% endif %}
+      <dl class="summary">
+        <div><dt>Reply</dt><dd>{{ 'Joyfully accepts' if g.status == 'yes' else 'Regretfully declines' }}</dd></div>
+        {% if g.status == 'yes' and meal %}<div><dt>Dinner</dt><dd>{{ meal }}</dd></div>{% endif %}
+        {% if g.status == 'yes' and g.dietary %}<div><dt>Dietary needs</dt><dd>{{ g.dietary }}</dd></div>{% endif %}
+        {% if g.status == 'yes' and g.song %}<div><dt>Song</dt><dd>{{ g.song }}</dd></div>{% endif %}
+        <div><dt>Confirmation</dt><dd>Sent to {{ g.email }}</dd></div>
+      </dl>
+      {% if others %}
+      <div class="others">
+        {% for o in others %}
+          {% if o.status == 'pending' %}
+          <p>{{ o.first_name }} is on your invitation too and hasn't replied yet. They'll need to search their own name to RSVP.</p>
+          {% else %}
+          <p>{{ o.first_name }} has already replied.</p>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="actions">
+        <a class="btn" href="/details">Read the rest of the story</a>
+        <a class="btn ghost" href="{{ url_for('rsvp') }}">Change my reply</a>
+      </div>
+      {% if deadline %}<p class="small center">You can change your reply until {{ deadline }} by searching your name again.</p>{% endif %}
+      <p class="folio">— 4 —</p>
+    </article>
+  </div>
+</main>
+{% endblock %}

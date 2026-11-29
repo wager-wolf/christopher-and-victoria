@@ -1,0 +1,92 @@
+{% extends "admin/base.html" %}
+{% block title %}Guests{% endblock %}
+{% block content %}
+{% if not sms_live or not email_live %}
+<div class="setup">
+  <b>Test mode:</b>
+  {% if not sms_live %}text codes aren't being sent yet (Twilio isn't connected){% endif %}{% if not sms_live and not email_live %} and {% endif %}{% if not email_live %}emails aren't being sent yet (email isn't connected){% endif %}.
+  See <a href="{{ url_for('admin_settings') }}">Settings</a>.
+</div>
+{% endif %}
+
+<section class="kpis">
+  <div class="kpi big"><span>Responded</span><b>{{ s.responded }}<small> of {{ s.invited }}</small></b>
+    <div class="bar" role="img" aria-label="{{ s.yes }} attending, {{ s.no }} declined, {{ s.pending }} waiting">
+      {% if s.invited %}<i class="y" style="width:{{ 100*s.yes/s.invited }}%"></i><i class="n" style="width:{{ 100*s.no/s.invited }}%"></i>{% endif %}
+    </div>
+    <em>{{ s.rate }}% responded{% if deadline %} · deadline {{ deadline }}{% endif %}</em></div>
+  <div class="kpi"><span>Attending</span><b class="y">{{ s.yes }}</b><em>guests</em></div>
+  <div class="kpi"><span>Declined</span><b class="n">{{ s.no }}</b><em>guests</em></div>
+  <div class="kpi"><span>Waiting</span><b>{{ s.pending }}</b><em>across {{ invitations }} invitations</em></div>
+</section>
+
+<section class="grid2">
+  <div class="card">
+    <h2>Dinner count</h2>
+    {% if not meals %}<p class="muted">No meal options yet. Add them in <a href="{{ url_for('admin_settings') }}">Settings</a> when the menu is set.</p>{% endif %}
+    {% set total = s.yes or 1 %}
+    {% for name, n in s.meals.items() %}
+      <div class="mrow"><span>{{ name }}</span><div class="mbar"><i style="width:{{ 100*n/total }}%"></i></div><b>{{ n }}</b></div>
+    {% else %}{% if meals %}<p class="muted">No one has chosen a meal yet.</p>{% endif %}{% endfor %}
+  </div>
+  <div class="card">
+    <h2>Recent activity</h2>
+    <ul class="acts">
+      {% for a in acts %}
+      <li><time data-iso="{{ a.at }}">{{ a.at }}</time>
+        <span>{% if a.first_name %}<b>{{ a.first_name }} {{ a.last_name }}</b> · {% endif %}{{ {'rsvp':'RSVP’d','rsvp_update':'Updated RSVP','verified':'Verified by text','code_sent':'Requested a code','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''}.get(a.kind, a.kind) }} {{ a.detail }}{% if a.actor and a.actor != 'guest' %} <em>by {{ a.actor }}</em>{% endif %}</span></li>
+      {% else %}<li class="muted">Nothing yet.</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="card">
+  <div class="tablehead">
+    <h2>Guest list</h2>
+    <div class="tools">
+      <label class="sr" for="filter">Search guests</label><input id="filter" type="search" placeholder="Search name, invitation, phone">
+      <label class="sr" for="status">Status</label>
+      <select id="status"><option value="">Everyone</option><option value="yes">Attending</option><option value="no">Declined</option><option value="pending">Waiting</option></select>
+      <a class="btn" href="{{ url_for('admin_guest') }}">+ Add / register a guest</a>
+      <a class="btn ghost" href="{{ url_for('admin_export') }}">Export spreadsheet</a>
+    </div>
+  </div>
+  {% if not guests %}
+  <div class="empty"><p>No guests yet.</p><a class="btn" href="{{ url_for('admin_upload') }}">Upload your invitation list</a></div>
+  {% else %}
+  <div class="scroll">
+  <table class="stack" id="tbl">
+    <thead><tr><th>Guest</th><th>Invitation</th><th>Phone</th><th>Status</th><th>Meal</th><th>Replied</th><th></th></tr></thead>
+    <tbody>
+    {% for g in guests %}
+    <tr id="g{{ g.id }}" data-status="{{ g.status }}" data-text="{{ (g.first_name ~ ' ' ~ g.last_name ~ ' ' ~ (g.invitation or '') ~ ' ' ~ g.phone ~ ' ' ~ g.email)|lower }}">
+      <td data-l="Guest"><b>{{ g.first_name }} {{ g.last_name }}</b>{% if g.email %}<br><small>{{ g.email }}</small>{% endif %}</td>
+      <td data-l="Invitation">{{ g.invitation or '—' }}</td>
+      <td data-l="Phone" class="nowrap">{{ g.phone_pretty or '—' }}</td>
+      <td data-l="Status"><span class="pill {{ g.status }}">{{ {'yes':'Attending','no':'Declined','pending':'Waiting'}[g.status] }}</span></td>
+      <td data-l="Meal">{{ g.meal_name or ('—' if g.status != 'yes' else 'Not chosen') }}{% if g.dietary %}<br><small>{{ g.dietary }}</small>{% endif %}</td>
+      <td data-l="Replied">{% if g.responded_at %}<time data-iso="{{ g.responded_at }}">{{ g.responded_at }}</time><br><small>{{ 'by guest' if g.responded_by == 'guest' else 'by ' ~ g.responded_by }}</small>{% else %}—{% endif %}</td>
+      <td><a class="btn small {{ 'ghost' if g.status != 'pending' }}" href="{{ url_for('admin_guest', gid=g.id) }}">{{ 'RSVP for them' if g.status == 'pending' else 'Edit' }}</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted" id="count"></p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+document.querySelectorAll("time[data-iso]").forEach(t => { const d = new Date(t.dataset.iso); if (!isNaN(d)) t.textContent = d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); });
+const f = document.getElementById("filter"), st = document.getElementById("status"), rows = [...document.querySelectorAll("#tbl tbody tr")], c = document.getElementById("count");
+const apply = () => {
+  const q = (f?.value || "").toLowerCase().trim(), s = st?.value || ""; let n = 0;
+  rows.forEach(r => { const ok = (!q || r.dataset.text.includes(q)) && (!s || r.dataset.status === s); r.hidden = !ok; if (ok) n++; });
+  if (c) c.textContent = `Showing ${n} of ${rows.length} guests`;
+};
+f?.addEventListener("input", apply); st?.addEventListener("change", apply); apply();
+}
+</script>
+{% endblock %}

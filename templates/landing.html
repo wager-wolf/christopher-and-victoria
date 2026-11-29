@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block bodyclass %}landing{% endblock %}
+{% block content %}
+<header class="hero ffz" id="top">
+  {% include "_stage.html" %}
+  <div>
+    <div class="wreath">
+      <div class="disc"></div>
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <circle class="grow" cx="200" cy="200" r="168" fill="none" stroke="var(--gold)" stroke-width="1"/>
+        <circle cx="200" cy="200" r="176" fill="none" stroke="var(--gold)" stroke-width=".5" opacity=".55"/>
+        <g id="green"></g><g id="flowers" filter="url(#soft)"></g>
+      </svg>
+      <div class="txt">
+        <div class="kicker">Together with their families</div>
+        <h1 class="names"><span>{{ site.one }}</span><span class="amp">&amp;</span><span>{{ site.two }}</span></h1>
+        <div class="when">{{ site.date_text }}</div>
+        <div class="where">{{ site.place }}</div>
+      </div>
+    </div>
+    <div class="count" data-date="{{ site.date_iso }}" aria-label="Countdown to the wedding"></div>
+
+    <section class="finder page" aria-labelledby="findTitle">
+      {% if open %}
+      <p class="chapter">Chapter One</p>
+      <h2 id="findTitle" class="script">Find your name</h2>
+      <p class="sub">Search your name as it appears on your invitation{% if deadline %}. Kindly reply by {{ deadline }}{% endif %}.</p>
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <label class="sr" for="q">Your first and last name</label>
+        <input id="q" type="search" placeholder="Your first and last name" autocomplete="name" autocapitalize="words" spellcheck="false">
+      </div>
+      <ul class="results" id="results" aria-live="polite"></ul>
+      <p class="hint" id="hint">Each guest RSVPs for themselves, so if your invitation includes two people, you'll each search your own name.</p>
+      {% else %}
+      <h2 id="findTitle">RSVPs are closed</h2>
+      <p class="sub">Thank you to everyone who replied! If you need to make a change, please reach out to us directly.</p>
+      {% endif %}
+      <p class="folio">— 1 —</p>
+    </section>
+  </div>
+</header>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+const q = document.getElementById("q"), list = document.getElementById("results"), hint = document.getElementById("hint");
+if (q) {
+  let timer, last = "";
+  const render = (items, text) => {
+    list.replaceChildren();
+    if (text) { const li = document.createElement("li"); li.className = "none"; li.textContent = text; list.append(li); return; }
+    items.forEach(r => {
+      const li = document.createElement("li"), a = document.createElement("a"), n = document.createElement("b"), s = document.createElement("span");
+      a.href = "/verify/" + encodeURIComponent(r.id);
+      n.textContent = r.name;
+      s.textContent = r.responded ? "Already replied · update" : "This is me →";
+      a.append(n, s); li.append(a); list.append(li);
+    });
+  };
+  const search = async () => {
+    const v = q.value.trim();
+    if (v === last) return; last = v;
+    if (v.replace(/\s/g, "").length < 3) { render([]); return; }
+    try {
+      const r = await fetch("/api/search?q=" + encodeURIComponent(v));
+      const d = await r.json();
+      if (q.value.trim() !== v) return;
+      if (d.error) return render([], d.error);
+      render(d.results, d.results.length ? "" : "We couldn't find that name. Try your first and last name as they appear on your invitation, or a different spelling.");
+    } catch (e) { render([], "Search isn't working right now. Please try again in a moment."); }
+  };
+  q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(search, 250); });
+}
+}
+</script>
+{% endblock %}

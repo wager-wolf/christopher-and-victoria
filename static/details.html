@@ -18,7 +18,7 @@ const CONFIG = {
   dateISO: "2027-06-11T17:30:00",  // ceremony start, local time
   dateText: "Friday, June 11, 2027",
   place: "Pomme · Radnor, Pennsylvania",
-  heroPhoto: "photos/hero.jpg",     // header background photo
+  heroPhoto: "/static/photos/hero.jpg",     // header background photo
   rsvpBy: "May 1, 2027",
 
   // Paste your Google Apps Script web-app URL here (see SETUP.md). Empty = preview mode.
@@ -216,9 +216,9 @@ footer{background:var(--moss);color:#c9cfbf;border:0}footer .names{color:var(--m
 </defs></svg>
 
 <nav><div class="in">
-  <a class="mono" href="#top" id="navMono">C &amp; V</a>
+  <a class="mono" href="/" id="navMono">C &amp; V</a>
   <div class="links" id="navLinks">
-    <a href="#story">Our story</a><a href="#details">Details</a><a href="#rsvp">RSVP</a><a href="#photos">Photos</a>
+    <a href="#story">Our story</a><a href="#details">Details</a><a href="/">RSVP</a><a href="#photos">Photos</a>
     <a href="#travel" data-opt="travel">Travel</a><a href="#registry" data-opt="registry">Registry</a><a href="#faq">FAQ</a>
   </div>
 </div></nav>
@@ -242,7 +242,7 @@ footer{background:var(--moss);color:#c9cfbf;border:0}footer .names{color:var(--m
       </div>
     </div>
     <div class="count" id="count" aria-label="Countdown to the wedding"></div>
-    <a class="btn" href="#rsvp">RSVP</a>
+    <a class="btn" href="/">RSVP</a>
   </div>
 </header>
 
@@ -261,44 +261,11 @@ footer{background:var(--moss);color:#c9cfbf;border:0}footer .names{color:var(--m
   <div class="map" id="map"></div>
 </div></section>
 
-<section class="band alt" id="rsvp"><div class="wrap" style="max-width:640px">
+<section class="band alt" id="rsvp"><div class="wrap" style="max-width:640px;text-align:center">
   <h2>RSVP</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
   <p class="lede" id="rsvpLede"></p>
-
-  <form id="form" novalidate>
-    <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
-    <div class="hp" aria-hidden="true"><label for="website">Leave empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-    <div>
-      <span class="lbl">Will you be joining us? <span class="req">*</span></span>
-      <div class="choices">
-        <label class="choice"><input type="radio" name="attending" value="yes"><span>Joyfully accepts</span></label>
-        <label class="choice"><input type="radio" name="attending" value="no"><span>Regretfully declines</span></label>
-      </div>
-    </div>
-    <div class="guest solo">
-      <div><label for="g0">Your full name <span class="req">*</span></label><input id="g0" type="text" autocomplete="name"></div>
-      <div><label for="email">Email <span class="req">*</span></label><input id="email" type="email" autocomplete="email"></div>
-      <div class="mealWrap" style="grid-column:1/-1"><label for="m0">Meal choice</label><select id="m0" class="meal"></select></div>
-    </div>
-
-    <div id="yesOnly" hidden>
-      <div class="adds" id="adds"></div>
-      <button type="button" class="btn ghost" id="addBtn" style="margin-top:12px">+ Add a guest from your invitation</button>
-      <p class="menu-note" id="menuNote" hidden style="margin-top:18px">We're still finalizing the menu. Send your RSVP now, and we'll let you know when it's time to pick meals.</p>
-      <div style="margin-top:22px"><label for="diet">Allergies or dietary needs</label><input id="diet" type="text" placeholder="For anyone in your party"></div>
-      <div style="margin-top:22px"><label for="song">A song that will get you on the dance floor</label><input id="song" type="text"></div>
-    </div>
-    <div><label for="note">A note for the couple</label><textarea id="note"></textarea></div>
-    <p class="err" id="err" role="alert"></p>
-    <button class="btn" type="submit" id="send">Send RSVP</button>
-  </form>
-
-  <div class="thanks" id="thanks" hidden>
-    <h3 id="thxH">Thank you!</h3>
-    <p id="thxP" style="color:var(--soft);margin:0 0 22px"></p>
-    <button class="btn ghost" type="button" id="again">Edit or send another RSVP</button>
-  </div>
+  <a class="btn" href="/">Find your invitation</a>
 </div></section>
 
 <section class="band" id="photos">
@@ -505,69 +472,6 @@ $("#lbC").onclick = () => lb.hidden = true; $("#lbP").onclick = () => step(-1); 
 lb.onclick = e => { if (e.target === lb) lb.hidden = true; };
 document.addEventListener("keydown", e => { if (lb.hidden) return; if (e.key === "Escape") lb.hidden = true; if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
 
-/* RSVP */
-const hasMeals = C.meals.length > 0;
-const mealOpts = `<option value="">Choose a meal</option>` + C.meals.map(m => `<option value="${esc(m.id)}">${esc(m.name)}${m.desc ? " — " + esc(m.desc) : ""}</option>`).join("");
-$("#m0").innerHTML = mealOpts;
-const form = $("#form"), adds = $("#adds");
-const att = () => form.querySelector("input[name=attending]:checked")?.value;
-const syncMode = () => {
-  const yes = att() === "yes";
-  $("#yesOnly").hidden = !yes;
-  document.querySelectorAll(".mealWrap").forEach(w => w.hidden = !(yes && hasMeals));
-  $("#menuNote").hidden = !(yes && !hasMeals);
-};
-form.querySelectorAll("input[name=attending]").forEach(r => r.onchange = syncMode);
-syncMode();
-let gid = 0;
-const countAdds = () => adds.children.length;
-$("#addBtn").onclick = () => {
-  if (countAdds() >= C.maxExtraGuests) return;
-  const id = ++gid;
-  adds.insertAdjacentHTML("beforeend", `<div class="guest" data-g="${id}">
-    <div><label for="gn${id}">Guest's full name</label><input id="gn${id}" class="gname" type="text"></div>
-    <div class="mealWrap"><label for="gm${id}">Meal choice</label><select id="gm${id}" class="meal">${mealOpts}</select></div>
-    <button type="button" class="x" aria-label="Remove guest">×</button></div>`);
-  const row = adds.lastElementChild;
-  row.querySelector(".x").onclick = () => { row.remove(); $("#addBtn").hidden = false; };
-  if (countAdds() >= C.maxExtraGuests) $("#addBtn").hidden = true;
-  syncMode(); row.querySelector("input").focus();
-};
-
-form.addEventListener("submit", async e => {
-  e.preventDefault();
-  const err = $("#err"); err.textContent = "";
-  if (form.website.value) return;                                   // spam bot
-  const name = $("#g0").value.trim(), email = $("#email").value.trim(), a = att();
-  if (!a) return err.textContent = "Please let us know if you can make it.";
-  if (!name) return err.textContent = "Please add your name.";
-  if (!/^\S+@\S+\.\S+$/.test(email)) return err.textContent = "Please add a valid email so we can reach you.";
-  const guests = [{ name, meal: hasMeals && a === "yes" ? $("#m0").value : "" }];
-  if (a === "yes") adds.querySelectorAll(".guest").forEach(g => {
-    const n = g.querySelector(".gname").value.trim();
-    if (n) guests.push({ name: n, meal: hasMeals ? g.querySelector(".meal").value : "" });
-  });
-  if (a === "yes" && hasMeals && guests.some(g => !g.meal)) return err.textContent = "Please choose a meal for everyone in your party.";
-  const mealName = id => (C.meals.find(m => m.id === id) || {}).name || "";
-  const body = new URLSearchParams({
-    name, email, attending: a, partySize: a === "yes" ? guests.length : 0,
-    guests: guests.map(g => g.name + (g.meal ? ` (${mealName(g.meal)})` : "")).join("; "),
-    dietary: $("#diet").value.trim(), song: $("#song").value.trim(), note: $("#note").value.trim()
-  });
-  const btn = $("#send"); btn.disabled = true; btn.textContent = "Sending…";
-  try {
-    if (C.rsvpEndpoint) await fetch(C.rsvpEndpoint, { method: "POST", mode: "no-cors", body });
-    $("#thxH").textContent = a === "yes" ? "We can't wait to celebrate with you!" : "You'll be missed!";
-    $("#thxP").textContent = C.rsvpEndpoint
-      ? (a === "yes" ? `We've got ${guests.length === 1 ? "you" : "your party of " + guests.length} down. Need to change something? Just send the form again with the same email.` : "Thank you for letting us know.")
-      : "Preview mode: this RSVP wasn't saved. Add your Google Sheet link in CONFIG to start collecting replies.";
-    form.hidden = true; $("#thanks").hidden = false;
-    $("#rsvp").scrollIntoView({ behavior: "smooth" });
-  } catch (x) {
-    err.textContent = "Something went wrong sending your RSVP. Please try again in a moment.";
-  } finally { btn.disabled = false; btn.textContent = "Send RSVP"; }
-});
-$("#again").onclick = () => { $("#thanks").hidden = true; form.hidden = false; };
 }
 </script>
 </body>

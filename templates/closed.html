@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block bodyclass %}guided{% endblock %}
+{% block content %}
+<main class="stage ffz">
+  {% include "_stage.html" %}
+  <div class="panel"><article class="page">
+    <p class="chapter">An epilogue</p>
+    <h1 class="script">RSVPs are closed</h1>
+    <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+    <p class="tale">We're sorry, {{ g.first_name }}. The reply deadline has passed. Please reach out to Christopher or Victoria directly and they'll take care of you.</p>
+    <p class="center"><a class="btn ghost" href="/details">Wedding details</a></p>
+  </article></div>
+</main>
+{% endblock %}

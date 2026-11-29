@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="grid2 wide-left">
+<form class="card form" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <h1>Settings</h1>
+  <label for="meals">Meal options</label>
+  <textarea id="meals" name="meals" rows="6" placeholder="Filet mignon | Red wine jus, roasted potatoes&#10;Herb-roasted chicken | Lemon, thyme, vegetables&#10;Wild mushroom risotto | Vegetarian">{{ meals_text }}</textarea>
+  <p class="hint">One per line. Add a short description after a <code>|</code>. Leave empty until the menu is set; guests can still RSVP and choose later.</p>
+  <label for="deadline">RSVP deadline</label>
+  <input id="deadline" name="deadline" type="date" value="{{ deadline }}">
+  <p class="hint">Guests can reply or change their reply through the end of this day. After that, only admins can make changes.</p>
+  <div class="formactions"><button class="btn">Save settings</button></div>
+</form>
+<aside class="card">
+  <h2>Connections</h2>
+  <ul class="plain status">
+    <li><span class="dot {{ 'ok' if sms_live }}"></span><b>Text verification</b><br><small>{{ 'Connected to Twilio.' if sms_live else 'Not connected: test mode. Codes are written to the app log instead of texted.' }}</small></li>
+    <li><span class="dot {{ 'ok' if email_live }}"></span><b>Email notifications</b><br><small>{{ 'Connected.' if email_live else 'Not connected: test mode. Emails are written to the app log instead of sent.' }}</small></li>
+    <li><span class="dot ok"></span><b>Admins</b><br><small>{% for a in admins %}{{ a.name }} ({{ a.email }}){{ ', ' if not loop.last }}{% endfor %}. Both get an email for every RSVP.</small></li>
+  </ul>
+</aside>
+</div>
+{% endblock %}

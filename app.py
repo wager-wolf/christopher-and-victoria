@@ -1,0 +1,595 @@
+"""Christopher & Victoria — wedding RSVP app.
+
+Guests: search their name -> verify by text code -> RSVP -> confirmation email.
+Admins (Chris & Tori): dashboard, invitation-list upload, register guests, export, settings.
+"""
+import csv
+import hmac
+import io
+import json
+import logging
+import os
+import re
+import secrets
+import time
+from datetime import date, datetime
+from functools import wraps
+from zoneinfo import ZoneInfo
+
+from flask import (Flask, Response, abort, flash, jsonify, redirect, render_template,
+                   request, send_from_directory, session, url_for)
+from markupsafe import escape
+
+from wedding import db, services as sv
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("wedding")
+
+app = Flask(__name__, static_folder="static", template_folder="templates")
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+if not os.environ.get("SECRET_KEY"):
+    log.warning("SECRET_KEY is not set: logins reset whenever the app restarts.")
+PROD = bool(os.environ.get("RENDER") or os.environ.get("PRODUCTION"))
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=PROD,
+    MAX_CONTENT_LENGTH=5 * 1024 * 1024,
+)
+app.teardown_appcontext(db.close)
+
+TZ = ZoneInfo("America/New_York")
+SITE = {
+    "one": "Christopher", "two": "Victoria",
+    "date_text": "Friday, June 11, 2027", "date_iso": "2027-06-11T17:30:00",
+    "place": "Pomme · Radnor, Pennsylvania",
+    "public_url": os.environ.get("PUBLIC_URL", "").rstrip("/"),
+}
+
+ADMINS = []
+for n in range(1, 4):
+    email = os.environ.get(f"ADMIN_{n}_EMAIL", "").strip().lower()
+    pw = os.environ.get(f"ADMIN_{n}_PASSWORD", "")
+    if email and pw:
+        ADMINS.append({"name": os.environ.get(f"ADMIN_{n}_NAME", email.split("@")[0]).strip(),
+                       "email": email, "password": pw})
+
+db.init()
+
+
+# ------------------------------------------------------------------ helpers
+
+@app.context_processor
+def inject():
+    return {"site": SITE, "csrf_token": csrf_token, "admin": session.get("admin"),
+            "draft": os.environ.get("DRAFT_BADGE", "1") == "1"}
+
+
+def csrf_token():
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_urlsafe(24)
+    return session["csrf"]
+
+
+@app.before_request
+def check_csrf():
+    if request.method == "POST":
+        sent = request.form.get("csrf") or request.headers.get("X-CSRF", "")
+        if not sent or not hmac.compare_digest(sent, session.get("csrf", "")):
+            abort(400, "Your session expired. Please go back, refresh the page and try again.")
+
+
+@app.after_request
+def headers(resp):
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.path.startswith(("/admin", "/rsvp", "/verify")):
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+    return resp
+
+
+def client_ip():
+    return (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "?")
+
+
+def meals():
+    try:
+        return json.loads(db.get_setting("meals", "[]"))
+    except ValueError:
+        return []
+
+
+def meal_name(mid):
+    return next((m["name"] for m in meals() if m["id"] == mid), mid or "")
+
+
+def deadline():
+    return db.get_setting("rsvp_deadline", "2027-05-01")
+
+
+def deadline_text():
+    try:
+        return datetime.strptime(deadline(), "%Y-%m-%d").strftime("%B %-d, %Y")
+    except ValueError:
+        return ""
+
+
+def rsvp_open():
+    try:
+        return datetime.now(TZ).date() <= date.fromisoformat(deadline())
+    except ValueError:
+        return True
+
+
+def guest_by_id(gid):
+    return db.query("SELECT * FROM guests WHERE id = ?", (gid,), one=True)
+
+
+def full_name(g):
+    return f"{g['first_name']} {g['last_name']}".strip()
+
+
+def household(g):
+    if not g.get("invitation_id"):
+        return []
+    return db.query("SELECT * FROM guests WHERE invitation_id = ? AND id <> ? ORDER BY id",
+                    (g["invitation_id"], g["id"]))
+
+
+def stats():
+    rows = db.query("SELECT status, meal FROM guests")
+    s = {"invited": len(rows), "yes": 0, "no": 0, "pending": 0, "meals": {}}
+    for r in rows:
+        s[r["status"]] = s.get(r["status"], 0) + 1
+        if r["status"] == "yes":
+            k = meal_name(r["meal"]) or "Not chosen yet"
+            s["meals"][k] = s["meals"].get(k, 0) + 1
+    s["responded"] = s["yes"] + s["no"]
+    s["rate"] = round(100 * s["responded"] / s["invited"]) if s["invited"] else 0
+    return s
+
+
+def abs_url(path):
+    return (SITE["public_url"] or request.host_url.rstrip("/")) + path
+
+
+# ------------------------------------------------------------------ email content
+
+def _summary_lines(g):
+    lines = [f"Name: {full_name(g)}", "Attending: " + ("Yes" if g["status"] == "yes" else "No")]
+    if g["status"] == "yes":
+        if meals():
+            lines.append("Meal: " + (meal_name(g["meal"]) or "To be chosen"))
+        if g["dietary"]:
+            lines.append("Dietary needs: " + g["dietary"])
+        if g["song"]:
+            lines.append("Song request: " + g["song"])
+    if g["note"]:
+        lines.append("Note: " + g["note"])
+    return lines
+
+
+def _html(title, lines, footer=""):
+    items = "".join(f"<tr><td style='padding:4px 0;color:#2b4535'>{escape(l)}</td></tr>" for l in lines)
+    return f"""<div style="background:#f8f4ea;padding:32px 12px;font-family:Georgia,serif">
+<div style="max-width:520px;margin:0 auto;background:#fffdf8;border:1px solid #e3dccb;border-radius:8px;padding:32px">
+<p style="text-align:center;color:#b08a46;font-size:15px;margin:0 0 6px">Christopher &amp; Victoria</p>
+<h1 style="text-align:center;color:#1f3829;font-weight:400;font-size:26px;margin:0 0 20px">{escape(title)}</h1>
+<table style="width:100%;font-size:16px">{items}</table>
+<p style="color:#5a6b5f;font-size:14px;margin-top:22px">{footer}</p></div></div>"""
+
+
+def email_guest(g):
+    if not g.get("email"):
+        return
+    if g["status"] == "yes":
+        title = "We can't wait to celebrate with you!"
+        body = [f"{SITE['date_text']}", SITE["place"].replace(" · ", ", "), "5:00 pm guest arrival · 5:30 pm ceremony", ""]
+    else:
+        title = "We'll miss you!"
+        body = ["Thank you for letting us know.", ""]
+    lines = body + ["Your RSVP:"] + _summary_lines(g)
+    change = f"Need to change something? Search your name again at {abs_url('/')} before {deadline_text()}."
+    sv.send_email(g["email"], f"Your RSVP for Christopher & Victoria's wedding",
+                  title + "\n\n" + "\n".join(lines) + "\n\n" + change,
+                  _html(title, lines, escape(change)))
+
+
+def email_admins(g, actor):
+    s = stats()
+    who = "the guest" if actor == "guest" else actor
+    subject = f"RSVP: {full_name(g)} — {'Attending' if g['status'] == 'yes' else 'Not attending'}"
+    lines = _summary_lines(g) + [f"Submitted by: {who}", "",
+            f"Totals: {s['yes']} attending · {s['no']} declined · {s['pending']} waiting ({s['rate']}% responded)"]
+    link = abs_url("/admin")
+    for a in ADMINS:
+        sv.send_email(a["email"], subject, "\n".join(lines) + f"\n\nDashboard: {link}",
+                      _html(subject, lines, f'<a href="{link}">Open the dashboard</a>'))
+
+
+# ------------------------------------------------------------------ guest pages
+
+@app.get("/")
+def landing():
+    return render_template("landing.html", open=rsvp_open(), deadline=deadline_text())
+
+
+@app.get("/details")
+def details():
+    return send_from_directory(app.static_folder, "details.html")
+
+
+@app.get("/api/search")
+def api_search():
+    q = sv.fold(request.args.get("q", ""))
+    if not q or sum(len(t) for t in q) < 3:
+        return jsonify(results=[])
+    if not sv.allow(f"search:{client_ip()}", 90, 60):
+        return jsonify(results=[], error="Too many searches. Please wait a minute and try again."), 429
+    guests = db.query("SELECT id, first_name, last_name, status FROM guests ORDER BY last_name, first_name")
+    hits = [g for g in guests if sv.name_matches(q, g)][:6]
+    return jsonify(results=[{"id": g["id"], "name": full_name(g), "responded": g["status"] != "pending"} for g in hits])
+
+
+@app.get("/verify/<int:gid>")
+def verify(gid):
+    g = guest_by_id(gid) or abort(404)
+    return render_template("verify.html", g=g, masked=sv.mask_phone(g["phone"]), open=rsvp_open())
+
+
+@app.post("/verify/<int:gid>/send")
+def verify_send(gid):
+    g = guest_by_id(gid) or abort(404)
+    if not g["phone"]:
+        return jsonify(ok=False, error="We don't have a phone number for you. Please contact Christopher or Victoria."), 400
+    if not (sv.allow(f"sms:{gid}", 5, 3600) and sv.allow(f"smsip:{client_ip()}", 15, 3600)):
+        return jsonify(ok=False, error="Too many codes sent. Please wait a bit and try again."), 429
+    ok, dev_code = sv.send_code(g)
+    if not ok:
+        return jsonify(ok=False, error="We couldn't send a text right now. Please try again in a minute."), 502
+    db.log("code_sent", "", gid, "guest")
+    return jsonify(ok=True, masked=sv.mask_phone(g["phone"]), dev_code=dev_code)
+
+
+@app.post("/verify/<int:gid>/check")
+def verify_check(gid):
+    g = guest_by_id(gid) or abort(404)
+    if not sv.allow(f"check:{gid}", 10, 900):
+        return jsonify(ok=False, error="Too many tries. Please request a new code in a few minutes."), 429
+    if not sv.check_code(g, request.form.get("code", "")):
+        return jsonify(ok=False, error="That code didn't match. Check the text and try again."), 400
+    session["guest_id"] = gid
+    session["guest_until"] = time.time() + 3600
+    db.execute("UPDATE guests SET verified_at = ? WHERE id = ?", (db.now_iso(), gid))
+    db.log("verified", "", gid, "guest")
+    return jsonify(ok=True, next=url_for("rsvp"))
+
+
+def verified_guest():
+    gid = session.get("guest_id")
+    if not gid or session.get("guest_until", 0) < time.time():
+        return None
+    return guest_by_id(gid)
+
+
+@app.route("/rsvp", methods=["GET", "POST"])
+def rsvp():
+    g = verified_guest()
+    if not g:
+        return redirect(url_for("landing"))
+    if not rsvp_open() and g["status"] == "pending":
+        return render_template("closed.html", g=g)
+    errors = {}
+    form = dict(g)
+    if request.method == "POST":
+        f = request.form
+        form.update(status=f.get("status", ""), meal=f.get("meal", ""), email=f.get("email", "").strip(),
+                    dietary=f.get("dietary", "").strip()[:500], song=f.get("song", "").strip()[:200],
+                    note=f.get("note", "").strip()[:1000])
+        if form["status"] not in ("yes", "no"):
+            errors["status"] = "Please let us know if you can make it."
+        if form["status"] == "yes" and meals() and form["meal"] not in [m["id"] for m in meals()]:
+            errors["meal"] = "Please choose a meal."
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", form["email"]):
+            errors["email"] = "Please add your email so we can send your confirmation."
+        if not rsvp_open():
+            errors["status"] = f"RSVPs closed on {deadline_text()}. Please contact us to make changes."
+        if not errors:
+            if form["status"] == "no":
+                form.update(meal="", dietary="", song="")
+            first_time = g["status"] == "pending"
+            db.execute("UPDATE guests SET status=?, meal=?, email=?, dietary=?, song=?, note=?, "
+                       "responded_at=?, responded_by='guest', updated_at=? WHERE id=?",
+                       (form["status"], form["meal"], form["email"], form["dietary"], form["song"],
+                        form["note"], db.now_iso(), db.now_iso(), g["id"]))
+            db.log("rsvp" if first_time else "rsvp_update",
+                   ("Attending" if form["status"] == "yes" else "Declined")
+                   + (f" · {meal_name(form['meal'])}" if form["meal"] else ""), g["id"], "guest")
+            g = guest_by_id(g["id"])
+            email_guest(g)
+            email_admins(g, "guest")
+            return redirect(url_for("rsvp_done"))
+    return render_template("rsvp.html", g=g, form=form, errors=errors, meals=meals(), deadline=deadline_text())
+
+
+@app.get("/rsvp/done")
+def rsvp_done():
+    g = verified_guest()
+    if not g:
+        return redirect(url_for("landing"))
+    return render_template("done.html", g=g, meal=meal_name(g["meal"]), others=household(g), deadline=deadline_text())
+
+
+# ------------------------------------------------------------------ admin
+
+def admin_required(fn):
+    @wraps(fn)
+    def wrap(*a, **kw):
+        if not session.get("admin") or session.get("admin_until", 0) < time.time():
+            return redirect(url_for("admin_login", next=request.path))
+        session["admin_until"] = time.time() + 12 * 3600
+        return fn(*a, **kw)
+    return wrap
+
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    error = ""
+    if request.method == "POST":
+        if not sv.allow(f"login:{client_ip()}", 10, 900):
+            error = "Too many attempts. Try again in 15 minutes."
+        else:
+            email = request.form.get("email", "").strip().lower()
+            pw = request.form.get("password", "")
+            match = next((a for a in ADMINS if a["email"] == email and hmac.compare_digest(a["password"], pw)), None)
+            if match:
+                session.clear()
+                session["admin"] = match["name"]
+                session["admin_until"] = time.time() + 12 * 3600
+                db.log("admin_login", "", None, match["name"])
+                nxt = request.args.get("next", "")
+                return redirect(nxt if nxt.startswith("/admin") else url_for("admin_home"))
+            error = "That email and password don't match."
+            if not ADMINS:
+                error = "No admin accounts are set up yet. Add ADMIN_1_EMAIL and ADMIN_1_PASSWORD in Render."
+    return render_template("admin/login.html", error=error)
+
+
+@app.post("/admin/logout")
+def admin_logout():
+    session.clear()
+    return redirect(url_for("admin_login"))
+
+
+@app.get("/admin")
+@admin_required
+def admin_home():
+    guests = db.query("SELECT g.*, i.label AS invitation FROM guests g LEFT JOIN invitations i ON i.id = g.invitation_id "
+                      "ORDER BY i.label, g.id")
+    for g in guests:
+        g["meal_name"] = meal_name(g["meal"])
+        g["phone_pretty"] = sv.pretty_phone(g["phone"])
+    acts = db.query("SELECT a.*, g.first_name, g.last_name FROM activity a LEFT JOIN guests g ON g.id = a.guest_id "
+                    "WHERE a.kind <> 'admin_login' ORDER BY a.id DESC LIMIT 25")
+    return render_template("admin/home.html", guests=guests, s=stats(), acts=acts,
+                           sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, deadline=deadline_text(),
+                           meals=meals(), invitations=len({g["invitation_id"] for g in guests if g["invitation_id"]}))
+
+
+def _invitation_choices():
+    return db.query("SELECT i.id, i.label, COUNT(g.id) AS n FROM invitations i LEFT JOIN guests g ON g.invitation_id = i.id "
+                    "GROUP BY i.id, i.label ORDER BY i.label")
+
+
+@app.route("/admin/guest/new", methods=["GET", "POST"])
+@app.route("/admin/guest/<int:gid>", methods=["GET", "POST"])
+@admin_required
+def admin_guest(gid=None):
+    g = guest_by_id(gid) if gid else None
+    if gid and not g:
+        abort(404)
+    form = dict(g) if g else {"first_name": "", "last_name": "", "phone": "", "email": "", "status": "pending",
+                              "meal": "", "dietary": "", "song": "", "note": "", "invitation_id": None}
+    errors = {}
+    if request.method == "POST":
+        f = request.form
+        form.update({k: f.get(k, "").strip() for k in ("first_name", "last_name", "email", "status", "meal", "dietary", "song", "note")})
+        raw_phone = f.get("phone", "").strip()
+        form["phone"] = sv.normalize_phone(raw_phone)
+        if not form["first_name"]:
+            errors["first_name"] = "First name is required."
+        if raw_phone and not form["phone"]:
+            errors["phone"] = "That phone number doesn't look right."
+        if form["status"] not in ("pending", "yes", "no"):
+            errors["status"] = "Choose a status."
+        if form["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", form["email"]):
+            errors["email"] = "That email doesn't look right."
+        inv_choice = f.get("invitation", "")
+        new_label = f.get("new_invitation", "").strip()
+        if not errors:
+            if inv_choice == "new" or (not inv_choice and new_label):
+                label = new_label or full_name(form)
+                inv_id = db.execute("INSERT INTO invitations (label, created_at) VALUES (?, ?) RETURNING id", (label, db.now_iso()))
+            elif inv_choice.isdigit():
+                inv_id = int(inv_choice)
+            else:
+                inv_id = None
+            if form["status"] != "yes":
+                form["meal"] = ""
+            who = session["admin"]
+            status_changed = (g["status"] if g else "pending") != form["status"]
+            responded_at = (g or {}).get("responded_at")
+            responded_by = (g or {}).get("responded_by", "")
+            if status_changed:
+                responded_at = db.now_iso() if form["status"] != "pending" else None
+                responded_by = f"{who} (admin)" if form["status"] != "pending" else ""
+            vals = (inv_id, form["first_name"], form["last_name"], form["phone"], form["email"], form["status"],
+                    form["meal"], form["dietary"], form["song"], form["note"], responded_at, responded_by, db.now_iso())
+            if g:
+                db.execute("UPDATE guests SET invitation_id=?, first_name=?, last_name=?, phone=?, email=?, status=?, meal=?, "
+                           "dietary=?, song=?, note=?, responded_at=?, responded_by=?, updated_at=? WHERE id=?", vals + (g["id"],))
+                gid = g["id"]
+                db.log("admin_edit", ("Marked " + {"yes": "attending", "no": "declined", "pending": "waiting"}[form["status"]]) if status_changed else "Details updated", gid, who)
+            else:
+                gid = db.execute("INSERT INTO guests (invitation_id, first_name, last_name, phone, email, status, meal, dietary, song, "
+                                 "note, responded_at, responded_by, updated_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id",
+                                 vals + (db.now_iso(),))
+                db.log("admin_add", "Added guest" + (f" · {'attending' if form['status'] == 'yes' else 'declined'}" if form["status"] != "pending" else ""), gid, who)
+            saved = guest_by_id(gid)
+            if status_changed and form["status"] != "pending":
+                if f.get("notify_guest") == "1":
+                    email_guest(saved)
+                email_admins(saved, f"{who} (admin)")
+            flash(f"Saved {full_name(saved)}.")
+            return redirect(url_for("admin_home") + f"#g{gid}")
+    form["phone_display"] = sv.pretty_phone(form["phone"]) if form.get("phone") else ""
+    hist = db.query("SELECT * FROM activity WHERE guest_id = ? ORDER BY id DESC LIMIT 20", (gid,)) if gid else []
+    return render_template("admin/guest.html", g=g, form=form, errors=errors, meals=meals(),
+                           invitations=_invitation_choices(), hist=hist, others=household(g) if g else [])
+
+
+@app.post("/admin/guest/<int:gid>/delete")
+@admin_required
+def admin_guest_delete(gid):
+    g = guest_by_id(gid) or abort(404)
+    db.execute("DELETE FROM guests WHERE id = ?", (gid,))
+    db.execute("DELETE FROM invitations WHERE id NOT IN (SELECT invitation_id FROM guests WHERE invitation_id IS NOT NULL)")
+    db.log("admin_delete", f"Removed {full_name(g)}", None, session["admin"])
+    flash(f"Removed {full_name(g)}.")
+    return redirect(url_for("admin_home"))
+
+
+@app.route("/admin/upload", methods=["GET", "POST"])
+@admin_required
+def admin_upload():
+    error = ""
+    if request.method == "POST":
+        f = request.files.get("file")
+        if not f or not f.filename:
+            error = "Choose a file first."
+        elif not f.filename.lower().endswith((".csv", ".xlsx", ".xlsm")):
+            error = "Upload a .csv or .xlsx file."
+        else:
+            try:
+                invs = sv.parse_invitations(sv.read_rows(f.filename, f.read()))
+            except Exception as e:
+                log.warning("upload parse failed: %s", e)
+                invs, error = [], "We couldn't read that file. Try saving it as CSV."
+            if invs:
+                existing = {(sv.fold(full_name(g)).__str__(), g["phone"]) for g in db.query("SELECT first_name, last_name, phone FROM guests")}
+                for inv in invs:
+                    for p in inv["guests"]:
+                        p["duplicate"] = (str(sv.fold(f"{p['first_name']} {p['last_name']}")), p["phone"]) in existing
+                imp = db.execute("INSERT INTO imports (payload, created_by, created_at) VALUES (?, ?, ?) RETURNING id",
+                                 (json.dumps(invs), session["admin"], db.now_iso()))
+                return redirect(url_for("admin_import", iid=imp))
+            elif not error:
+                error = "We didn't find any guests in that file. Check that the first row has column headings."
+    return render_template("admin/upload.html", error=error)
+
+
+@app.route("/admin/import/<int:iid>", methods=["GET", "POST"])
+@admin_required
+def admin_import(iid):
+    row = db.query("SELECT * FROM imports WHERE id = ?", (iid,), one=True) or abort(404)
+    invs = json.loads(row["payload"])
+    if request.method == "POST":
+        added = skipped = 0
+        for inv in invs:
+            people = [p for p in inv["guests"] if not p.get("duplicate")]
+            skipped += len(inv["guests"]) - len(people)
+            if not people:
+                continue
+            inv_id = db.execute("INSERT INTO invitations (label, created_at) VALUES (?, ?) RETURNING id", (inv["label"], db.now_iso()))
+            for p in people:
+                db.execute("INSERT INTO guests (invitation_id, first_name, last_name, phone, email, created_at, updated_at) "
+                           "VALUES (?,?,?,?,?,?,?)", (inv_id, p["first_name"], p["last_name"], p["phone"], p["email"],
+                                                      db.now_iso(), db.now_iso()))
+                added += 1
+        db.execute("DELETE FROM imports WHERE id = ?", (iid,))
+        db.log("import", f"Imported {added} guests" + (f", skipped {skipped} already on the list" if skipped else ""), None, session["admin"])
+        flash(f"Imported {added} guests." + (f" Skipped {skipped} who were already on the list." if skipped else ""))
+        return redirect(url_for("admin_home"))
+    n = sum(len(i["guests"]) for i in invs)
+    dups = sum(1 for i in invs for p in i["guests"] if p.get("duplicate"))
+    warns = sum(1 for i in invs for p in i["guests"] if p["warnings"])
+    return render_template("admin/import.html", invs=invs, n=n, dups=dups, warns=warns, iid=iid)
+
+
+@app.get("/admin/template.csv")
+@admin_required
+def admin_template():
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["Invitation", "Guest 1 First Name", "Guest 1 Last Name", "Guest 1 Phone", "Guest 1 Email",
+                "Guest 2 First Name", "Guest 2 Last Name", "Guest 2 Phone", "Guest 2 Email"])
+    w.writerow(["The Smiths", "John", "Smith", "610-555-0101", "", "Jane", "Smith", "610-555-0102", ""])
+    w.writerow(["Alex Rivera", "Alex", "Rivera", "484-555-0199", "", "", "", "", ""])
+    return Response(out.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=invitation-list-template.csv"})
+
+
+@app.get("/admin/export.csv")
+@admin_required
+def admin_export():
+    rows = db.query("SELECT g.*, i.label AS invitation FROM guests g LEFT JOIN invitations i ON i.id = g.invitation_id ORDER BY i.label, g.id")
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["Invitation", "First name", "Last name", "Phone", "Email", "Status", "Meal", "Dietary needs",
+                "Song request", "Note", "Responded at", "Responded by", "Verified by text at"])
+    label = {"yes": "Attending", "no": "Declined", "pending": "Waiting"}
+    for r in rows:
+        w.writerow([sv_safe(x) for x in [r["invitation"] or "", r["first_name"], r["last_name"], sv.pretty_phone(r["phone"]),
+                    r["email"], label.get(r["status"], r["status"]), meal_name(r["meal"]), r["dietary"], r["song"],
+                    r["note"], r["responded_at"] or "", r["responded_by"], r["verified_at"] or ""]])
+    db.log("export", "Downloaded the guest list", None, session["admin"])
+    stamp = datetime.now(TZ).strftime("%Y-%m-%d")
+    return Response(out.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": f"attachment; filename=wedding-rsvps-{stamp}.csv"})
+
+
+def sv_safe(v):
+    """Stop spreadsheet formula injection from guest-typed text."""
+    v = "" if v is None else str(v)
+    return "'" + v if v[:1] in ("=", "+", "-", "@") and not re.fullmatch(r"[+\-]?[\d\s()-]+", v) else v
+
+
+@app.route("/admin/settings", methods=["GET", "POST"])
+@admin_required
+def admin_settings():
+    if request.method == "POST":
+        items = []
+        for line in request.form.get("meals", "").splitlines():
+            if not line.strip():
+                continue
+            name, _, desc = line.partition("|")
+            mid = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")[:40] or f"meal-{len(items) + 1}"
+            items.append({"id": mid, "name": name.strip(), "desc": desc.strip()})
+        db.set_setting("meals", json.dumps(items))
+        dl = request.form.get("deadline", "").strip()
+        try:
+            date.fromisoformat(dl)
+            db.set_setting("rsvp_deadline", dl)
+        except ValueError:
+            flash("That deadline date wasn't valid, so it wasn't changed.")
+        db.log("settings", "Updated settings", None, session["admin"])
+        flash("Settings saved.")
+        return redirect(url_for("admin_settings"))
+    text = "\n".join(m["name"] + (f" | {m['desc']}" if m["desc"] else "") for m in meals())
+    return render_template("admin/settings.html", meals_text=text, deadline=deadline(),
+                           sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, admins=ADMINS)
+
+
+@app.errorhandler(404)
+def not_found(_e):
+    return render_template("message.html", title="Page not found", text="That page doesn't exist."), 404
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return render_template("message.html", title="Something went wrong", text=getattr(e, "description", "")), 400
+
+
+if __name__ == "__main__":
+    app.run(debug=True, port=int(os.environ.get("PORT", 5000)))

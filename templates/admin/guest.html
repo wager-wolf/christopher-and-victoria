@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ (g.first_name ~ ' ' ~ g.last_name) if g else 'Add guest' }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin_home') }}">← All guests</a></p>
+<div class="grid2 wide-left">
+<form class="card form" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <h1>{{ (g.first_name ~ ' ' ~ g.last_name) if g else 'Add or register a guest' }}</h1>
+  <div class="row2">
+    <div><label for="first_name">First name *</label><input id="first_name" name="first_name" value="{{ form.first_name }}" required>{% if errors.first_name %}<p class="err">{{ errors.first_name }}</p>{% endif %}</div>
+    <div><label for="last_name">Last name</label><input id="last_name" name="last_name" value="{{ form.last_name }}"></div>
+  </div>
+  <div class="row2">
+    <div><label for="phone">Mobile phone</label><input id="phone" name="phone" type="tel" value="{{ form.phone_display or form.phone }}" placeholder="(610) 555-0123">{% if errors.phone %}<p class="err">{{ errors.phone }}</p>{% endif %}<p class="hint">Used to text their verification code.</p></div>
+    <div><label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email }}">{% if errors.email %}<p class="err">{{ errors.email }}</p>{% endif %}</div>
+  </div>
+  <label for="invitation">Invitation</label>
+  <select id="invitation" name="invitation">
+    <option value="">— None —</option>
+    {% for i in invitations %}<option value="{{ i.id }}" {{ 'selected' if form.invitation_id == i.id }}>{{ i.label }} ({{ i.n }})</option>{% endfor %}
+    <option value="new">+ New invitation…</option>
+  </select>
+  <input id="new_invitation" name="new_invitation" placeholder="New invitation name, e.g. The Smiths" hidden>
+
+  <fieldset><legend>RSVP</legend>
+    <div class="seg">
+      {% for v, l in [('pending','Waiting'),('yes','Attending'),('no','Declined')] %}
+      <label><input type="radio" name="status" value="{{ v }}" {{ 'checked' if form.status == v }}><span>{{ l }}</span></label>
+      {% endfor %}
+    </div>
+    {% if errors.status %}<p class="err">{{ errors.status }}</p>{% endif %}
+  </fieldset>
+  <div id="yesOnly">
+    <label for="meal">Meal</label>
+    <select id="meal" name="meal"><option value="">{{ 'Not chosen yet' if meals else 'No meal options set yet' }}</option>
+      {% for m in meals %}<option value="{{ m.id }}" {{ 'selected' if form.meal == m.id }}>{{ m.name }}</option>{% endfor %}</select>
+    <label for="dietary">Dietary needs</label><input id="dietary" name="dietary" value="{{ form.dietary }}">
+    <label for="song">Song request</label><input id="song" name="song" value="{{ form.song }}">
+  </div>
+  <label for="note">Note</label><textarea id="note" name="note">{{ form.note }}</textarea>
+  <label class="check"><input type="checkbox" name="notify_guest" value="1" checked> Email the guest a confirmation when their RSVP is set</label>
+  <div class="formactions"><button class="btn">Save</button><a class="btn ghost" href="{{ url_for('admin_home') }}">Cancel</a></div>
+</form>
+{% if g %}
+<aside>
+  {% if others %}<div class="card"><h2>Same invitation</h2><ul class="plain">{% for o in others %}<li><a href="{{ url_for('admin_guest', gid=o.id) }}">{{ o.first_name }} {{ o.last_name }}</a> <span class="pill {{ o.status }}">{{ {'yes':'Attending','no':'Declined','pending':'Waiting'}[o.status] }}</span></li>{% endfor %}</ul></div>{% endif %}
+  <div class="card"><h2>History</h2><ul class="acts">{% for a in hist %}<li><time data-iso="{{ a.at }}">{{ a.at }}</time><span>{{ {'rsvp':'RSVP’d','rsvp_update':'Updated RSVP','verified':'Verified by text','code_sent':'Requested a code','admin_edit':'Edited','admin_add':'Added'}.get(a.kind, a.kind) }} {{ a.detail }}{% if a.actor and a.actor != 'guest' %} <em>by {{ a.actor }}</em>{% endif %}</span></li>{% else %}<li class="muted">No activity yet.</li>{% endfor %}</ul></div>
+  <form method="post" action="{{ url_for('admin_guest_delete', gid=g.id) }}" class="card danger" data-msg="Remove {{ g.first_name }} {{ g.last_name }} from the guest list? This can’t be undone." onsubmit="return confirm(this.dataset.msg)">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}"><h2>Remove guest</h2><p class="muted">Deletes this guest and their RSVP.</p><button class="btn danger">Remove {{ g.first_name }}</button>
+  </form>
+</aside>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+document.querySelectorAll("time[data-iso]").forEach(t => { const d = new Date(t.dataset.iso); if (!isNaN(d)) t.textContent = d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); });
+const inv = document.getElementById("invitation"), ni = document.getElementById("new_invitation");
+const s1 = () => { ni.hidden = inv.value !== "new"; if (!ni.hidden) ni.focus(); }; inv.addEventListener("change", s1);
+const yes = document.getElementById("yesOnly");
+const s2 = () => { yes.hidden = (document.querySelector("input[name=status]:checked") || {}).value !== "yes"; };
+document.querySelectorAll("input[name=status]").forEach(r => r.addEventListener("change", s2)); s2();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Your reply · {{ site.one }} &amp; {{ site.two }}{% endblock %}
+{% block bodyclass %}guided{% endblock %}
+{% block content %}
+<main class="stage ffz">
+  {% include "_stage.html" %}
+  <div class="panel">
+    {% set step = 3 %}{% include "_steps.html" %}
+    <form class="page" method="post" novalidate>
+      <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <p class="chapter">Chapter Three</p>
+      <h1 class="script">Your reply</h1>
+      <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+      <p class="tale">And so, {{ g.first_name }}, the invitation arrived. On {{ site.date_text }}, beneath the trees at Pomme, two people will promise forever. Will you be there to see it?</p>
+      {% if g.status != 'pending' %}<p class="note">You replied before. Change anything below and send it again.</p>{% endif %}
+
+      <fieldset class="field">
+        <legend>Will you join us? <span class="req">*</span></legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="status" value="yes" {{ 'checked' if form.status == 'yes' }}><span>Joyfully accepts</span></label>
+          <label class="choice"><input type="radio" name="status" value="no" {{ 'checked' if form.status == 'no' }}><span>Regretfully declines</span></label>
+        </div>
+        {% if errors.status %}<p class="err">{{ errors.status }}</p>{% endif %}
+      </fieldset>
+
+      <div id="yesOnly">
+        {% if meals %}
+        <fieldset class="field">
+          <legend>Your dinner <span class="req">*</span></legend>
+          <div class="meals">
+            {% for m in meals %}
+            <label class="meal"><input type="radio" name="meal" value="{{ m.id }}" {{ 'checked' if form.meal == m.id }}><span><b>{{ m.name }}</b>{% if m.desc %}<em>{{ m.desc }}</em>{% endif %}</span></label>
+            {% endfor %}
+          </div>
+          {% if errors.meal %}<p class="err">{{ errors.meal }}</p>{% endif %}
+        </fieldset>
+        {% else %}
+        <p class="note">The menu is still being written. We'll email you when it's time to choose your dinner.</p>
+        {% endif %}
+        <div class="field"><label for="dietary">Allergies or dietary needs</label><input id="dietary" name="dietary" value="{{ form.dietary }}" maxlength="500"></div>
+        <div class="field"><label for="song">A song that will get you on the dance floor</label><input id="song" name="song" value="{{ form.song }}" maxlength="200"></div>
+      </div>
+
+      <div class="field"><label for="email">Your email <span class="req">*</span></label>
+        <input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="email" required>
+        <p class="hint">We'll send your confirmation here.</p>
+        {% if errors.email %}<p class="err">{{ errors.email }}</p>{% endif %}
+      </div>
+      <div class="field"><label for="note">A note for the couple</label><textarea id="note" name="note" maxlength="1000">{{ form.note }}</textarea></div>
+      <button class="btn wide" type="submit">Turn the page</button>
+      {% if deadline %}<p class="small center">You can change your reply until {{ deadline }}.</p>{% endif %}
+      <p class="folio">— 3 —</p>
+    </form>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+const yes = document.getElementById("yesOnly");
+const sync = () => { const v = document.querySelector("input[name=status]:checked"); yes.hidden = !v || v.value !== "yes"; };
+document.querySelectorAll("input[name=status]").forEach(r => r.addEventListener("change", sync)); sync();
+}
+</script>
+{% endblock %}

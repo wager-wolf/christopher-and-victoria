@@ -1,0 +1,145 @@
+"""Database layer: Postgres in production (DATABASE_URL), SQLite for local testing."""
+import os
+import sqlite3
+from datetime import datetime, timezone
+
+from flask import g
+
+DATABASE_URL = os.environ.get("DATABASE_URL", "")
+IS_PG = DATABASE_URL.startswith(("postgres://", "postgresql://"))
+
+if IS_PG:
+    import psycopg
+    from psycopg.rows import dict_row
+
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _connect():
+    if IS_PG:
+        return psycopg.connect(DATABASE_URL, row_factory=dict_row, autocommit=True)
+    conn = sqlite3.connect(os.environ.get("SQLITE_PATH", "wedding.db"), isolation_level=None)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def conn():
+    if "db" not in g:
+        g.db = _connect()
+    return g.db
+
+
+def close(_exc=None):
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+
+def _sql(sql):
+    return sql.replace("?", "%s") if IS_PG else sql
+
+
+def query(sql, params=(), one=False):
+    cur = conn().execute(_sql(sql), params)
+    rows = cur.fetchall() if cur.description else []
+    rows = [dict(r) for r in rows]
+    return (rows[0] if rows else None) if one else rows
+
+
+def execute(sql, params=()):
+    """Run a statement. If it ends in RETURNING id, the new id is returned."""
+    cur = conn().execute(_sql(sql), params)
+    if cur.description:
+        row = cur.fetchone()
+        return dict(row)["id"] if row else None
+    return None
+
+
+PK = "BIGSERIAL PRIMARY KEY" if IS_PG else "INTEGER PRIMARY KEY AUTOINCREMENT"
+
+SCHEMA = [
+    f"""CREATE TABLE IF NOT EXISTS invitations (
+        id {PK},
+        label TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS guests (
+        id {PK},
+        invitation_id BIGINT REFERENCES invitations(id) ON DELETE SET NULL,
+        first_name TEXT NOT NULL,
+        last_name TEXT NOT NULL DEFAULT '',
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'pending',
+        meal TEXT NOT NULL DEFAULT '',
+        dietary TEXT NOT NULL DEFAULT '',
+        song TEXT NOT NULL DEFAULT '',
+        note TEXT NOT NULL DEFAULT '',
+        responded_at TEXT,
+        responded_by TEXT NOT NULL DEFAULT '',
+        verified_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS activity (
+        id {PK},
+        guest_id BIGINT,
+        actor TEXT NOT NULL DEFAULT '',
+        kind TEXT NOT NULL,
+        detail TEXT NOT NULL DEFAULT '',
+        at TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS codes (
+        guest_id BIGINT PRIMARY KEY,
+        code_hash TEXT NOT NULL DEFAULT '',
+        expires_at DOUBLE PRECISION NOT NULL DEFAULT 0,
+        attempts INTEGER NOT NULL DEFAULT 0
+    )""",
+    """CREATE TABLE IF NOT EXISTS throttle (
+        key TEXT PRIMARY KEY,
+        count INTEGER NOT NULL,
+        window_start DOUBLE PRECISION NOT NULL
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS imports (
+        id {PK},
+        payload TEXT NOT NULL,
+        created_by TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL
+    )""",
+]
+
+
+def init():
+    c = _connect()
+    try:
+        for stmt in SCHEMA:
+            c.execute(stmt)
+    finally:
+        c.close()
+
+
+def get_setting(key, default=""):
+    row = query("SELECT value FROM settings WHERE key = ?", (key,), one=True)
+    return row["value"] if row else default
+
+
+def set_setting(key, value):
+    execute(
+        "INSERT INTO settings (key, value) VALUES (?, ?) "
+        "ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+        (key, value),
+    )
+
+
+def log(kind, detail="", guest_id=None, actor=""):
+    execute(
+        "INSERT INTO activity (guest_id, actor, kind, detail, at) VALUES (?, ?, ?, ?, ?)",
+        (guest_id, actor, kind, detail, now_iso()),
+    )
