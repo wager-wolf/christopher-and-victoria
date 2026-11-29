@@ -1,47 +1,89 @@
 {% extends "base.html" %}
-{% block title %}Verify · {{ site.one }} &amp; {{ site.two }}{% endblock %}
+{% block title %}Your invitation · {{ site.one }} &amp; {{ site.two }}{% endblock %}
 {% block bodyclass %}guided{% endblock %}
 {% block content %}
 <main class="stage ffz">
   {% include "_stage.html" %}
   <div class="panel">
     {% set step = 2 %}{% include "_steps.html" %}
-    <article class="page">
-      <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
-      <p class="chapter">Chapter Two</p>
-      <h1 class="script">A secret word</h1>
-      <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-      <p class="tale">Dear {{ g.first_name }}, every good story keeps a little magic hidden. Ours is a six-digit code, sent only to you.</p>
-      {% if not g.phone %}
-        <p class="lead">We don't have a phone number on file for you, so we can't text you a code.</p>
-        <p class="lead">Please reach out to Christopher or Victoria and they'll RSVP for you.</p>
-        <p class="center"><a class="btn ghost" href="/">Back to search</a></p>
-      {% else %}
-      <div id="s1">
-        <p class="lead">To keep everyone's RSVP private, we'll text it to the number we have for you:</p>
-        <p class="phone">{{ masked }}</p>
-        <button class="btn wide" id="send" type="button">Text me a code</button>
-        <p class="err" id="err1" role="alert"></p>
-        <p class="small">Not {{ g.first_name }} {{ g.last_name }}? <a href="/">Search again</a>. Not your number anymore? Contact Christopher or Victoria and they'll RSVP for you.</p>
+
+    <div class="scene" id="scene" aria-label="Your invitation">
+      <div class="envelope" aria-hidden="true">
+        <div class="env-back"></div>
+        <div class="env-front"><span class="env-to">{{ g.first_name }} {{ g.last_name }}</span></div>
+        <div class="env-flap"></div>
+        <div class="seal"><span>C&amp;V</span></div>
       </div>
-      <form id="s2" hidden>
-        <p class="lead">We texted a code to <b>{{ masked }}</b>. Enter it below.</p>
-        <label class="sr" for="code">6-digit code</label>
-        <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••">
-        <p class="devcode" id="devcode" hidden></p>
-        <button class="btn wide" id="check" type="submit">Continue</button>
-        <p class="err" id="err2" role="alert"></p>
-        <p class="small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span></p>
-      </form>
-      {% endif %}
-      <p class="folio">— 2 —</p>
-    </article>
+
+      <article class="page letter" id="letter">
+        <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
+        <p class="chapter">Chapter Two</p>
+        <p class="salute">Dear {{ g.first_name }},</p>
+        <p class="tale">Join us, together with family &amp; friends, as we celebrate the beginning of our forever: {{ site.date_text }}, beneath the trees at Pomme in Radnor.</p>
+        <p class="ask">Will you join us?</p>
+        <p class="sign">With love,<br><span>{{ site.one }} &amp; {{ site.two }}</span></p>
+        <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+
+        {% if not g.phone %}
+          <p class="lead">We don't have a phone number on file for you, so we can't text your secret code. Please reach out to Christopher or Victoria and they'll RSVP for you.</p>
+          <p class="center"><a class="btn ghost" href="/">Back to search</a></p>
+        {% else %}
+        <div id="s1">
+          <p class="lead">Before you reply, a little magic to keep it yours: we'll text a six-digit code to the number we have for you.</p>
+          <p class="phone">{{ masked }}</p>
+          <button class="btn wide" id="send" type="button">Text me my code</button>
+          <p class="err" id="err1" role="alert"></p>
+          <p class="small">Not {{ g.first_name }} {{ g.last_name }}? <a href="/">Search again</a>. Not your number anymore? Contact Christopher or Victoria and they'll RSVP for you.</p>
+        </div>
+        <form id="s2" hidden>
+          <p class="lead">We texted a code to <b>{{ masked }}</b>. Enter it below.</p>
+          <label class="sr" for="code">6-digit code</label>
+          <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••">
+          <p class="devcode" id="devcode" hidden></p>
+          <button class="btn wide" id="check" type="submit">Open my RSVP</button>
+          <p class="err" id="err2" role="alert"></p>
+          <p class="small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span></p>
+        </form>
+        {% endif %}
+        <p class="folio">— 2 —</p>
+      </article>
+    </div>
+    <button type="button" class="skip" id="skip">Skip animation</button>
   </div>
 </main>
 {% endblock %}
 {% block scripts %}
 <script>
 {
+/* ---- the envelope: seal breaks, flap opens, letter rises and unfolds ---- */
+const scene = document.getElementById("scene"), letter = document.getElementById("letter"), skip = document.getElementById("skip");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let timers = [];
+const finish = () => {
+  if (scene.classList.contains("open")) return;
+  timers.forEach(clearTimeout);
+  const from = letter.getBoundingClientRect();
+  scene.classList.add("open");
+  skip.hidden = true;
+  const to = letter.getBoundingClientRect();
+  if (!reduce && letter.animate) {
+    letter.animate([
+      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, transformOrigin: "0 0" },
+      { transform: "none", transformOrigin: "0 0" }
+    ], { duration: 650, easing: "cubic-bezier(.3,.7,.2,1)" });
+  }
+  const b = document.getElementById("send") || letter.querySelector("a");
+  if (b) setTimeout(() => b.focus({ preventScroll: true }), reduce ? 0 : 700);
+};
+if (reduce) finish();
+else {
+  [["s1", 500], ["s2", 1100], ["s3", 1900]].forEach(([c, t]) => timers.push(setTimeout(() => scene.classList.add(c), t)));
+  timers.push(setTimeout(finish, 3000));
+  scene.addEventListener("click", finish);
+  skip.addEventListener("click", finish);
+}
+
+/* ---- text code ---- */
 const $ = s => document.querySelector(s), csrf = document.querySelector("meta[name=csrf]").content, gid = {{ g.id }};
 const post = (url, data) => fetch(url, { method: "POST", headers: { "X-CSRF": csrf }, body: new URLSearchParams(data) }).then(r => r.json()).catch(() => ({ ok: false, error: "Connection problem. Please try again." }));
 let cool;

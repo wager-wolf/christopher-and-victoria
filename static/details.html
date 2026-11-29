@@ -113,7 +113,7 @@ nav .links a:hover{color:var(--ink)}
 .wreath{position:relative;width:min(560px,92vw);aspect-ratio:1}
 .wreath svg{position:absolute;inset:0;width:100%;height:100%}
 .wreath .txt{position:absolute;inset:17%;display:grid;place-content:center;gap:10px}
-.kicker{font-size:13px;letter-spacing:.04em;color:var(--soft)}
+.kicker{font-size:13px;letter-spacing:.04em;color:var(--soft);display:grid;gap:2px}.kicker .join{font:italic 500 clamp(20px,2.6vw,24px)/1.1 "Cormorant Garamond",serif;letter-spacing:0;color:var(--gold)}
 .names{font-family:var(--script);font-size:clamp(40px,7.6vw,68px);font-weight:400;line-height:1.08}
 .amp{color:var(--gold);display:block;font-size:.6em;line-height:1}
 .when{font-family:"Cormorant Garamond",serif;font-size:clamp(19px,2.6vw,24px)}
@@ -235,7 +235,7 @@ footer{background:var(--moss);color:#c9cfbf;border:0}footer .names{color:var(--m
         <g id="green"></g><g id="flowers" filter="url(#soft)"></g>
       </svg>
       <div class="txt">
-        <div class="kicker">Together with their families</div>
+        <div class="kicker"><span class="join">Join us</span><span>together with family &amp; friends</span></div>
         <h1 class="names"><span id="n1">Christopher</span><span class="amp">&amp;</span><span id="n2">Victoria</span></h1>
         <div class="when" id="when"></div>
         <div class="where" id="where"></div>

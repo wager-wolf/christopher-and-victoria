@@ -142,3 +142,45 @@ body.landing .count{margin-top:14px}
   body.landing .count{grid-area:c;align-self:start}
   body.landing .finder.page{grid-area:f;margin:0;width:100%}
 }
+
+.kicker{display:grid;gap:2px}
+.kicker .join{font:italic 500 clamp(20px,2.6vw,24px)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:0;color:var(--gold)}
+
+/* ---------- the envelope (Chapter Two) ---------- */
+.scene{position:relative;width:min(520px,100%);margin:0 auto;aspect-ratio:1.55;perspective:1400px;cursor:pointer;animation:envIn .6s cubic-bezier(.3,.7,.2,1) both}
+.envelope{position:static}
+.env-back,.env-front,.env-flap{position:absolute;inset:0;border-radius:6px}
+.env-back{background:linear-gradient(180deg,#e9dcc0,#e2d1ae);box-shadow:0 24px 50px rgba(6,14,9,.55)}
+.env-front{z-index:3;background:linear-gradient(170deg,#f6eddb 0%,#efe2c6 60%,#e8d8b7 100%);
+  clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.env-front::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(to top right,transparent calc(50% - 1px),rgba(150,115,60,.28) 50%,transparent calc(50% + 1px)) left bottom/50% 62% no-repeat,
+  linear-gradient(to top left,transparent calc(50% - 1px),rgba(150,115,60,.28) 50%,transparent calc(50% + 1px)) right bottom/50% 62% no-repeat}
+.env-to{position:absolute;left:0;right:0;bottom:16%;text-align:center;font:400 clamp(26px,5vw,36px) var(--script);color:#4a5a45}
+.env-flap{z-index:4;transform-origin:50% 0;background:linear-gradient(180deg,#efe2c6,#e5d4b1);
+  clip-path:polygon(0 0,100% 0,50% 58%);transition:transform .8s cubic-bezier(.5,.1,.3,1),z-index 0s .4s}
+.seal{position:absolute;z-index:5;left:50%;top:58%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 38% 32%,#d58a83,#a8524d 55%,#7f3a37);box-shadow:0 3px 8px rgba(60,20,20,.4),inset 0 0 0 5px rgba(255,255,255,.12),inset 0 -3px 6px rgba(0,0,0,.25);
+  transition:transform .5s cubic-bezier(.5,-.4,.6,1),opacity .4s}
+.seal span{font:400 22px var(--script);color:#f7e3d6;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.scene .letter{position:absolute;z-index:2;left:7%;right:7%;top:6%;height:88%;overflow:hidden;padding:22px 22px 0;
+  view-transition-name:none;animation:none;transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+.scene .letter>*:not(.chapter):not(.salute):not(.tale):not(.corner){visibility:hidden}
+/* timeline */
+.scene.s1 .seal{transform:translateY(40px) rotate(25deg) scale(.6);opacity:0}
+.scene.s2 .env-flap{transform:rotateX(180deg);z-index:1}
+.scene.s3 .letter{transform:translateY(-58%)}
+/* opened: the letter becomes the page */
+.scene.open{aspect-ratio:auto;cursor:default;perspective:none;width:100%}
+.scene.open .envelope{display:none}
+.scene.open .letter{position:relative;left:auto;right:auto;top:auto;height:auto;overflow:visible;transform:none;transition:none;padding:clamp(28px,5vw,52px) clamp(22px,5vw,56px) 30px}
+.scene.open .letter>*{visibility:visible!important}
+.skip{display:block;margin:14px auto 0;background:none;border:0;color:#e9e3d2;font:400 14px Jost,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
+@keyframes envIn{from{opacity:0;transform:translateY(30px) scale(.94)}}
+/* letter typography */
+.letter .salute{font:400 clamp(34px,6vw,44px)/1.1 var(--script);margin:6px 0 10px;color:var(--ink)}
+.letter .ask{font:italic 500 clamp(24px,3.4vw,28px) "Cormorant Garamond",serif;text-align:center;color:#a07a3a;margin:6px 0 10px}
+.letter .sign{text-align:right;font:italic 18px "Cormorant Garamond",serif;margin:0 0 6px;color:var(--soft)}
+.letter .sign span{font:400 30px var(--script);color:var(--ink)}
+.letter .tale::first-letter{float:none;font:inherit;color:inherit;margin:0}
+.letter .chapter{text-align:left}
