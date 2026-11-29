@@ -35,6 +35,7 @@ const CONFIG = {
     { time: "6:00 pm", title: "Cocktail hour", place: "Pomme", address: "", note: "6:00 – 7:00 pm" },
     { time: "7:00 pm", title: "Reception", place: "Pomme", address: "", note: "7:00 – 11:00 pm" }
   ],
+  mapQuery: "Pomme, 175 King of Prussia Rd, Radnor, PA 19087",  // pinned on the map
   dressCode: "Formal attire",
 
   // Meal choices. Leave empty until the menu is set; guests can RSVP now and pick later.
@@ -136,6 +137,10 @@ nav .links a:hover{color:var(--ink)}
 .sched p{margin:4px 0 0;color:var(--soft)}
 .dress{text-align:center;margin-top:30px;color:var(--soft)}
 .dress b{color:var(--ink);font-weight:400}
+.map{margin-top:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 36px rgba(20,35,26,.14);aspect-ratio:16/10;max-height:440px;background:var(--band)}
+.map iframe{display:block;width:100%;height:100%;border:0}
+.map:empty{display:none}
+@media(max-width:600px){.map{aspect-ratio:4/5}}
 @media(max-width:560px){.sched li{grid-template-columns:1fr;gap:2px}}
 
 form{display:grid;gap:22px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:clamp(22px,4vw,40px)}
@@ -253,6 +258,7 @@ footer{background:var(--moss);color:#c9cfbf;border:0}footer .names{color:var(--m
   <p class="lede" id="dayLede"></p>
   <ul class="sched" id="sched"></ul>
   <p class="dress" id="dress"></p>
+  <div class="map" id="map"></div>
 </div></section>
 
 <section class="band alt" id="rsvp"><div class="wrap" style="max-width:640px">
@@ -452,6 +458,7 @@ $("#storyText").innerHTML = C.story.map(p => `<p>${esc(p)}</p>`).join("");
 $("#dayLede").textContent = `${C.dateText} · ${C.place}`;
 $("#sched").innerHTML = C.events.map(e => `<li><div class="t">${esc(e.time)}</div><div><h3>${esc(e.title)}</h3>
   <p>${esc(e.place)}${e.address ? " · " + esc(e.address) + ` · <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(e.place + " " + e.address)}" target="_blank" rel="noopener">Directions</a>` : ""}</p>${e.note ? `<p>${esc(e.note)}</p>` : ""}</div></li>`).join("");
+if (C.mapQuery) $("#map").innerHTML = `<iframe title="Map to ${esc(C.mapQuery)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(C.mapQuery)}&amp;z=15&amp;output=embed"></iframe>`;
 $("#dress").innerHTML = C.dressCode ? `Dress code: <b>${esc(C.dressCode)}</b>` : "";
 $("#rsvpLede").textContent = `Kindly reply by ${C.rsvpBy}.`;
 $("#footNames").textContent = `${C.names.one} & ${C.names.two}`;
