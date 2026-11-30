@@ -85,6 +85,16 @@ if DB_FILE:
 DEFAULT_HELP = "Trouble getting a code, or no cell phone? Call or text Chris or Tori and we'll RSVP for you."
 
 
+ASSET_V = (os.environ.get("RENDER_GIT_COMMIT") or str(int(time.time())))[:8]
+
+
+@app.url_defaults
+def static_version(endpoint, values):
+    """Add ?v=<deploy> to every static file URL so browsers fetch fresh styles after each update."""
+    if endpoint == "static" and "v" not in values:
+        values["v"] = ASSET_V
+
+
 @app.context_processor
 def inject():
     return {"site": SITE, "csrf_token": csrf_token, "admin": session.get("admin"),
