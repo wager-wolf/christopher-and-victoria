@@ -243,3 +243,7 @@ body.landing .finder.page{margin:0 auto}
 body.landing .hero>div:not(.bg){width:100%}
 .finder.page .hint{margin:14px auto 0;text-align:center}
 .welcome .nw{white-space:nowrap}@media(max-width:420px){.welcome .w2{font-size:40px}}
+/* breathing room in the script title */
+.welcome{margin-bottom:34px}
+.welcome .w1{margin-bottom:10px}
+.welcome .w2{word-spacing:.22em;letter-spacing:.015em;line-height:1.2}
