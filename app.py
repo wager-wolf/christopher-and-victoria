@@ -74,29 +74,16 @@ DEFAULT_MEALS = [
     {"id": "black-bean-croquette", "name": "Black bean croquette", "silent": True, "tags": ["Vegan", "Gluten free"],
      "desc": "Sweet potato hash, avocado mousse, pepita salsa macha"},
 ]
-def _seed_album():
-    """Add bundled photos to the album once each (a removed photo is not re-added)."""
-    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed_photos")
-    try:
-        caps = dict(l.split("|", 1) for l in open(os.path.join(folder, "captions.txt")).read().splitlines() if "|" in l)
-    except OSError:
-        return
-    for name in sorted(caps):
-        if db.get_setting(f"seeded:{name}", "") or not os.path.exists(os.path.join(folder, name)):
-            continue
+def _unseed_album():
+    """Engagement photos live on the details page, not in the downloadable album: remove any copies added earlier."""
+    names = ["01-ring.jpg", "02-coca-cola.jpg", "03-sunlit-hug.jpg", "04-piggyback.jpg", "05-prize-wall.jpg"]
+    for p in db.query("SELECT * FROM photos WHERE filename IN (%s)" % ",".join("?" * len(names)), tuple(names)):
         try:
-            with open(os.path.join(folder, name), "rb") as f:
-                info = ph.save(f.read())
+            ph.delete(p["token"], ph.ext_for(p["mime"]))
         except Exception:
-            log.exception("seeding photo %s failed", name)
-            continue
-        top = db.query("SELECT COALESCE(MAX(sort), 0) AS m FROM photos", one=True)["m"]
-        db.execute("INSERT INTO photos (token, filename, caption, width, height, bytes, mime, sort, created_at) "
-                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                   (info["token"], name, caps[name].strip(), info["width"], info["height"], info["bytes"],
-                    info["mime"], top + 1, db.now_iso()))
-        db.set_setting(f"seeded:{name}", "1")
-        log.info("added %s to the album", name)
+            log.exception("removing photo %s", p["id"])
+        db.execute("DELETE FROM photos WHERE id = ?", (p["id"],))
+        log.info("removed %s from the album", p["filename"])
 
 
 with app.app_context():
@@ -104,7 +91,7 @@ with app.app_context():
         _iid = db.execute("INSERT INTO invitations (label, created_at) VALUES (?, ?) RETURNING id",
                           (f"{_g['first_name']} {_g['last_name']}".strip(), db.now_iso()))
         db.execute("UPDATE guests SET invitation_id = ? WHERE id = ?", (_iid, _g["id"]))
-    _seed_album()
+    _unseed_album()
     if not db.get_setting("meals", ""):
         db.set_setting("meals", json.dumps(DEFAULT_MEALS))
     db.close()
