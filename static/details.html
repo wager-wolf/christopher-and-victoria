@@ -259,7 +259,7 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
   <a class="mono" href="/" id="navMono">Chris &amp; Tori</a>
   <div class="links" id="navLinks">
     <a href="#story">Our story</a><a href="#details">Details</a><a href="#menu">Menu</a><a href="/rsvp">RSVP</a><a href="/photos">Photos</a>
-    <a href="#travel" data-opt="travel">Travel</a><a href="#registry" data-opt="registry">Registry</a><a href="#faq">FAQ</a>
+    <a href="#travel" data-opt="travel">Travel</a><a href="#registry" data-opt="registry">Registry</a>
   </div>
 </div></nav>
 
@@ -334,13 +334,6 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg><p class="lede">Your presence is the best gift. If you'd like to give something more, we're registered here.</p>
   <div class="cards" id="regList"></div>
 </div></section>
-
-<section class="band moss ffz" id="faq"><div class="wrap">
-  <h2>Questions</h2>
-  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-  <div id="faqList" style="margin-top:12px"></div>
-</div></section>
-
 <footer>
   <span class="names" id="footNames"></span>
   <span id="footDate"></span>
@@ -510,7 +503,6 @@ $("#travelList").innerHTML = C.travel.map(t => `<div class="hotel"><h3>${esc(t.n
   ${t.fine ? `<p class="fine">${esc(t.fine)}</p>` : ""}
   ${t.link ? `<a class="btn" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">Book your room</a>` : (t.linkText ? `<p class="soon">${esc(t.linkText)}</p>` : "")}</div>`).join("");
 $("#regList").innerHTML = C.registry.map(t => `<a href="${esc(safeUrl(t.link))}"><h3>${esc(t.name)}</h3><p>See gifts and claim one →</p></a>`).join("");
-$("#faqList").innerHTML = C.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
 
 /* galleries + lightbox */
 const leafIcon = `<svg viewBox="0 0 70 70" aria-hidden="true"><rect x="8" y="14" width="54" height="42" rx="3" fill="none" stroke="currentColor"/><circle cx="24" cy="28" r="5" fill="none" stroke="currentColor"/><path d="M12 52l16-14 10 8 10-12 12 18" fill="none" stroke="currentColor"/></svg>`;
