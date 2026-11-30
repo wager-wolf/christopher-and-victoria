@@ -6,7 +6,7 @@
 /* ---------- backdrop for guided pages ---------- */
 .stage{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100vh - 53px);display:grid;place-items:center;padding:28px 16px 64px}
 .stage .bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
-.stage .bg img{width:100%;height:100%;object-fit:cover;object-position:62% 45%;display:block;filter:saturate(.9)}
+.stage .bg img{width:100%;height:100%;object-fit:cover;object-position:50% 64%;display:block;filter:saturate(.9)}
 .stage .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 70% at 50% 45%,rgba(14,28,20,.25),rgba(10,22,15,.72))}
 .stage>.panel{position:relative;z-index:1;width:min(640px,100%)}
 
