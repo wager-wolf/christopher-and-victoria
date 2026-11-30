@@ -232,7 +232,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .tags .alg{color:#a3473a}
 /* engagement photos */
 .pola-row{display:flex;justify-content:center;align-items:flex-end;margin:6px auto 40px;padding:10px 0;max-width:820px}
-.pola{margin:0;background:#fdfaf2;padding:10px 10px 0;border-radius:3px;box-shadow:0 14px 34px rgba(0,0,0,.32),0 2px 6px rgba(0,0,0,.2);transition:transform .35s ease;position:relative}
+.pola{margin:0;background:#fdfaf2;padding:10px 10px clamp(30px,4vw,46px);border-radius:3px;box-shadow:0 14px 34px rgba(0,0,0,.32),0 2px 6px rgba(0,0,0,.2);transition:transform .35s ease;position:relative}
 .pola img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:1px;-webkit-user-drag:none;user-select:none;pointer-events:none}
 .pola figcaption{font:400 clamp(20px,2.4vw,26px)/1 var(--script);color:#3a4a3f;text-align:center;padding:12px 4px 14px}
 .pola::before{content:"";position:absolute;top:-11px;left:50%;width:74px;height:22px;transform:translateX(-50%) rotate(-3deg);background:rgba(232,214,170,.75);box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -322,9 +322,9 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
   <h2>Our story</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
   <div class="pola-row" aria-label="Engagement photos">
-    <figure class="pola l"><img src="/static/photos/engagement/piggyback.jpg" alt="Chris giving Tori a piggyback ride on the boardwalk" loading="lazy" draggable="false"><figcaption>partners in crime</figcaption></figure>
-    <figure class="pola c"><img src="/static/photos/engagement/ring.jpg" alt="Our hands and the ring in front of the Ferris wheel" loading="lazy" draggable="false"><figcaption>she said yes!</figcaption></figure>
-    <figure class="pola r"><img src="/static/photos/engagement/hug.jpg" alt="Chris hugging Tori in the golden hour light" loading="lazy" draggable="false"><figcaption>golden hour</figcaption></figure>
+    <figure class="pola l"><img src="/static/photos/engagement/piggyback.jpg" alt="Chris giving Tori a piggyback ride on the boardwalk" loading="lazy" draggable="false"></figure>
+    <figure class="pola c"><img src="/static/photos/engagement/ring.jpg" alt="Our hands and the ring in front of the Ferris wheel" loading="lazy" draggable="false"></figure>
+    <figure class="pola r"><img src="/static/photos/engagement/hug.jpg" alt="Chris hugging Tori in the golden hour light" loading="lazy" draggable="false"></figure>
   </div>
   <div id="storyText" style="margin-top:8px"></div>
 </div></section>
@@ -375,7 +375,7 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
   <h2>Registry</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
   <div class="reg-intro">
-    <figure class="pola solo"><img src="/static/photos/engagement/prize.jpg" alt="Chris kissing Tori in front of a wall of stuffed giraffes" loading="lazy" draggable="false"><figcaption>we already won the best prize</figcaption></figure>
+    <figure class="pola solo"><img src="/static/photos/engagement/prize.jpg" alt="Chris kissing Tori in front of a wall of stuffed giraffes" loading="lazy" draggable="false"></figure>
     <p class="lede">Your presence is the best gift. If you'd like to give something more, we're registered here.</p>
   </div>
   <div class="cards" id="regList"></div>
