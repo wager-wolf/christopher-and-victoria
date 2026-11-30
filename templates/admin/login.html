@@ -1,10 +1,10 @@
 {% extends "admin/base.html" %}
-{% block title %}Sign in{% endblock %}
+{% block title %}Dashboard Login{% endblock %}
 {% block content %}
 <form class="login card" method="post">
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
   <p class="script">Christopher &amp; Victoria</p>
-  <h1>Wedding admin</h1>
+  <h1>Dashboard Login</h1>
   <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required autofocus>
   <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
   {% if error %}<p class="err">{{ error }}</p>{% endif %}
