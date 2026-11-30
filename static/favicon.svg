@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1dca6"/><stop offset=".55" stop-color="#d4ad62"/><stop offset="1" stop-color="#a67c38"/></linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="#1f3428"/>
+  <!-- left bell -->
+  <g transform="translate(-4 3) rotate(-22 24 18) translate(24 18) scale(.82) translate(-24 -18)">
+    <path d="M24 15c-6 0-9.5 5-9.5 11v6.5c0 2.5-2 4-3.5 5.5h26c-1.5-1.5-3.5-3-3.5-5.5V26c0-6-3.5-11-9.5-11z" fill="url(#g)"/>
+    <circle cx="24" cy="41" r="3" fill="url(#g)"/>
+    <path d="M17.5 24c.8-3.5 3-5.6 6-6" stroke="#fff6dc" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <!-- right bell -->
+  <g transform="translate(4 3) rotate(22 40 18) translate(40 18) scale(.82) translate(-40 -18)">
+    <path d="M40 15c-6 0-9.5 5-9.5 11v6.5c0 2.5-2 4-3.5 5.5h26c-1.5-1.5-3.5-3-3.5-5.5V26c0-6-3.5-11-9.5-11z" fill="url(#g)"/>
+    <circle cx="40" cy="41" r="3" fill="url(#g)"/>
+    <path d="M33.5 24c.8-3.5 3-5.6 6-6" stroke="#fff6dc" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <!-- bow -->
+  <path d="M32 14c-4-4-10-4-9 0s6 2 9 0zm0 0c4-4 10-4 9 0s-6 2-9 0z" fill="#d7a29c"/>
+  <path d="M31 14.5l-4 7M33 14.5l4 7" stroke="#d7a29c" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="14" r="2" fill="#b97a76"/>
+</svg>

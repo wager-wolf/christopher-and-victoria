@@ -130,6 +130,11 @@ def g_flag(name):
     return bool(g.get(name))
 
 
+@app.get("/favicon.ico")
+def favicon():
+    return send_from_directory(app.static_folder, "favicon-32.png", mimetype="image/png")
+
+
 @app.get("/healthz")
 def healthz():
     return "ok"
