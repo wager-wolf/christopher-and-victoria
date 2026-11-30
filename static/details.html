@@ -46,11 +46,6 @@ const CONFIG = {
   meals: [],
   maxExtraGuests: 4,               // how many people beyond the main guest one RSVP can add
 
-  // Photos: put image files in photos/engagement and photos/wedding, then list them here.
-  // Example: { src: "photos/engagement/01.jpg", alt: "Christopher and Victoria at the lake" }
-  engagementPhotos: [],
-  weddingPhotos: [],
-  weddingAlbumLink: "",            // optional: a shared Google Photos / photographer gallery link
 
   menu: [{"section": "Butlered hors d'oeuvres", "items": [{"name": "Crisp popcorn shrimp, red endive spear, sweet chili glaze", "tags": ["Dairy free", "Contains shellfish"]}, {"name": "Philly cheesesteak egg roll, spicy ketchup", "tags": []}, {"name": "Spiced maple glazed fried chicken & waffles, sausage gravy", "tags": []}, {"name": "Arancini, saffron, parmesan, tomato aioli", "tags": ["Vegetarian"]}, {"name": "Vegetable spring roll, soy dipping sauce", "tags": ["Vegetarian", "Dairy free"]}, {"name": "Crispy plantain chip, avocado mousse, salsa pico", "tags": ["Vegan", "Gluten free"]}]}, {"section": "Stationary hors d'oeuvres", "items": [{"name": "Antipasti", "tags": []}]}, {"section": "Starter", "items": [{"name": "Baby romaine, grilled radicchio, Caesar, parmesan crostini, boquerón", "tags": []}]}, {"section": "Entrées", "note": "Choose one when you RSVP", "items": [{"name": "Glazed short rib, braising vegetable purée, roasted baby carrots, pomegranate gremolata", "tags": ["Gluten free", "Dairy free"]}, {"name": "Brick roasted chicken breast, whipped potato mousseline, summer squash, morel jus", "tags": ["Gluten free"]}]}, {"section": "Desserts", "items": [{"name": "Cheesecake", "tags": []}, {"name": "Tropical fruit, rum cake, coconut cream, mango coulis", "tags": ["Contains nuts"]}, {"name": "Cinnamon sugar donut", "tags": []}]}],
   travel: [
@@ -143,8 +138,10 @@ nav .links a:hover{color:var(--ink)}
 .sched li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
 .sched .t{font-family:"Cormorant Garamond",serif;font-size:28px;font-style:italic;color:var(--gold);white-space:nowrap;line-height:1.1}
 .sched p{margin:4px 0 0;color:var(--soft)}
-.dress{text-align:center;margin-top:30px;color:var(--soft)}
-.dress b{color:var(--ink);font-weight:400}
+.dress{text-align:center;margin-top:34px}
+.dress .dc{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:16px 38px;border:1px solid var(--gold);border-radius:6px;outline:1px solid color-mix(in srgb,var(--gold) 45%,transparent);outline-offset:4px}
+.dress .dc small{font:500 12.5px Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.dress .dc b{font:italic 500 clamp(26px,4vw,34px)/1.1 "Cormorant Garamond",serif;color:var(--gold)}
 .map{margin-top:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 36px rgba(20,35,26,.14);aspect-ratio:16/10;max-height:440px;background:var(--band)}
 .map iframe{display:block;width:100%;height:100%;border:0}
 .map:empty{display:none}
@@ -252,9 +249,9 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
 </defs></svg>
 
 <nav><div class="in">
-  <a class="mono" href="/" id="navMono">C &amp; V</a>
+  <a class="mono" href="/" id="navMono">Chris &amp; Tori</a>
   <div class="links" id="navLinks">
-    <a href="#story">Our story</a><a href="#details">Details</a><a href="#menu">Menu</a><a href="/">RSVP</a><a href="#photos">Photos</a>
+    <a href="#story">Our story</a><a href="#details">Details</a><a href="#menu">Menu</a><a href="/">RSVP</a><a href="/photos">Photos</a>
     <a href="#travel" data-opt="travel">Travel</a><a href="#registry" data-opt="registry">Registry</a><a href="#faq">FAQ</a>
   </div>
 </div></nav>
@@ -312,17 +309,12 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
   <a class="btn" href="/">Find your invitation</a>
 </div></section>
 
-<section class="band" id="photos">
-  <h2>Engagement photos</h2>
+<section class="band" id="photos"><div class="wrap center">
+  <h2>Photos</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-  <p class="lede">A few favorites from our engagement session.</p>
-  <div id="engGal"></div>
-
-  <h2 id="wedding-photos" style="margin-top:80px">Wedding photos</h2>
-  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-  <p class="lede">The day itself, once our photographer sends them over.</p>
-  <div id="wedGal"></div>
-</section>
+  <p class="lede">See and download photos from our album, with wedding day photos added after June 11.</p>
+  <a class="btn" href="/photos">Open the photo album</a>
+</div></section>
 
 <section class="band moss ffz" id="travel" data-opt="travel"><div class="wrap">
   <h2>Travel &amp; stay</h2>
@@ -462,7 +454,7 @@ document.querySelectorAll(".ffz").forEach(sec => {
 /* text */
 if (C.heroPhoto) $("#heroBg").innerHTML = `<img src="${esc(C.heroPhoto)}" alt="">`;
 $("#n1").textContent = C.names.one; $("#n2").textContent = C.names.two;
-$("#navMono").innerHTML = `${esc(C.names.one[0])} &amp; ${esc(C.names.two[0])}<span class="mdate">6/11/27</span>`;
+$("#navMono").innerHTML = `Chris &amp; Tori<span class="mdate">6/11/27</span>`;
 document.title = "Wedding details · BOLINGER-PERKO WEDDING 2027";
 $("#when").textContent = C.dateText; $("#where").textContent = C.place;
 $("#storyText").innerHTML = C.story.map(p => `<p>${esc(p)}</p>`).join("");
@@ -470,7 +462,7 @@ $("#dayLede").textContent = `${C.dateText} · ${C.place}`;
 $("#sched").innerHTML = C.events.map(e => `<li><div class="t">${esc(e.time)}</div><div><h3>${esc(e.title)}</h3>
   <p>${esc(e.place)}${e.address ? " · " + esc(e.address) + ` · <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(e.place + " " + e.address)}" target="_blank" rel="noopener">Directions</a>` : ""}</p>${e.note ? `<p>${esc(e.note)}</p>` : ""}</div></li>`).join("");
 if (C.mapQuery) $("#map").innerHTML = `<iframe title="Map to ${esc(C.mapQuery)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(C.mapQuery)}&amp;z=15&amp;output=embed"></iframe>`;
-$("#dress").innerHTML = C.dressCode ? `Dress code: <b>${esc(C.dressCode)}</b>` : "";
+$("#dress").innerHTML = C.dressCode ? `<span class="dc"><small>Dress code</small><b>${esc(C.dressCode)}</b></span>` : "";
 $("#rsvpLede").textContent = `Kindly reply by ${C.rsvpBy}.`;
 $("#footNames").textContent = `${C.names.one} & ${C.names.two}`;
 $("#footDate").textContent = C.dateText;
@@ -513,8 +505,6 @@ const gallery = (el, list, emptyText, link) => {
   }
   if (link) el.insertAdjacentHTML("beforeend", `<div class="center"><a class="btn ghost" href="${esc(safeUrl(link))}" target="_blank" rel="noopener">See the full album</a></div>`);
 };
-gallery($("#engGal"), C.engagementPhotos, "Engagement photos are on their way. Check back soon.");
-gallery($("#wedGal"), C.weddingPhotos, "Come back after the big day. We'll post photos here as soon as we have them.", C.weddingAlbumLink);
 const lb = $("#lb"), show = () => { $("#lbImg").src = cur[idx].src; $("#lbImg").alt = cur[idx].alt || ""; };
 function openLb(list, i) { cur = list; idx = i; show(); lb.hidden = false; $("#lbC").focus(); }
 const step = n => { idx = (idx + n + cur.length) % cur.length; show(); };

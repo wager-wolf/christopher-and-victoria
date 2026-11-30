@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+{% block title %}Photos{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Upload photos</h2>
+  <p class="hint">Photos appear right away on the public <a href="{{ url_for('photos_page') }}" target="_blank" rel="noopener">Photos page</a>, where guests can view and download them. JPG, PNG or WebP, up to 40 MB each. You can select many at once.</p>
+  <label class="drop" id="drop">
+    <input type="file" id="pick" accept="image/jpeg,image/png,image/webp" multiple>
+    <b>Choose photos</b><span>or drag them here</span>
+  </label>
+  <div id="prog" class="prog" hidden><div class="bar"><i id="bar"></i></div><p id="progText"></p><ul id="errs" class="errs"></ul></div>
+</section>
+
+<section class="card">
+  <h2>Album <i class="count">{{ photos|length }} {{ 'photo' if photos|length == 1 else 'photos' }}{% if total %} · {{ '%.0f'|format(total / 1048576) }} MB{% endif %}</i></h2>
+  {% if not photos %}<p class="muted">No photos yet.</p>{% endif %}
+  <div class="agrid">
+    {% for p in photos %}
+    <div class="aphoto" id="p{{ p.id }}">
+      <img src="{{ url_for('photo_file', pid=p.id, kind='thumb') }}" alt="" loading="lazy">
+      <form method="post" action="{{ url_for('admin_photo_edit', pid=p.id) }}" class="acap">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input name="caption" value="{{ p.caption }}" placeholder="Add a caption (optional)" maxlength="200">
+        <button class="btn ghost sm" name="action" value="caption">Save</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_photo_edit', pid=p.id) }}" class="atools">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn ghost sm" name="action" value="up" {{ 'disabled' if loop.first }} aria-label="Move earlier">&uarr;</button>
+        <button class="btn ghost sm" name="action" value="down" {{ 'disabled' if loop.last }} aria-label="Move later">&darr;</button>
+        <a class="btn ghost sm" href="{{ url_for('photo_download', pid=p.id) }}">Download</a>
+        <button class="btn ghost sm danger" name="action" value="delete" onclick="return confirm('Remove this photo from the album?')">Remove</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+const csrf = document.querySelector("meta[name=csrf]").content;
+const pick = document.getElementById("pick"), drop = document.getElementById("drop");
+async function upload(files) {
+  files = [...files].filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic)$/i.test(f.name));
+  if (!files.length) return;
+  const prog = document.getElementById("prog"), bar = document.getElementById("bar"), txt = document.getElementById("progText"), errs = document.getElementById("errs");
+  prog.hidden = false; errs.innerHTML = ""; let done = 0, bad = 0;
+  for (const f of files) {
+    txt.textContent = `Uploading ${done + 1} of ${files.length}: ${f.name}`;
+    const fd = new FormData(); fd.append("photo", f);
+    let d;
+    if (f.size > 40 * 1024 * 1024) d = { ok: false, error: "Larger than 40 MB." };
+    else d = await fetch("/admin/photos/upload", { method: "POST", headers: { "X-CSRF": csrf }, body: fd })
+      .then(r => r.json()).catch(() => ({ ok: false, error: "Upload failed (connection or file too large)." }));
+    if (!d.ok) { bad++; const li = document.createElement("li"); li.textContent = `${f.name}: ${d.error}`; errs.appendChild(li); }
+    done++; bar.style.width = (100 * done / files.length) + "%";
+  }
+  txt.textContent = `Uploaded ${done - bad} of ${files.length} photos.` + (bad ? " See the problems below." : " Refreshing…");
+  if (!bad) setTimeout(() => location.reload(), 700); else setTimeout(() => location.reload(), 4000);
+}
+pick.addEventListener("change", () => upload(pick.files));
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => upload(e.dataTransfer.files));
+}
+</script>
+{% endblock %}

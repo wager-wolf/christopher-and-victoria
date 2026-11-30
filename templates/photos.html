@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Photos · BOLINGER-PERKO WEDDING 2027{% endblock %}
+{% block content %}
+<main class="photos-page">
+  <header class="ph-head">
+    <p class="chapter">Our album</p>
+    <h1 class="script">Photos</h1>
+    <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+    {% if photos %}
+    <p class="lede">Tap any photo to see it larger. Every photo can be downloaded in full size, so save your favorites.</p>
+    <a class="btn" href="{{ url_for('photos_zip') }}" download>Download all {{ photos|length }} photos</a>
+    {% else %}
+    <p class="lede">Our album is just getting started. Check back after June 11, 2027 for photos from the big day.</p>
+    {% endif %}
+  </header>
+  {% if photos %}
+  <div class="pgrid">
+    {% for p in photos %}
+    <figure class="ptile">
+      <button type="button" class="popen" data-i="{{ loop.index0 }}" aria-label="View photo {{ loop.index }}">
+        <img src="{{ url_for('photo_file', pid=p.id, kind='thumb') }}" alt="{{ p.caption }}" loading="lazy" width="{{ p.width }}" height="{{ p.height }}">
+      </button>
+      <figcaption>{% if p.caption %}<span>{{ p.caption }}</span>{% endif %}<a href="{{ url_for('photo_download', pid=p.id) }}" download aria-label="Download photo {{ loop.index }}">Download</a></figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% endif %}
+</main>
+<div class="lb" id="lb" hidden>
+  <button class="lbx" type="button" aria-label="Close">&times;</button>
+  <button class="lbn prev" type="button" aria-label="Previous photo">&#8249;</button>
+  <figure><img id="lbImg" alt=""><figcaption><span id="lbCap"></span><a class="btn" id="lbDl" download>Download full size</a></figcaption></figure>
+  <button class="lbn next" type="button" aria-label="Next photo">&#8250;</button>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+const P = {{ photos|map(attribute='id')|list|tojson }}, C = {{ photos|map(attribute='caption')|list|tojson }};
+const lb = document.getElementById("lb"), img = document.getElementById("lbImg");
+let i = 0;
+const show = n => { i = (n + P.length) % P.length; img.src = `/photos/${P[i]}/large`; img.alt = C[i] || "";
+  document.getElementById("lbCap").textContent = C[i] || ""; document.getElementById("lbDl").href = `/photos/${P[i]}/download`;
+  lb.hidden = false; document.body.style.overflow = "hidden"; };
+const close = () => { lb.hidden = true; document.body.style.overflow = ""; };
+document.querySelectorAll(".popen").forEach(b => b.addEventListener("click", () => show(+b.dataset.i)));
+lb.querySelector(".lbx").onclick = close;
+lb.querySelector(".prev").onclick = () => show(i - 1);
+lb.querySelector(".next").onclick = () => show(i + 1);
+lb.addEventListener("click", e => { if (e.target === lb) close(); });
+document.addEventListener("keydown", e => { if (lb.hidden) return;
+  if (e.key === "Escape") close(); if (e.key === "ArrowLeft") show(i - 1); if (e.key === "ArrowRight") show(i + 1); });
+let x0 = null;
+lb.addEventListener("touchstart", e => x0 = e.touches[0].clientX, { passive: true });
+lb.addEventListener("touchend", e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0;
+  if (Math.abs(d) > 50) show(i + (d < 0 ? 1 : -1)); x0 = null; });
+}
+</script>
+{% endblock %}

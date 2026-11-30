@@ -53,18 +53,34 @@ def sign_request(method, host, path, headers, payload_hash, amz_date, region, se
     return f"AWS4-HMAC-SHA256 Credential={key_id}/{scope}, SignedHeaders={signed}, Signature={signature}"
 
 
-def _request(method, obj, data=b""):
+def _request(method, obj, data=b"", content_type="application/octet-stream"):
     host = f"{ACCOUNT}.r2.cloudflarestorage.com"
     path = "/" + urllib.parse.quote(f"{BUCKET}/{obj}")
     payload_hash = hashlib.sha256(data).hexdigest()
     amz_date = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    extra = {"content-type": "application/octet-stream"} if method == "PUT" else {}
+    extra = {"content-type": content_type} if method == "PUT" else {}
     auth = sign_request(method, host, path, extra, payload_hash, amz_date, "auto")
     req = urllib.request.Request(f"https://{host}{path}", data=data if method == "PUT" else None, method=method,
                                  headers={**extra, "x-amz-content-sha256": payload_hash, "x-amz-date": amz_date,
                                           "Authorization": auth})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()
+
+
+def put_object(obj, data, content_type):
+    _request("PUT", obj, data, content_type)
+
+
+def get_object(obj):
+    return _request("GET", obj)
+
+
+def delete_object(obj):
+    try:
+        _request("DELETE", obj)
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
 
 
 def download(dest):

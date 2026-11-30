@@ -18,9 +18,10 @@ from functools import wraps
 from zoneinfo import ZoneInfo
 
 from flask import (Flask, Response, abort, flash, jsonify, redirect, render_template,
-                   request, send_from_directory, session, url_for)
+                   request, send_file, send_from_directory, session, url_for)
 from markupsafe import escape
 
+from wedding import photos as ph
 from wedding import db, preview, r2, services as sv
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -35,7 +36,7 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=PROD,
-    MAX_CONTENT_LENGTH=5 * 1024 * 1024,
+    MAX_CONTENT_LENGTH=45 * 1024 * 1024,
 )
 app.teardown_appcontext(db.close)
 
@@ -927,6 +928,115 @@ def admin_registry():
     return render_template("admin/registry.html", items=items, draft=draft)
 
 
+
+
+
+# ------------------------------------------------------------------ photos
+
+@app.get("/photos")
+def photos_page():
+    items = db.query("SELECT * FROM photos ORDER BY sort, id")
+    return render_template("photos.html", photos=items)
+
+
+def _photo_file(pid, kind, download=False):
+    p = db.query("SELECT * FROM photos WHERE id = ?", (pid,), one=True) or abort(404)
+    try:
+        data = ph.get(ph.key_for(p, kind))
+    except Exception:
+        log.exception("photo fetch failed")
+        abort(404)
+    mime = p["mime"] if kind == "original" else "image/jpeg"
+    resp = app.response_class(data, mimetype=mime)
+    resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    if download:
+        base = re.sub(r"[^A-Za-z0-9._-]+", "-", p["filename"].rsplit(".", 1)[0]).strip("-") or f"photo-{pid}"
+        resp.headers["Content-Disposition"] = f'attachment; filename="Chris-and-Tori-{base}.{ph.ext_for(p["mime"])}"'
+    return resp
+
+
+@app.get("/photos/<int:pid>/<kind>")
+def photo_file(pid, kind):
+    if kind not in ("thumb", "large"):
+        abort(404)
+    return _photo_file(pid, kind)
+
+
+@app.get("/photos/<int:pid>/download")
+def photo_download(pid):
+    if not sv.allow(f"dl:{client_ip()}", 400, 3600):
+        abort(429)
+    return _photo_file(pid, "original", download=True)
+
+
+@app.get("/photos/all.zip")
+def photos_zip():
+    import tempfile, zipfile
+    if not sv.allow(f"zip:{client_ip()}", 5, 3600):
+        abort(429)
+    items = db.query("SELECT * FROM photos ORDER BY sort, id")
+    if not items:
+        return redirect(url_for("photos_page"))
+    tmp = tempfile.TemporaryFile()
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as z:
+        for n, p in enumerate(items, 1):
+            try:
+                z.writestr(f"Chris-and-Tori-{n:03d}.{ph.ext_for(p['mime'])}", ph.get(ph.key_for(p, "original")))
+            except Exception:
+                log.exception("zip: skipped photo %s", p["id"])
+    tmp.seek(0)
+    return send_file(tmp, mimetype="application/zip", as_attachment=True, download_name="Chris-and-Tori-photos.zip")
+
+
+@app.get("/admin/photos")
+@admin_required
+def admin_photos():
+    items = db.query("SELECT * FROM photos ORDER BY sort, id")
+    return render_template("admin/photos.html", photos=items, total=sum(p["bytes"] for p in items))
+
+
+@app.post("/admin/photos/upload")
+@admin_required
+def admin_photos_upload():
+    f = request.files.get("photo")
+    if not f:
+        return jsonify(ok=False, error="No file received."), 400
+    try:
+        info = ph.save(f.read())
+    except ValueError as e:
+        return jsonify(ok=False, error=str(e)), 400
+    except Exception:
+        log.exception("photo upload failed")
+        return jsonify(ok=False, error="Upload failed. Please try again."), 500
+    top = db.query("SELECT COALESCE(MAX(sort), 0) AS m FROM photos", one=True)["m"]
+    pid = db.execute("INSERT INTO photos (token, filename, width, height, bytes, mime, sort, created_at) "
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                     (info["token"], (f.filename or "")[:120], info["width"], info["height"], info["bytes"],
+                      info["mime"], top + 1, db.now_iso()))
+    return jsonify(ok=True, id=pid, thumb=url_for("photo_file", pid=pid, kind="thumb"))
+
+
+@app.post("/admin/photos/<int:pid>")
+@admin_required
+def admin_photo_edit(pid):
+    p = db.query("SELECT * FROM photos WHERE id = ?", (pid,), one=True) or abort(404)
+    act = request.form.get("action")
+    if act == "delete":
+        ph.delete(p["token"], ph.ext_for(p["mime"]))
+        db.execute("DELETE FROM photos WHERE id = ?", (pid,))
+        flash("Photo removed.")
+    elif act == "caption":
+        db.execute("UPDATE photos SET caption = ? WHERE id = ?", (request.form.get("caption", "").strip()[:200], pid))
+        flash("Caption saved.")
+    elif act in ("up", "down"):
+        rows = db.query("SELECT id, sort FROM photos ORDER BY sort, id")
+        i = next(n for n, r in enumerate(rows) if r["id"] == pid)
+        j = i - 1 if act == "up" else i + 1
+        if 0 <= j < len(rows):
+            rows[i], rows[j] = rows[j], rows[i]
+            for n, r in enumerate(rows):
+                db.execute("UPDATE photos SET sort = ? WHERE id = ?", (n + 1, r["id"]))
+    return redirect(url_for("admin_photos") + f"#p{pid}")
 
 
 @app.errorhandler(404)
