@@ -103,6 +103,9 @@ nav .mono{font-family:"Cormorant Garamond",serif;font-size:22px;text-decoration:
 nav .links{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:center}
 nav .links a{text-decoration:none;font-size:14px;color:var(--soft);padding:8px 2px}
 nav .links a:hover{color:var(--ink)}
+nav .links{align-items:center}
+nav .links a.navbtn{padding:8px 18px;border-radius:999px;background:linear-gradient(180deg,#e2c27d,#c79f55);color:#16231b;font-weight:500;box-shadow:0 4px 14px rgba(199,159,85,.35);transition:transform .15s,box-shadow .15s}
+nav .links a.navbtn:hover{color:#16231b;transform:translateY(-1px);box-shadow:0 6px 18px rgba(199,159,85,.5)}
 @media(max-width:700px){nav .mono{display:none}nav .links{gap:0 14px}}
 
 .hero{position:relative;isolation:isolate;overflow:hidden;min-height:min(92vh,860px);display:grid;place-items:center;padding:40px 18px 56px;text-align:center;background:var(--band)}
@@ -288,8 +291,7 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
 <nav><div class="in">
   <a class="mono" href="/" id="navMono">Chris &amp; Tori</a>
   <div class="links" id="navLinks">
-    <a href="#story">Our story</a><a href="#details">Details</a><a href="#menu">Menu</a><a href="/rsvp">RSVP</a><a href="/photos">Photos</a>
-    <a href="#travel" data-opt="travel">Travel</a><a href="#registry" data-opt="registry">Registry</a>
+    <a href="/">Wedding Details</a><a href="/rsvp">RSVP</a><a href="/photos">Photos</a><a class="navbtn" href="/registry">Registry</a>
   </div>
 </div></nav>
 
