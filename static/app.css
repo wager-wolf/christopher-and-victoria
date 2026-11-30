@@ -234,3 +234,12 @@ body.landing .finder.page{margin:0 auto}
 .gpic .ph{position:absolute;inset:0;display:grid;place-items:center;color:#c9b48a}
 .gpic .ph svg{width:56px;height:56px}
 .gpic img{position:relative;z-index:1;background:#fff}
+
+/* title above the search page */
+.welcome{text-align:center;margin:0 auto 22px;color:#fbf5e6;text-shadow:0 2px 14px rgba(5,12,8,.75),0 1px 2px rgba(5,12,8,.6)}
+.welcome p{margin:0}
+.welcome .w1{font:italic 500 clamp(20px,2.8vw,28px)/1.25 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em}
+.welcome .w2{font:400 clamp(44px,7vw,76px)/1.1 var(--script);color:#f6e7c1}
+body.landing .hero>div:not(.bg){width:100%}
+.finder.page .hint{margin:14px auto 0;text-align:center}
+.welcome .nw{white-space:nowrap}@media(max-width:420px){.welcome .w2{font-size:40px}}
