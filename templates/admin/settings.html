@@ -7,7 +7,7 @@
   <h1>Settings</h1>
   <label for="meals">Meal options</label>
   <textarea id="meals" name="meals" rows="6" placeholder="Filet mignon | Red wine jus, roasted potatoes&#10;Herb-roasted chicken | Lemon, thyme, vegetables&#10;Wild mushroom risotto | Vegetarian">{{ meals_text }}</textarea>
-  <p class="hint">One per line. Add a short description after a <code>|</code>. Leave empty until the menu is set; guests can still RSVP and choose later.</p>
+  <p class="hint">One dish per line: <code>Name | description</code>. Add <code>| silent</code> at the end for a dish guests don't see (you assign it from a guest's page).</p>
   <label for="deadline">RSVP deadline</label>
   <input id="deadline" name="deadline" type="date" value="{{ deadline }}">
   <p class="hint">Guests can reply or change their reply through the end of this day. After that, only admins can make changes.</p>

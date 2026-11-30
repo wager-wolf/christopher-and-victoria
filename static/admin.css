@@ -111,3 +111,4 @@ tr.first td{border-top:2px solid var(--line)}
 .login label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
 .login input{width:100%;min-height:46px;padding:10px 12px;border:1px solid #d7d0c0;border-radius:8px;font:16px Jost,sans-serif}
 .login .btn{width:100%;margin-top:18px;min-height:48px}
+.drow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.drow span{color:var(--soft);font-size:14px;text-align:right}

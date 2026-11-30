@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_tags.html" import tags %}
 {% block title %}Your reply · {{ site.one }} &amp; {{ site.two }}{% endblock %}
 {% block bodyclass %}guided{% endblock %}
 {% block content %}
@@ -30,10 +31,19 @@
           <legend>Your dinner <span class="req">*</span></legend>
           <div class="meals">
             {% for m in meals %}
-            <label class="meal"><input type="radio" name="meal" value="{{ m.id }}" {{ 'checked' if form.meal == m.id }}><span><b>{{ m.name }}</b>{% if m.desc %}<em>{{ m.desc }}</em>{% endif %}</span></label>
+            <label class="meal"><input type="radio" name="meal" value="{{ m.id }}" {{ 'checked' if form.meal == m.id }}><span><b>{{ m.name }}</b>{% if m.desc %}<em>{{ m.desc }}</em>{% endif %}{{ tags(m.tags) }}</span></label>
             {% endfor %}
           </div>
           {% if errors.meal %}<p class="err">{{ errors.meal }}</p>{% endif %}
+        <p class="hint">Vegetarian, vegan, or have an allergy? Just let us know below and we'll make sure your plate is right for you.</p>
+          <details class="menu">
+            <summary>See the full menu &amp; allergens</summary>
+            {% for sec in menu %}
+              <h3>{{ sec.section }}{% if sec.note %} <small>· {{ sec.note }}</small>{% endif %}</h3>
+              <ul>{% for it in sec["items"] %}<li>{{ it.name }} {{ tags(it.tags) }}</li>{% endfor %}</ul>
+            {% endfor %}
+            <p class="hint">Labels come from Pomme's menu. Dishes without a label may still contain common allergens like dairy, gluten, eggs or nuts. Please tell us about any allergy and we'll confirm with the kitchen.</p>
+          </details>
         </fieldset>
         {% else %}
         <p class="note">The menu is still being written. We'll email you when it's time to choose your dinner.</p>

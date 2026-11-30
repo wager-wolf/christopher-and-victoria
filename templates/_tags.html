@@ -1,0 +1,1 @@
+{% macro tags(list) %}{% if list %}<span class="tags">{% for t in list %}<i class="{{ 'alg' if t.lower().startswith('contains') else 'diet' }}">{{ t }}</i>{% endfor %}</span>{% endif %}{% endmacro %}

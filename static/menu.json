@@ -1,0 +1,98 @@
+[
+ {
+  "section": "Butlered hors d'oeuvres",
+  "items": [
+   {
+    "name": "Crisp popcorn shrimp, red endive spear, sweet chili glaze",
+    "tags": [
+     "Dairy free",
+     "Contains shellfish"
+    ]
+   },
+   {
+    "name": "Philly cheesesteak egg roll, spicy ketchup",
+    "tags": []
+   },
+   {
+    "name": "Spiced maple glazed fried chicken & waffles, sausage gravy",
+    "tags": []
+   },
+   {
+    "name": "Arancini, saffron, parmesan, tomato aioli",
+    "tags": [
+     "Vegetarian"
+    ]
+   },
+   {
+    "name": "Vegetable spring roll, soy dipping sauce",
+    "tags": [
+     "Vegetarian",
+     "Dairy free"
+    ]
+   },
+   {
+    "name": "Crispy plantain chip, avocado mousse, salsa pico",
+    "tags": [
+     "Vegan",
+     "Gluten free"
+    ]
+   }
+  ]
+ },
+ {
+  "section": "Stationary hors d'oeuvres",
+  "items": [
+   {
+    "name": "Antipasti",
+    "tags": []
+   }
+  ]
+ },
+ {
+  "section": "Starter",
+  "items": [
+   {
+    "name": "Baby romaine, grilled radicchio, Caesar, parmesan crostini, boquerón",
+    "tags": []
+   }
+  ]
+ },
+ {
+  "section": "Entrées",
+  "note": "Choose one when you RSVP",
+  "items": [
+   {
+    "name": "Glazed short rib, braising vegetable purée, roasted baby carrots, pomegranate gremolata",
+    "tags": [
+     "Gluten free",
+     "Dairy free"
+    ]
+   },
+   {
+    "name": "Brick roasted chicken breast, whipped potato mousseline, summer squash, morel jus",
+    "tags": [
+     "Gluten free"
+    ]
+   }
+  ]
+ },
+ {
+  "section": "Desserts",
+  "items": [
+   {
+    "name": "Cheesecake",
+    "tags": []
+   },
+   {
+    "name": "Tropical fruit, rum cake, coconut cream, mango coulis",
+    "tags": [
+     "Contains nuts"
+    ]
+   },
+   {
+    "name": "Cinnamon sugar donut",
+    "tags": []
+   }
+  ]
+ }
+]

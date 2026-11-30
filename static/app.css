@@ -184,3 +184,19 @@ body.landing .count{margin-top:14px}
 .letter .sign span{font:400 30px var(--script);color:var(--ink)}
 .letter .tale::first-letter{float:none;font:inherit;color:inherit;margin:0}
 .letter .chapter{text-align:left}
+
+/* dietary & allergen labels */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags i{font:normal 500 12.5px/1 Jost,sans-serif;padding:5px 9px;border-radius:99px;white-space:nowrap}
+.tags .diet{background:#e4eee3;color:#2f5a3e}
+.tags .alg{background:#f6e0d9;color:#8e3a2a}
+
+li .tags{display:inline-flex;margin:4px 0 0}
+.menu{margin-top:14px;border:1px solid #e2d4b7;border-radius:8px;padding:0 16px;background:#fffefb}
+.menu summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font:500 18px "Cormorant Garamond",serif;color:#2c4636}
+.menu h3{font:600 18px "Cormorant Garamond",serif;margin:14px 0 4px;color:#a07a3a}
+.menu h3 small{font:italic 400 15px "Cormorant Garamond",serif;color:var(--soft)}
+.menu ul{margin:0;padding-left:18px}.menu li{padding:4px 0;font-size:15px}
+.menu>.hint{padding-bottom:14px}
+.meal span.tags{display:flex;padding:0;border:0;background:none;position:static;cursor:inherit}
+.meal span.tags::before{content:none}

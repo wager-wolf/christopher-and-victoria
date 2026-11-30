@@ -30,6 +30,14 @@
     {% else %}{% if meals %}<p class="muted">No one has chosen a meal yet.</p>{% endif %}{% endfor %}
   </div>
   <div class="card">
+    <h2>Dietary needs</h2>
+    {% for g in diet %}
+      <div class="drow"><div><a href="{{ url_for('admin_guest', gid=g.id) }}"><b>{{ g.first_name }} {{ g.last_name }}</b></a><br><small>{{ g.dietary }}</small></div><span>{{ g.meal_name or 'No dish yet' }}</span></div>
+    {% else %}<p class="muted">No dietary notes from attending guests yet. When someone mentions vegetarian, vegan or an allergy, they'll show here so you can switch them to the silent option.</p>{% endfor %}
+  </div>
+</section>
+<section>
+  <div class="card">
     <h2>Recent activity</h2>
     <ul class="acts">
       {% for a in acts %}

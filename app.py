@@ -56,6 +56,22 @@ for n in range(1, 4):
 
 db.init()
 
+with open(os.path.join(os.path.dirname(__file__), "static", "menu.json"), encoding="utf-8") as fh:
+    MENU = json.load(fh)
+
+DEFAULT_MEALS = [
+    {"id": "short-rib", "name": "Glazed short rib", "tags": ["Gluten free", "Dairy free"],
+     "desc": "Braising vegetable purée, roasted baby carrots, pomegranate gremolata"},
+    {"id": "chicken", "name": "Brick roasted chicken breast", "tags": ["Gluten free"],
+     "desc": "Whipped potato mousseline, summer squash, morel jus"},
+    {"id": "black-bean-croquette", "name": "Black bean croquette", "silent": True, "tags": ["Vegan", "Gluten free"],
+     "desc": "Sweet potato hash, avocado mousse, pepita salsa macha"},
+]
+with app.app_context():
+    if not db.get_setting("meals", ""):
+        db.set_setting("meals", json.dumps(DEFAULT_MEALS))
+    db.close()
+
 
 # ------------------------------------------------------------------ helpers
 
@@ -98,6 +114,11 @@ def meals():
         return json.loads(db.get_setting("meals", "[]"))
     except ValueError:
         return []
+
+
+def guest_meals(current=""):
+    """Dishes guests can choose. Silent options stay hidden unless already assigned to this guest."""
+    return [m for m in meals() if not m.get("silent") or m["id"] == current]
 
 
 def meal_name(mid):
@@ -289,7 +310,7 @@ def rsvp():
                     note=f.get("note", "").strip()[:1000])
         if form["status"] not in ("yes", "no"):
             errors["status"] = "Please let us know if you can make it."
-        if form["status"] == "yes" and meals() and form["meal"] not in [m["id"] for m in meals()]:
+        if form["status"] == "yes" and guest_meals(g["meal"]) and form["meal"] not in [m["id"] for m in guest_meals(g["meal"])]:
             errors["meal"] = "Please choose a meal."
         if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", form["email"]):
             errors["email"] = "Please add your email so we can send your confirmation."
@@ -310,7 +331,7 @@ def rsvp():
             email_guest(g)
             email_admins(g, "guest")
             return redirect(url_for("rsvp_done"))
-    return render_template("rsvp.html", g=g, form=form, errors=errors, meals=meals(), deadline=deadline_text())
+    return render_template("rsvp.html", g=g, form=form, errors=errors, meals=guest_meals(g["meal"]), menu=MENU, deadline=deadline_text())
 
 
 @app.get("/rsvp/done")
@@ -372,7 +393,8 @@ def admin_home():
         g["phone_pretty"] = sv.pretty_phone(g["phone"])
     acts = db.query("SELECT a.*, g.first_name, g.last_name FROM activity a LEFT JOIN guests g ON g.id = a.guest_id "
                     "WHERE a.kind <> 'admin_login' ORDER BY a.id DESC LIMIT 25")
-    return render_template("admin/home.html", guests=guests, s=stats(), acts=acts,
+    diet = [g for g in guests if g["status"] == "yes" and g["dietary"]]
+    return render_template("admin/home.html", guests=guests, s=stats(), acts=acts, diet=diet,
                            sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, deadline=deadline_text(),
                            meals=meals(), invitations=len({g["invitation_id"] for g in guests if g["invitation_id"]}))
 
@@ -563,9 +585,18 @@ def admin_settings():
         for line in request.form.get("meals", "").splitlines():
             if not line.strip():
                 continue
-            name, _, desc = line.partition("|")
-            mid = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")[:40] or f"meal-{len(items) + 1}"
-            items.append({"id": mid, "name": name.strip(), "desc": desc.strip()})
+            parts = [p.strip() for p in line.split("|")]
+            silent = len(parts) > 1 and parts[-1].lower() in ("silent", "hidden")
+            if silent:
+                parts = parts[:-1]
+            name, desc = parts[0], (parts[1] if len(parts) > 1 else "")
+            tags = [t.strip() for t in (parts[2] if len(parts) > 2 else "").split(",") if t.strip()]
+            mid = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40] or f"meal-{len(items) + 1}"
+            old = next((m for m in meals() if m["name"] == name), None)  # keep ids stable for existing choices
+            item = {"id": old["id"] if old else mid, "name": name, "desc": desc, "tags": tags}
+            if silent:
+                item["silent"] = True
+            items.append(item)
         db.set_setting("meals", json.dumps(items))
         dl = request.form.get("deadline", "").strip()
         try:
@@ -576,7 +607,7 @@ def admin_settings():
         db.log("settings", "Updated settings", None, session["admin"])
         flash("Settings saved.")
         return redirect(url_for("admin_settings"))
-    text = "\n".join(m["name"] + (f" | {m['desc']}" if m["desc"] else "") for m in meals())
+    text = "\n".join(" | ".join([m["name"], m.get("desc", ""), ", ".join(m.get("tags", []))] + (["silent"] if m.get("silent") else [])).rstrip(" |") for m in meals())
     return render_template("admin/settings.html", meals_text=text, deadline=deadline(),
                            sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, admins=ADMINS)
 
