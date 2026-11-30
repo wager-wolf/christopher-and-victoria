@@ -200,3 +200,7 @@ li .tags{display:inline-flex;margin:4px 0 0}
 
 nav .mono{display:inline-flex;align-items:center;gap:12px}
 nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(--gold);padding-left:12px;border-left:1px solid currentColor;letter-spacing:.02em}
+
+/* landing: just the search page on the garden photo */
+body.landing .hero{min-height:calc(100vh - 53px);padding:40px 16px 56px}
+body.landing .finder.page{margin:0 auto}
