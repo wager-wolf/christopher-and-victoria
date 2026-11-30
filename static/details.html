@@ -228,6 +228,9 @@ form,.thanks{position:relative}
 footer{background:var(--moss);color:#c9cfbf;border:0}footer .names{color:var(--mossInk)}
 .ribbon{position:fixed;bottom:14px;left:14px;z-index:30;background:var(--gold);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px}
 @media(prefers-reduced-motion:no-preference){.wreath svg .grow{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.6s ease-out .2s forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+
+nav .mono{display:inline-flex;align-items:center;gap:12px}
+nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(--gold);padding-left:12px;border-left:1px solid currentColor;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -452,7 +455,7 @@ document.querySelectorAll(".ffz").forEach(sec => {
 /* text */
 if (C.heroPhoto) $("#heroBg").innerHTML = `<img src="${esc(C.heroPhoto)}" alt="">`;
 $("#n1").textContent = C.names.one; $("#n2").textContent = C.names.two;
-$("#navMono").textContent = `${C.names.one[0]} & ${C.names.two[0]}`;
+$("#navMono").innerHTML = `${esc(C.names.one[0])} &amp; ${esc(C.names.two[0])}<span class="mdate">6/11/27</span>`;
 document.title = `${C.names.one} & ${C.names.two}`;
 $("#when").textContent = C.dateText; $("#where").textContent = C.place;
 $("#storyText").innerHTML = C.story.map(p => `<p>${esc(p)}</p>`).join("");
