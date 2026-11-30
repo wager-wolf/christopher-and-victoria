@@ -274,7 +274,7 @@ def email_invitation(inv, people):
     extra = [l for l in [inv.get("dietary_note", "")] if l]
     if coming:
         lines += ["", f"Room block at The Radnor Hotel: {HOTEL_URL}"]
-    change = f"Need to change something? Search your name again at {abs_url('/')} before {deadline_text()}."
+    change = f"Need to change something? Search your name again at {abs_url('/rsvp')} before {deadline_text()}."
     sv.send_email(inv["email"], "Your RSVP for Christopher & Victoria's wedding",
                   title + "\n\n" + "\n".join(lines + extra) + "\n\n" + change, _html(title, lines + extra, escape(change)))
 
@@ -309,14 +309,21 @@ def email_guest(g):
 
 # ------------------------------------------------------------------ guest pages
 
-@app.get("/")
+@app.get("/rsvp")
 def landing():
     return render_template("landing.html", open=rsvp_open(), deadline=deadline_text())
 
 
-@app.get("/details")
+@app.get("/")
 def details():
-    return send_from_directory(app.static_folder, "details.html")
+    resp = send_from_directory(app.static_folder, "details.html")
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@app.get("/details")
+def details_old():
+    return redirect("/", 301)
 
 
 @app.get("/api/search")
@@ -410,7 +417,7 @@ def verified_inv():
     return inv_by_id(iid)
 
 
-@app.route("/rsvp", methods=["GET", "POST"])
+@app.route("/rsvp/reply", methods=["GET", "POST"])
 def rsvp():
     inv = verified_inv()
     if not inv:

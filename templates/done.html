@@ -21,7 +21,7 @@
         {% if coming %}<div><dt>Hotel</dt><dd>{{ {'yes': 'Staying at The Radnor Hotel', 'no': 'Not staying at the hotel'}.get(inv.hotel, 'Not answered') }}</dd></div>{% endif %}
       </dl>
       <div class="actions">
-        <a class="btn" href="/details">Read the rest of the story</a>
+        <a class="btn" href="/">Read the rest of the story</a>
         <a class="btn ghost" href="/registry">See our registry</a>
         {% if coming %}<a class="btn ghost" href="{{ hotel_url }}" rel="noopener">Book a hotel room</a>{% endif %}
         <a class="btn ghost" href="{{ url_for('rsvp') }}">Change our reply</a>
