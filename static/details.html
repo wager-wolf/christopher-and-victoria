@@ -254,9 +254,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 @media(max-width:600px){.pola-row .l{transform:rotate(-6deg) translate(26px,8px)}.pola-row .r{transform:rotate(5deg) translate(-26px,12px)}.pola figcaption{font-size:14px;padding:8px 2px 9px;white-space:nowrap}.reg-intro{flex-direction:column}.reg-intro .lede{text-align:center}}
 .venue{text-align:center;margin:0 auto 10px}
 .venue p{margin:0}
-.v-date{display:flex;align-items:center;justify-content:center;gap:14px;font:500 13px Jost,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.v-date{margin-bottom:12px!important;display:flex;align-items:center;justify-content:center;gap:14px;font:500 13px Jost,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
 .v-date::before,.v-date::after{content:"";width:48px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.v-name{font:400 clamp(48px,7vw,72px)/1.1 var(--script);color:light-dark(#8a6a2c,#f1dca6);margin:10px 0 12px!important;text-shadow:light-dark(none,0 0 22px rgba(232,201,132,.35))}
+.v-name{font:400 clamp(48px,7vw,72px)/1.1 var(--script);color:light-dark(#8a6a2c,#f1dca6);margin:0 0 14px!important;text-shadow:light-dark(none,0 0 22px rgba(232,201,132,.35))}
 .v-addr{font:500 clamp(17px,2.2vw,21px) Jost,sans-serif;color:var(--ink);letter-spacing:.02em}
 /* ---------- cinematic intro ---------- */
 #intro{display:none}
@@ -383,11 +383,9 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
 </div></section>
 
 <section class="band" id="details"><div class="wrap">
-  <h2>The day</h2>
-  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
   <div class="venue">
-    <p class="v-date" id="dayLede"></p>
     <p class="v-name">Pomme at Radnor</p>
+    <p class="v-date" id="dayLede"></p>
     <p class="v-addr">175 King of Prussia Rd, Radnor, PA 19087</p>
   </div>
   <div class="map" id="map"></div>
