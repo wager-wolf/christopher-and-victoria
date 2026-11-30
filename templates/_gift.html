@@ -1,0 +1,19 @@
+<div class="gift{{ ' mine' if it.mine }}{{ ' flash' if claim == it.id }}" id="gift{{ it.id }}">
+  <div class="gpic"><span class="ph" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="18" width="34" height="23" rx="2"/><path d="M5 12h38v6H5zM24 12v29M24 12c-3-6-12-7-12-2s9 2 12 2zm0 0c3-6 12-7 12-2s-9 2-12 2z"/></svg></span>{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}</div>
+  <div class="gbody">
+    <b>{{ it.title }}</b>
+    <span class="gmeta">{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}</span>
+    {% if it.note %}<span class="gnote">{{ it.note }}</span>{% endif %}
+    {% if it.qty > 1 and not it.mine %}<span class="gleft">{{ it.left }} of {{ it.qty }} still needed</span>{% endif %}
+  </div>
+  <div class="gbtns">
+    {% if it.mine %}
+      <span class="gyours">You're getting this</span>
+      {% if it.url %}<a class="btn small" href="{{ it.url }}" target="_blank" rel="noopener">Buy it</a>{% endif %}
+      <form method="post" action="{{ url_for('registry_release', iid=it.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link">Release</button></form>
+    {% else %}
+      {% if it.url %}<a class="btn small ghost" href="{{ it.url }}" target="_blank" rel="noopener">View</a>{% endif %}
+      <form method="post" action="{{ url_for('registry_claim', iid=it.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn small">I'll get this</button></form>
+    {% endif %}
+  </div>
+</div>

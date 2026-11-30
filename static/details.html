@@ -58,7 +58,7 @@ const CONFIG = {
       link: "", linkText: "Booking link coming soon" }
   ],
   registry: [
-    // { name: "Amazon", link: "https://..." }
+    { name: "Our registry", link: "/registry" }
   ],
   faq: [
     { q: "Can I bring a guest?", a: "Your invitation lists everyone who's included. If you have questions, reach out to us directly." },
@@ -352,7 +352,7 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
 {
 const C = CONFIG, $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const safeUrl = u => /^https:\/\//.test(u || "") ? u : "#";
+const safeUrl = u => /^(https:\/\/|\/[a-z])/.test(u || "") ? u : "#";
 
 /* ---------- botanical library (watercolor style) ---------- */
 const NS = document.querySelector("svg defs");
@@ -491,7 +491,7 @@ $("#travelList").innerHTML = C.travel.map(t => `<div class="hotel"><h3>${esc(t.n
   ${(t.rates || []).length ? `<ul class="rates">${t.rates.map(([r, p]) => `<li><span>${esc(r)}</span><b>${esc(p)}</b></li>`).join("")}</ul>` : ""}
   ${t.fine ? `<p class="fine">${esc(t.fine)}</p>` : ""}
   ${t.link ? `<a class="btn" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">Book your room</a>` : (t.linkText ? `<p class="soon">${esc(t.linkText)}</p>` : "")}</div>`).join("");
-$("#regList").innerHTML = C.registry.map(t => `<a href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener"><h3>${esc(t.name)}</h3><p>View registry →</p></a>`).join("");
+$("#regList").innerHTML = C.registry.map(t => `<a href="${esc(safeUrl(t.link))}"><h3>${esc(t.name)}</h3><p>See gifts and claim one →</p></a>`).join("");
 $("#faqList").innerHTML = C.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
 
 /* galleries + lightbox */

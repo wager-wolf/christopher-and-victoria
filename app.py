@@ -21,7 +21,7 @@ from flask import (Flask, Response, abort, flash, jsonify, redirect, render_temp
                    request, send_from_directory, session, url_for)
 from markupsafe import escape
 
-from wedding import db, r2, services as sv
+from wedding import db, preview, r2, services as sv
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("wedding")
@@ -40,6 +40,7 @@ app.config.update(
 app.teardown_appcontext(db.close)
 
 TZ = ZoneInfo("America/New_York")
+REG_LOCK = __import__("threading").Lock()
 SITE = {
     "one": "Christopher", "two": "Victoria",
     "date_text": "Friday, June 11, 2027", "date_iso": "2027-06-11T17:30:00",
@@ -336,7 +337,8 @@ def verify_check(gid):
     session["guest_until"] = time.time() + 3600
     db.execute("UPDATE guests SET verified_at = ? WHERE id = ?", (db.now_iso(), gid))
     db.log("verified", "", gid, "guest")
-    return jsonify(ok=True, next=url_for("rsvp"))
+    nxt = session.pop("after_verify", "")
+    return jsonify(ok=True, next=nxt if nxt.startswith("/registry") else url_for("rsvp"))
 
 
 def verified_guest():
@@ -394,6 +396,7 @@ def rsvp_done():
     return render_template("done.html", g=g, meal=meal_name(g["meal"]), others=household(g), deadline=deadline_text())
 
 
+
 # ------------------------------------------------------------------ admin
 
 def admin_required(fn):
@@ -446,7 +449,10 @@ def admin_home():
     acts = db.query("SELECT a.*, g.first_name, g.last_name FROM activity a LEFT JOIN guests g ON g.id = a.guest_id "
                     "WHERE a.kind <> 'admin_login' ORDER BY a.id DESC LIMIT 25")
     diet = [g for g in guests if g["status"] == "yes" and g["dietary"]]
-    return render_template("admin/home.html", guests=guests, s=stats(), acts=acts, diet=diet,
+    gifts = db.query("SELECT c.created_at, i.title, i.id AS item_id, g.first_name, g.last_name, g.id AS guest_id FROM registry_claims c "
+                     "JOIN registry_items i ON i.id = c.item_id LEFT JOIN guests g ON g.id = c.guest_id ORDER BY c.id DESC")
+    gift_total = (db.query("SELECT COUNT(*) AS n FROM registry_items", one=True) or {}).get("n", 0)
+    return render_template("admin/home.html", guests=guests, s=stats(), acts=acts, diet=diet, gifts=gifts, gift_total=gift_total,
                            sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, deadline=deadline_text(),
                            meals=meals(), invitations=len({g["invitation_id"] for g in guests if g["invitation_id"]}))
 
@@ -707,6 +713,119 @@ def admin_settings():
     text = "\n".join(" | ".join([m["name"], m.get("desc", ""), ", ".join(m.get("tags", []))] + (["silent"] if m.get("silent") else [])).rstrip(" |") for m in meals())
     return render_template("admin/settings.html", meals_text=text, deadline=deadline(),
                            sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, email_via=sv.EMAIL_VIA, admins=ADMINS)
+
+
+# ------------------------------------------------------------------ registry
+
+def registry_items(viewer_id=None):
+    """Items with how many are still available. Fully claimed items are hidden from everyone
+    except the guest(s) who claimed them."""
+    items = db.query("SELECT * FROM registry_items ORDER BY sort, id")
+    claims = db.query("SELECT item_id, guest_id, qty FROM registry_claims")
+    out = []
+    for it in items:
+        mine = sum(c["qty"] for c in claims if c["item_id"] == it["id"] and c["guest_id"] == viewer_id)
+        taken = sum(c["qty"] for c in claims if c["item_id"] == it["id"])
+        it["left"] = max(it["qty"] - taken, 0)
+        it["mine"] = mine
+        if it["left"] > 0 or mine:
+            out.append(it)
+    return out
+
+
+@app.get("/registry")
+def registry():
+    g = verified_guest()
+    items = registry_items(g["id"] if g else None)
+    claim = request.args.get("claim", type=int)
+    return render_template("registry.html", g=g, items=items, mine=[i for i in items if i["mine"]],
+                           open_items=[i for i in items if i["left"] > 0], claim=claim)
+
+
+@app.post("/registry/<int:iid>/claim")
+def registry_claim(iid):
+    it = db.query("SELECT * FROM registry_items WHERE id = ?", (iid,), one=True) or abort(404)
+    g = verified_guest()
+    if not g:
+        session["after_verify"] = f"/registry?claim={iid}#gift{iid}"
+        flash("Find your name first so we know who's bringing this gift.")
+        return redirect(url_for("landing") + "?for=registry")
+    with REG_LOCK:
+        taken = (db.query("SELECT COALESCE(SUM(qty), 0) AS n FROM registry_claims WHERE item_id = ?", (iid,), one=True) or {}).get("n", 0)
+        if taken >= it["qty"]:
+            flash("Someone just claimed that gift. Please choose another!")
+            return redirect(url_for("registry"))
+        db.execute("INSERT INTO registry_claims (item_id, guest_id, qty, created_at) VALUES (?, ?, 1, ?)", (iid, g["id"], db.now_iso()))
+    db.log("gift_claimed", it["title"][:80], g["id"], "guest")
+    if g.get("email"):
+        link = it["url"]
+        sv.send_email(g["email"], f"You're getting: {it['title'][:60]}",
+                      f"Thank you for claiming a gift from our registry!\n\n{it['title']}\n{it['price']} at {it['store']}\n\nBuy it here: {link}\n\nChanged your mind? Release it at {abs_url('/registry')}",
+                      _html("Thank you!", [it["title"], f"{it['price']} at {it['store']}".strip()], f'<a href="{escape(link)}">Buy it here</a>'))
+    flash("It's yours! The gift is now hidden from everyone else. Use the button below to buy it.")
+    return redirect(url_for("registry") + f"#gift{iid}")
+
+
+@app.post("/registry/<int:iid>/release")
+def registry_release(iid):
+    g = verified_guest() or abort(403)
+    db.execute("DELETE FROM registry_claims WHERE item_id = ? AND guest_id = ?", (iid, g["id"]))
+    db.log("gift_released", "", g["id"], "guest")
+    flash("Released. Someone else can claim it now.")
+    return redirect(url_for("registry"))
+
+
+@app.route("/admin/registry", methods=["GET", "POST"])
+@admin_required
+def admin_registry():
+    draft = None
+    if request.method == "POST":
+        f = request.form
+        action = f.get("action", "")
+        if action == "fetch":
+            url = f.get("url", "").strip()
+            if not re.match(r"^https?://", url):
+                url = "https://" + url if url else ""
+            draft = preview.fetch(url) if url else None
+            if draft and not draft["ok"]:
+                flash("That store didn't share a preview, so fill in the details below by hand.")
+        elif action == "save":
+            iid = f.get("id", type=int)
+            qty = max(1, min(f.get("qty", 1, type=int) or 1, 99))
+            vals = (f.get("url", "").strip(), f.get("title", "").strip()[:200] or "Gift", f.get("image", "").strip(),
+                    f.get("price", "").strip()[:20], f.get("store", "").strip()[:40], f.get("note", "").strip()[:300], qty)
+            if not vals[2].startswith("https://"):
+                vals = vals[:2] + ("",) + vals[3:]
+            if iid:
+                db.execute("UPDATE registry_items SET url=?, title=?, image=?, price=?, store=?, note=?, qty=? WHERE id=?", vals + (iid,))
+                db.log("registry_edit", vals[1][:80], None, session["admin"])
+            else:
+                db.execute("INSERT INTO registry_items (url, title, image, price, store, note, qty, sort, created_at) "
+                           "VALUES (?,?,?,?,?,?,?, (SELECT COALESCE(MAX(sort), 0) + 1 FROM registry_items), ?)",
+                           vals + (db.now_iso(),))
+                db.log("registry_add", vals[1][:80], None, session["admin"])
+            flash(f"Saved “{vals[1][:60]}”.")
+            return redirect(url_for("admin_registry"))
+        elif action == "edit":
+            draft = db.query("SELECT * FROM registry_items WHERE id = ?", (f.get("id", type=int),), one=True)
+        elif action == "delete":
+            iid = f.get("id", type=int)
+            db.execute("DELETE FROM registry_claims WHERE item_id = ?", (iid,))
+            db.execute("DELETE FROM registry_items WHERE id = ?", (iid,))
+            flash("Removed from the registry.")
+            return redirect(url_for("admin_registry"))
+        elif action == "unclaim":
+            db.execute("DELETE FROM registry_claims WHERE id = ?", (f.get("claim_id", type=int),))
+            flash("Claim removed. The gift is available again.")
+            return redirect(url_for("admin_registry"))
+    items = db.query("SELECT * FROM registry_items ORDER BY sort, id")
+    claims = db.query("SELECT c.*, g.first_name, g.last_name FROM registry_claims c LEFT JOIN guests g ON g.id = c.guest_id ORDER BY c.id")
+    for it in items:
+        it["claims"] = [c for c in claims if c["item_id"] == it["id"]]
+        it["left"] = max(it["qty"] - sum(c["qty"] for c in it["claims"]), 0)
+    return render_template("admin/registry.html", items=items, draft=draft)
+
+
 
 
 @app.errorhandler(404)

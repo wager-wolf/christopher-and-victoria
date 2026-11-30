@@ -110,6 +110,25 @@ SCHEMA = [
         count INTEGER NOT NULL,
         window_start DOUBLE PRECISION NOT NULL
     )""",
+    f"""CREATE TABLE IF NOT EXISTS registry_items (
+        id {PK},
+        url TEXT NOT NULL DEFAULT '',
+        title TEXT NOT NULL,
+        image TEXT NOT NULL DEFAULT '',
+        price TEXT NOT NULL DEFAULT '',
+        store TEXT NOT NULL DEFAULT '',
+        note TEXT NOT NULL DEFAULT '',
+        qty INTEGER NOT NULL DEFAULT 1,
+        sort INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS registry_claims (
+        id {PK},
+        item_id BIGINT NOT NULL,
+        guest_id BIGINT NOT NULL,
+        qty INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+    )""",
     f"""CREATE TABLE IF NOT EXISTS imports (
         id {PK},
         payload TEXT NOT NULL,

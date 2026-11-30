@@ -36,13 +36,23 @@
     {% else %}<p class="muted">No dietary notes from attending guests yet. When someone mentions vegetarian, vegan or an allergy, they'll show here so you can switch them to the silent option.</p>{% endfor %}
   </div>
 </section>
+<section class="card">
+  <div class="tablehead"><h2>Registry: who's getting what</h2><a class="btn ghost" href="{{ url_for('admin_registry') }}">Manage registry</a></div>
+  {% if gifts %}
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Gift</th><th>Committed by</th><th>When</th></tr></thead>
+    <tbody>{% for c in gifts %}<tr><td data-l="Gift">{{ c.title }}</td><td data-l="Committed by"><a href="{{ url_for('admin_guest', gid=c.guest_id) }}"><b>{{ c.first_name }} {{ c.last_name }}</b></a></td><td data-l="When"><time data-iso="{{ c.created_at }}">{{ c.created_at }}</time></td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="muted">{{ gifts|length }} of your gifts claimed · {{ gift_total }} {{ 'item' if gift_total == 1 else 'items' }} on the registry</p>
+  {% else %}<p class="muted">{{ 'No gifts claimed yet.' if gift_total else 'Your registry is empty.' }} <a href="{{ url_for('admin_registry') }}">{{ 'See the registry' if gift_total else 'Add your first gift' }}</a></p>{% endif %}
+</section>
 <section>
   <div class="card">
     <h2>Recent activity</h2>
     <ul class="acts">
       {% for a in acts %}
       <li><time data-iso="{{ a.at }}">{{ a.at }}</time>
-        <span>{% if a.first_name %}<b>{{ a.first_name }} {{ a.last_name }}</b> · {% endif %}{{ {'rsvp':'RSVP’d','rsvp_update':'Updated RSVP','verified':'Verified by text','phone_added':'Added their phone','code_sent':'Requested a code','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''}.get(a.kind, a.kind) }} {{ a.detail }}{% if a.actor and a.actor != 'guest' %} <em>by {{ a.actor }}</em>{% endif %}</span></li>
+        <span>{% if a.first_name %}<b>{{ a.first_name }} {{ a.last_name }}</b> · {% endif %}{{ {'rsvp':'RSVP’d','rsvp_update':'Updated RSVP','verified':'Verified by text','phone_added':'Added their phone','gift_claimed':'Claimed a gift:','gift_released':'Released a gift','registry_add':'Added to registry:','registry_edit':'Edited registry item:','code_sent':'Requested a code','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''}.get(a.kind, a.kind) }} {{ a.detail }}{% if a.actor and a.actor != 'guest' %} <em>by {{ a.actor }}</em>{% endif %}</span></li>
       {% else %}<li class="muted">Nothing yet.</li>{% endfor %}
     </ul>
   </div>

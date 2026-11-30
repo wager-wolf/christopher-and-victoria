@@ -120,3 +120,17 @@ tr.first td{border-top:2px solid var(--line)}
 .bnames{position:absolute;left:0;right:0;top:58%;transform:translateY(-50%);margin:0;text-align:center;font:400 clamp(28px,7vw,40px)/1 "Great Vibes",cursive;color:#2c4636;white-space:nowrap}
 .bnames span{color:#a07a3a}
 @media(max-width:560px){.banner{margin:-24px -26px 4px}}
+/* registry */
+.gift-edit{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:600px){.gift-edit{grid-template-columns:1fr}}
+.gimg{width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden;color:var(--soft);font-size:13px}
+.gimg img{width:100%;height:100%;object-fit:contain}
+.glist{display:grid;gap:12px}
+.gitem{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.gitem .gimg{width:84px}
+.ginfo{display:grid;gap:3px}.ginfo small{color:var(--soft)}
+.claims{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.claim{display:inline-flex;gap:4px;align-items:center;margin:0}
+.linkbtn2{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;font:13px Jost,sans-serif}
+.gactions{display:flex;flex-direction:column;gap:6px}
+@media(max-width:600px){.gitem{grid-template-columns:64px minmax(0,1fr)}.gitem .gimg{width:64px}.gactions{grid-column:1/-1;flex-direction:row}}
