@@ -133,15 +133,9 @@
 
 /* landing: smaller wreath so the search page is in view sooner */
 body.landing .hero{padding-top:24px;min-height:0}
-body.landing .wreath{width:min(430px,88vw)}
+body.landing .wreath{width:min(430px,88vw);margin:0 auto}
 body.landing .count{margin-top:14px}
-@media(min-width:980px){
-  body.landing .hero{min-height:calc(100vh - 53px)}
-  body.landing .hero>div:not(.bg){display:grid;grid-template-columns:auto minmax(0,500px);grid-template-areas:"w f" "c f";column-gap:clamp(32px,5vw,72px);align-items:center;justify-items:center}
-  body.landing .wreath{grid-area:w;width:min(460px,38vw)}
-  body.landing .count{grid-area:c;align-self:start}
-  body.landing .finder.page{grid-area:f;margin:0;width:100%}
-}
+
 
 .kicker{display:grid;gap:2px}
 .kicker .join{font:italic 500 clamp(20px,2.6vw,24px)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:0;color:var(--gold)}
