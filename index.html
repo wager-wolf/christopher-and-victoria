@@ -50,7 +50,11 @@ const CONFIG = {
   weddingAlbumLink: "",            // optional: a shared Google Photos / photographer gallery link
 
   travel: [
-    // { name: "Hotel name", detail: "Room block under Bolinger–Perko until Aug 1", link: "https://..." }
+    { name: "The Radnor Hotel", address: "591 E Lancaster Ave, Wayne, PA 19087", phone: "610-688-5800",
+      detail: "A few minutes from Pomme. We're holding a block of rooms at a discounted group rate for the nights of June 10 and 11.",
+      rates: [["Deluxe King", "$239"], ["Deluxe Double", "$259"], ["Superior King", "$299"], ["Deluxe Suite", "$399"]],
+      fine: "Per night, plus tax (currently 11%). Please book at least one month before the wedding; after that, discounted rooms aren't guaranteed.",
+      link: "", linkText: "Booking link coming soon" }
   ],
   registry: [
     // { name: "Amazon", link: "https://..." }
@@ -184,6 +188,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
 .cards a,.cards div{display:block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px;text-decoration:none}
 .cards p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.hotel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:clamp(20px,4vw,32px);text-align:left}
+.hotel h3{font-size:30px;margin-bottom:6px}
+.hotel p{margin:8px 0;color:var(--soft)}.hotel .addr{font-size:14.5px}
+.rates{list-style:none;margin:16px 0;padding:0;border-top:1px solid var(--line)}
+.rates li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rates span{font-family:"Cormorant Garamond",serif;font-size:21px;color:var(--ink)}
+.rates b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:22px;color:var(--gold);white-space:nowrap}
+.hotel .fine{font-size:14px}.hotel .soon{font-style:italic;color:var(--gold)}
+.cards .hotel a:not(.btn){display:inline;padding:0;border:0;background:none;text-decoration:underline}
+.hotel .btn{margin-top:10px;display:inline-flex;padding:0 30px}
+.hotel .nw{white-space:nowrap}
+.cards:has(.hotel){grid-template-columns:1fr}
 details{border-bottom:1px solid var(--line);padding:16px 0}
 summary{cursor:pointer;font-family:"Cormorant Garamond",serif;font-size:22px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:32px;align-items:center}
 summary::after{content:"+";color:var(--gold);font-size:26px}
@@ -315,7 +331,7 @@ footer{background:var(--moss);color:#c9cfbf;border:0}footer .names{color:var(--m
 
 <section class="band moss ffz" id="travel" data-opt="travel"><div class="wrap">
   <h2>Travel &amp; stay</h2>
-  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg><p class="lede">Places to stay near the venue.</p>
+  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg><p class="lede">Staying the night? We have a room block close to Pomme.</p>
   <div class="cards" id="travelList"></div>
 </div></section>
 
@@ -480,7 +496,12 @@ tick(); setInterval(tick, 30000);
 /* optional sections */
 const opt = { travel: C.travel, registry: C.registry };
 for (const k in opt) if (!opt[k].length) document.querySelectorAll(`[data-opt="${k}"]`).forEach(el => el.hidden = true);
-$("#travelList").innerHTML = C.travel.map(t => `<a href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener"><h3>${esc(t.name)}</h3><p>${esc(t.detail)}</p></a>`).join("");
+$("#travelList").innerHTML = C.travel.map(t => `<div class="hotel"><h3>${esc(t.name)}</h3>
+  ${t.address ? `<p class="addr">${esc(t.address)}${t.phone ? ` · <span class="nw">${esc(t.phone)}</span>` : ""} · <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(t.name + " " + t.address)}" target="_blank" rel="noopener">Map</a></p>` : ""}
+  <p>${esc(t.detail)}</p>
+  ${(t.rates || []).length ? `<ul class="rates">${t.rates.map(([r, p]) => `<li><span>${esc(r)}</span><b>${esc(p)}</b></li>`).join("")}</ul>` : ""}
+  ${t.fine ? `<p class="fine">${esc(t.fine)}</p>` : ""}
+  ${t.link ? `<a class="btn" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">Book your room</a>` : (t.linkText ? `<p class="soon">${esc(t.linkText)}</p>` : "")}</div>`).join("");
 $("#regList").innerHTML = C.registry.map(t => `<a href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener"><h3>${esc(t.name)}</h3><p>View registry →</p></a>`).join("");
 $("#faqList").innerHTML = C.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
 
