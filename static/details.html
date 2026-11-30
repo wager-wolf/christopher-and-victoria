@@ -196,7 +196,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .rates span{font-family:"Cormorant Garamond",serif;font-size:21px;color:var(--ink)}
 .rates b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:22px;color:var(--gold);white-space:nowrap}
 .hotel .fine{font-size:14px}.hotel .soon{font-style:italic;color:var(--gold)}
-.hotel .btn{margin-top:10px}
+.cards .hotel a:not(.btn){display:inline;padding:0;border:0;background:none;text-decoration:underline}
+.hotel .btn{margin-top:10px;display:inline-flex;padding:0 30px}
+.hotel .nw{white-space:nowrap}
 .cards:has(.hotel){grid-template-columns:1fr}
 details{border-bottom:1px solid var(--line);padding:16px 0}
 summary{cursor:pointer;font-family:"Cormorant Garamond",serif;font-size:22px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:32px;align-items:center}
@@ -296,7 +298,7 @@ footer{background:var(--moss);color:#c9cfbf;border:0}footer .names{color:var(--m
 
 <section class="band moss ffz" id="travel" data-opt="travel"><div class="wrap">
   <h2>Travel &amp; stay</h2>
-  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg><p class="lede">Places to stay near the venue.</p>
+  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg><p class="lede">Staying the night? We have a room block close to Pomme.</p>
   <div class="cards" id="travelList"></div>
 </div></section>
 
@@ -462,7 +464,7 @@ tick(); setInterval(tick, 30000);
 const opt = { travel: C.travel, registry: C.registry };
 for (const k in opt) if (!opt[k].length) document.querySelectorAll(`[data-opt="${k}"]`).forEach(el => el.hidden = true);
 $("#travelList").innerHTML = C.travel.map(t => `<div class="hotel"><h3>${esc(t.name)}</h3>
-  ${t.address ? `<p class="addr">${esc(t.address)}${t.phone ? " · " + esc(t.phone) : ""} · <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(t.name + " " + t.address)}" target="_blank" rel="noopener">Map</a></p>` : ""}
+  ${t.address ? `<p class="addr">${esc(t.address)}${t.phone ? ` · <span class="nw">${esc(t.phone)}</span>` : ""} · <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(t.name + " " + t.address)}" target="_blank" rel="noopener">Map</a></p>` : ""}
   <p>${esc(t.detail)}</p>
   ${(t.rates || []).length ? `<ul class="rates">${t.rates.map(([r, p]) => `<li><span>${esc(r)}</span><b>${esc(p)}</b></li>`).join("")}</ul>` : ""}
   ${t.fine ? `<p class="fine">${esc(t.fine)}</p>` : ""}
