@@ -122,7 +122,7 @@ nav .links a:hover{color:var(--ink)}
 .names .nm{display:block}
 .names .sur{display:block;font:500 clamp(13px,1.9vw,17px)/1.2 Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:inherit;opacity:.82;margin:-.55em 0 0 .34em;position:relative}
 .when{font-family:"Cormorant Garamond",serif;font-size:clamp(19px,2.6vw,24px)}
-.where{font-size:14px;color:var(--soft)}
+.where{display:block;width:fit-content;max-width:calc(100% - 32px);margin:26px auto 0;padding:8px clamp(22px,4vw,40px) 10px;font:400 clamp(26px,3.6vw,36px)/1.25 var(--script);color:#e8cf95;text-align:center;background:rgba(16,26,20,.62);border:1px solid rgba(214,180,110,.75);border-radius:999px;box-shadow:0 0 0 4px rgba(16,26,20,.25),0 8px 26px rgba(0,0,0,.28);backdrop-filter:blur(3px);text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .count{display:flex;gap:clamp(16px,4vw,34px);justify-content:center;margin:22px auto 0;width:fit-content;padding:12px clamp(20px,4vw,34px);border-radius:999px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(3px)}
 .count:empty{display:none}
 .count div{display:grid}
@@ -273,9 +273,9 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
         <div class="kicker"><span class="join">In Celebration of</span></div>
         <h1 class="names"><span class="nm"><span id="n1">Christopher</span><span class="sur" id="s1">Bolinger</span></span><span class="amp">&amp;</span><span class="nm"><span id="n2">Victoria</span><span class="sur" id="s2">Perko</span></span></h1>
         <div class="when" id="when"></div>
-        <div class="where" id="where"></div>
       </div>
     </div>
+    <div class="where" id="where"></div>
     <div class="count" id="count" aria-label="Countdown to the wedding"></div>
     <a class="btn" href="/">RSVP</a>
   </div>
