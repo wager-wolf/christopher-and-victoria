@@ -2,47 +2,32 @@
 {% block title %}Thank you · BOLINGER-PERKO WEDDING 2027{% endblock %}
 {% block bodyclass %}guided{% endblock %}
 {% block content %}
+{% set coming = people|selectattr('status', 'equalto', 'yes')|list %}
 <main class="stage ffz">
   {% include "_stage.html" %}
   <div class="panel">
-    {% set step = 4 %}{% include "_steps.html" %}
+    {% set step = 5 %}{% include "_steps.html" %}
     <article class="page">
       <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
-      {% if g.status == 'yes' %}
       <p class="chapter">The End</p>
-      <h1 class="script">…until June 11</h1>
+      <h1 class="script">{{ '…until June 11' if coming else "You'll be missed" }}</h1>
       <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-      <p class="tale">Thank you, {{ g.first_name }}. Your seat beneath the trees is saved, and the next chapter is one we'll write together.</p>
-      {% else %}
-      <p class="chapter">The End</p>
-      <h1 class="script">You'll be missed</h1>
-      <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-      <p class="tale">Thank you for letting us know, {{ g.first_name }}. We'll be thinking of you, and we'll share the story (and the photos) when it's told.</p>
-      {% endif %}
+      <p class="tale">{% if coming %}Thank you, {{ names }}. Your seats beneath the trees are saved, and the next chapter is one we'll write together.{% else %}Thank you for letting us know, {{ names }}. We'll be thinking of you, and we'll share the story (and the photos) when it's told.{% endif %}</p>
       <dl class="summary">
-        <div><dt>Reply</dt><dd>{{ 'Joyfully accepts' if g.status == 'yes' else 'Regretfully declines' }}</dd></div>
-        {% if g.status == 'yes' and meal %}<div><dt>Dinner</dt><dd>{{ meal }}</dd></div>{% endif %}
-        {% if g.status == 'yes' and g.dietary %}<div><dt>Dietary needs</dt><dd>{{ g.dietary }}</dd></div>{% endif %}
-        {% if g.status == 'yes' and g.song %}<div><dt>Song</dt><dd>{{ g.song }}</dd></div>{% endif %}
-        <div><dt>Confirmation</dt><dd>Sent to {{ g.email }}</dd></div>
-      </dl>
-      {% if others %}
-      <div class="others">
-        {% for o in others %}
-          {% if o.status == 'pending' %}
-          <p>{{ o.first_name }} is on your invitation too and hasn't replied yet. They'll need to search their own name to RSVP.</p>
-          {% else %}
-          <p>{{ o.first_name }} has already replied.</p>
-          {% endif %}
+        {% for p in people %}
+        <div><dt>{{ p.first_name }} {{ p.last_name }}</dt><dd>{% if p.status == 'yes' %}Attending{% if p.meal_name %} · {{ p.meal_name }}{% endif %}{% else %}Not attending{% endif %}</dd></div>
         {% endfor %}
-      </div>
-      {% endif %}
+        {% if inv.email %}<div><dt>Confirmation</dt><dd>Sent to {{ inv.email }}</dd></div>{% endif %}
+        {% if coming %}<div><dt>Hotel</dt><dd>{{ {'yes': 'Staying at The Radnor Hotel', 'no': 'Not staying at the hotel'}.get(inv.hotel, 'Not answered') }}</dd></div>{% endif %}
+      </dl>
       <div class="actions">
         <a class="btn" href="/details">Read the rest of the story</a>
-        <a class="btn ghost" href="{{ url_for('rsvp') }}">Change my reply</a>
+        <a class="btn ghost" href="/registry">See our registry</a>
+        {% if coming %}<a class="btn ghost" href="{{ hotel_url }}" rel="noopener">Book a hotel room</a>{% endif %}
+        <a class="btn ghost" href="{{ url_for('rsvp') }}">Change our reply</a>
       </div>
       {% if deadline %}<p class="small center">You can change your reply until {{ deadline }} by searching your name again.</p>{% endif %}
-      <p class="folio">— 4 —</p>
+      <p class="folio">— 5 —</p>
     </article>
   </div>
 </main>

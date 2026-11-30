@@ -143,6 +143,12 @@ MIGRATIONS = [
     "ALTER TABLE invitations ADD COLUMN city TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE invitations ADD COLUMN state TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE invitations ADD COLUMN zip TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE invitations ADD COLUMN phone TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE invitations ADD COLUMN email TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE invitations ADD COLUMN verified_at TEXT",
+    "ALTER TABLE invitations ADD COLUMN responded_at TEXT",
+    "ALTER TABLE invitations ADD COLUMN hotel TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE registry_claims ADD COLUMN invitation_id BIGINT",
 ]
 
 

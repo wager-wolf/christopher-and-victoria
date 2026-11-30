@@ -58,7 +58,7 @@ const CONFIG = {
       detail: "A few minutes from Pomme. We've reserved a block of rooms at a discounted group rate for the nights of June 10 and 11.",
       rates: [["Deluxe King", "$239"], ["Deluxe Double", "$259"], ["Superior King", "$299"], ["Deluxe Suite", "$399"]],
       fine: "Per night, plus tax (currently 11%). Please book by May 10, 2027. After that, the group rate isn't guaranteed.",
-      link: "", linkText: "Booking link coming soon" }
+      link: "https://www.reseze.net/servlet/SendPage?hotelid=1823&skipfirstpage=true&page=67656", linkText: "Book your room" }
   ],
   registry: [
     { name: "Our registry", link: "/registry" }
@@ -204,14 +204,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .hotel .btn{margin-top:10px;display:inline-flex;padding:0 30px}
 .hotel .nw{white-space:nowrap}
 .cards:has(.hotel){grid-template-columns:1fr}
-.msec{margin:0 0 26px}
-.msec h3{font-size:26px;color:var(--gold);margin-bottom:6px}.msec h3 small{font-size:17px;color:var(--soft);font-style:italic}
-.msec ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.msec li{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.msec li>span:first-child{font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1.35;flex:1 1 300px}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tags i{font:normal 500 12.5px/1 Jost,sans-serif;padding:5px 9px;border-radius:99px;white-space:nowrap}
-.tags .diet{background:#e4eee3;color:#2f5a3e}.tags .alg{background:#f6e0d9;color:#8e3a2a}
+.msec{margin:0 auto 30px;max-width:620px;text-align:center}
+.msec h3{display:flex;align-items:center;justify-content:center;gap:14px;font:italic 500 24px "Cormorant Garamond",serif;color:var(--gold);margin-bottom:10px}
+.msec h3::before,.msec h3::after{content:"";flex:1;max-width:80px;height:1px;background:var(--line)}
+.msec h3 small{display:block;font-size:15px;color:var(--soft)}
+.msec ul{list-style:none;margin:0;padding:0}
+.msec li{padding:8px 0}
+.msec li>span:first-child{display:block;font-family:"Cormorant Garamond",serif;font-size:21px;line-height:1.35}
+.tags{display:block;margin-top:2px}
+.tags i{font:normal 400 13px/1.4 Jost,sans-serif;color:#6a7c6d}
+.tags i+i::before{content:" · ";color:#b5a785}
+.tags .alg{color:#a3473a}
+.mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
 summary{cursor:pointer;font-family:"Cormorant Garamond",serif;font-size:22px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:32px;align-items:center}
@@ -473,7 +477,7 @@ $("#footDate").textContent = C.dateText;
 $("#footContact").textContent = C.contactEmail ? `Questions? ${C.contactEmail}` : "";
 if (C.draft) document.body.insertAdjacentHTML("beforeend", `<div class="ribbon">Draft — sample details</div>`);
 
-$("#menuList").innerHTML = (C.menu || []).map(sec => `<div class="msec"><h3>${esc(sec.section)}${sec.note ? ` <small>· ${esc(sec.note)}</small>` : ""}</h3><ul>${sec.items.map(it => `<li><span>${esc(it.name)}</span>${it.tags.length ? `<span class="tags">${it.tags.map(t => `<i class="${/^contains/i.test(t) ? "alg" : "diet"}">${esc(t)}</i>`).join("")}</span>` : ""}</li>`).join("")}</ul></div>`).join("");
+$("#menuList").innerHTML = (C.menu || []).map(sec => `<div class="msec"><h3>${esc(sec.section)}</h3>${sec.note ? `<p class="mnote">${esc(sec.note)}</p>` : ""}<ul>${sec.items.map(it => `<li><span>${esc(it.name)}</span>${it.tags.length ? `<span class="tags">${it.tags.map(t => `<i class="${/^contains/i.test(t) ? "alg" : "diet"}">${esc(t)}</i>`).join("")}</span>` : ""}</li>`).join("")}</ul></div>`).join("");
 /* countdown */
 const target = new Date(C.dateISO).getTime();
 const tick = () => {

@@ -188,3 +188,4 @@ tr.first td{border-top:2px solid var(--line)}
 .card.mini .drow span{text-align:left;color:inherit;font-size:inherit}
 .card.mini .drow em{max-width:45%;text-align:right;white-space:normal}
 .acts2 span{min-width:0}.acts2 time{flex:none}
+.invinfo{background:#f7f4ec;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}.invinfo p{margin:4px 0}.invinfo span{display:inline-block;min-width:9.5em;color:var(--soft)}.invinfo em{color:var(--yes);font-style:normal}

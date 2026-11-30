@@ -54,8 +54,8 @@
           {% if it.claims %}
             {% for c in it.claims %}
               <form method="post" class="claim"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="claim_id" value="{{ c.id }}">
-                <span class="pill yes">Claimed by {{ c.first_name }} {{ c.last_name }}</span>
-                <button class="linkbtn2" name="action" value="unclaim" data-msg="Remove {{ c.first_name }}'s claim so others can claim this gift?" onclick="return confirm(this.dataset.msg)">undo</button>
+                <span class="pill yes">Claimed by {{ c.who }}</span>
+                <button class="linkbtn2" name="action" value="unclaim" data-msg="Remove the claim from {{ c.who }} so others can claim this gift?" onclick="return confirm(this.dataset.msg)">undo</button>
               </form>
             {% endfor %}
           {% endif %}

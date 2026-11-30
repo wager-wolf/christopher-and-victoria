@@ -74,6 +74,10 @@ DEFAULT_MEALS = [
      "desc": "Sweet potato hash, avocado mousse, pepita salsa macha"},
 ]
 with app.app_context():
+    for _g in db.query("SELECT id, first_name, last_name FROM guests WHERE invitation_id IS NULL"):
+        _iid = db.execute("INSERT INTO invitations (label, created_at) VALUES (?, ?) RETURNING id",
+                          (f"{_g['first_name']} {_g['last_name']}".strip(), db.now_iso()))
+        db.execute("UPDATE guests SET invitation_id = ? WHERE id = ?", (_iid, _g["id"]))
     if not db.get_setting("meals", ""):
         db.set_setting("meals", json.dumps(DEFAULT_MEALS))
     db.close()
@@ -222,17 +226,30 @@ def abs_url(path):
 
 # ------------------------------------------------------------------ email content
 
-def _summary_lines(g):
-    lines = [f"Name: {full_name(g)}", "Attending: " + ("Yes" if g["status"] == "yes" else "No")]
-    if g["status"] == "yes":
-        if meals():
-            lines.append("Meal: " + (meal_name(g["meal"]) or "To be chosen"))
-        if g["dietary"]:
-            lines.append("Dietary needs: " + g["dietary"])
-        if g["song"]:
-            lines.append("Song request: " + g["song"])
-    if g["note"]:
-        lines.append("Note: " + g["note"])
+HOTEL_URL = "https://www.reseze.net/servlet/SendPage?hotelid=1823&skipfirstpage=true&page=67656"
+
+
+def inv_by_id(iid):
+    return db.query("SELECT * FROM invitations WHERE id = ?", (iid,), one=True)
+
+
+def inv_people(iid):
+    return db.query("SELECT * FROM guests WHERE invitation_id = ? ORDER BY id", (iid,))
+
+
+def first_names(people):
+    names = [p["first_name"] for p in people]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " & " + names[-1]
+
+
+def _people_lines(people):
+    lines = []
+    for p in people:
+        if p["status"] == "yes":
+            dish = meal_name(p["meal"])
+            lines.append(f"{full_name(p)}: attending" + (f" · {dish}" if dish else ""))
+        elif p["status"] == "no":
+            lines.append(f"{full_name(p)}: not attending")
     return lines
 
 
@@ -246,32 +263,47 @@ def _html(title, lines, footer=""):
 <p style="color:#5a6b5f;font-size:14px;margin-top:22px">{footer}</p></div></div>"""
 
 
-def email_guest(g):
-    if not g.get("email"):
+def email_invitation(inv, people):
+    if not inv.get("email"):
         return
-    if g["status"] == "yes":
-        title = "We can't wait to celebrate with you!"
-        body = [f"{SITE['date_text']}", SITE["place"].replace(" · ", ", "), "5:00 pm guest arrival · 5:30 pm ceremony", ""]
-    else:
-        title = "We'll miss you!"
-        body = ["Thank you for letting us know.", ""]
-    lines = body + ["Your RSVP:"] + _summary_lines(g)
+    coming = any(p["status"] == "yes" for p in people)
+    title = "We can't wait to celebrate with you!" if coming else "You'll be missed!"
+    lines = ([SITE["date_text"], "Pomme, 175 King of Prussia Rd, Radnor, PA", "5:00 pm guest arrival · 5:30 pm ceremony", ""]
+             if coming else ["Thank you for letting us know.", ""]) + ["Your RSVP:"] + _people_lines(people)
+    extra = [l for l in [inv.get("dietary_note", "")] if l]
+    if coming:
+        lines += ["", f"Room block at The Radnor Hotel: {HOTEL_URL}"]
     change = f"Need to change something? Search your name again at {abs_url('/')} before {deadline_text()}."
-    sv.send_email(g["email"], f"Your RSVP for Christopher & Victoria's wedding",
-                  title + "\n\n" + "\n".join(lines) + "\n\n" + change,
-                  _html(title, lines, escape(change)))
+    sv.send_email(inv["email"], "Your RSVP for Christopher & Victoria's wedding",
+                  title + "\n\n" + "\n".join(lines + extra) + "\n\n" + change, _html(title, lines + extra, escape(change)))
 
 
-def email_admins(g, actor):
+def email_admins_inv(inv, people, actor):
     s = stats()
-    who = "the guest" if actor == "guest" else actor
-    subject = f"RSVP: {full_name(g)} — {'Attending' if g['status'] == 'yes' else 'Not attending'}"
-    lines = _summary_lines(g) + [f"Submitted by: {who}", "",
-            f"Totals: {s['yes']} attending · {s['no']} declined · {s['pending']} waiting ({s['rate']}% responded)"]
+    subject = f"RSVP: {inv['label']} ({sum(p['status'] == 'yes' for p in people)} attending)"
+    lines = _people_lines(people)
+    if people and people[0].get("dietary"):
+        lines.append("Dietary needs: " + people[0]["dietary"])
+    lines += [f"Contact: {sv.pretty_phone(inv.get('phone', ''))} · {inv.get('email', '')}", f"Submitted by: {actor}", "",
+              f"Totals: {s['yes']} attending · {s['no']} declined · {s['pending']} waiting ({s['rate']}% responded)"]
     link = abs_url("/admin")
     for a in ADMINS:
         sv.send_email(a["email"], subject, "\n".join(lines) + f"\n\nDashboard: {link}",
                       _html(subject, lines, f'<a href="{link}">Open the dashboard</a>'))
+
+
+def email_admins(g, actor):
+    """Admin-entered RSVP for a single guest."""
+    inv = inv_by_id(g["invitation_id"]) if g.get("invitation_id") else {"label": full_name(g)}
+    email_admins_inv(dict(inv), [g], actor)
+
+
+def email_guest(g):
+    inv = inv_by_id(g["invitation_id"]) if g.get("invitation_id") else None
+    if inv and (inv.get("email") or g.get("email")):
+        inv = dict(inv)
+        inv["email"] = inv.get("email") or g.get("email")
+        email_invitation(inv, inv_people(inv["id"]))
 
 
 # ------------------------------------------------------------------ guest pages
@@ -293,113 +325,164 @@ def api_search():
         return jsonify(results=[])
     if not sv.allow(f"search:{client_ip()}", 90, 60):
         return jsonify(results=[], error="Too many searches. Please wait a minute and try again."), 429
-    guests = db.query("SELECT id, first_name, last_name, status FROM guests ORDER BY last_name, first_name")
-    hits = [g for g in guests if sv.name_matches(q, g)][:6]
-    return jsonify(results=[{"id": g["id"], "name": full_name(g), "responded": g["status"] != "pending"} for g in hits])
+    guests = db.query("SELECT g.id, g.first_name, g.last_name, g.status, g.invitation_id, i.label FROM guests g "
+                      "LEFT JOIN invitations i ON i.id = g.invitation_id ORDER BY g.last_name, g.first_name")
+    seen, out = set(), []
+    for g in guests:
+        if g["invitation_id"] and g["invitation_id"] not in seen and sv.name_matches(q, g):
+            seen.add(g["invitation_id"])
+            group = [x for x in guests if x["invitation_id"] == g["invitation_id"]]
+            out.append({"id": g["invitation_id"], "name": g["label"] or full_name(g),
+                        "count": len(group), "responded": all(x["status"] != "pending" for x in group)})
+        if len(out) >= 6:
+            break
+    return jsonify(results=out)
 
 
 @app.get("/verify/<int:gid>")
-def verify(gid):
+def old_verify(gid):
     g = guest_by_id(gid) or abort(404)
-    return render_template("verify.html", g=g, masked=sv.mask_phone(g["phone"]), open=rsvp_open())
+    return redirect(url_for("invitation", iid=g["invitation_id"]))
 
 
-@app.post("/verify/<int:gid>/send")
-def verify_send(gid):
-    g = guest_by_id(gid) or abort(404)
-    if g["phone"]:
-        phone = g["phone"]  # a number on file always wins, so nobody can redirect someone else's code
+@app.get("/invitation/<int:iid>")
+def invitation(iid):
+    inv = inv_by_id(iid) or abort(404)
+    people = inv_people(iid)
+    return render_template("verify.html", inv=inv, people=people, names=first_names(people),
+                           masked=sv.mask_phone(inv["phone"]), open=rsvp_open())
+
+
+def _code_key(iid):
+    return {"id": -iid}  # verification codes are kept per invitation
+
+
+@app.post("/invitation/<int:iid>/send")
+def invitation_send(iid):
+    inv = inv_by_id(iid) or abort(404)
+    email = request.form.get("email", "").strip()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        return jsonify(ok=False, error="Please enter a valid email so we can send your confirmation."), 400
+    if inv["phone"]:
+        phone = inv["phone"]  # a verified number on file always wins, so nobody can redirect someone else's code
     else:
         phone = sv.normalize_phone(request.form.get("phone", ""))
         if not phone:
             return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
-        session["pending_phone"] = {"gid": gid, "phone": phone}
-    if not (sv.allow(f"sms:{gid}", 5, 3600) and sv.allow(f"smsip:{client_ip()}", 15, 3600)):
+    session["pending"] = {"iid": iid, "phone": phone, "email": email}
+    if not (sv.allow(f"sms:inv{iid}", 5, 3600) and sv.allow(f"smsip:{client_ip()}", 15, 3600)):
         return jsonify(ok=False, error="Too many codes sent. Please wait a bit and try again."), 429
-    ok, dev_code = sv.send_code(g, phone)
+    ok, dev_code = sv.send_code(_code_key(iid), phone)
     if not ok:
         return jsonify(ok=False, error="We couldn't send a text to that number. Check it and try again."), 502
-    db.log("code_sent", "", gid, "guest")
+    db.log("code_sent", inv["label"], None, "guest")
     return jsonify(ok=True, masked=sv.mask_phone(phone), dev_code=dev_code)
 
 
-@app.post("/verify/<int:gid>/check")
-def verify_check(gid):
-    g = guest_by_id(gid) or abort(404)
-    if not sv.allow(f"check:{gid}", 10, 900):
+@app.post("/invitation/<int:iid>/check")
+def invitation_check(iid):
+    inv = inv_by_id(iid) or abort(404)
+    if not sv.allow(f"check:inv{iid}", 10, 900):
         return jsonify(ok=False, error="Too many tries. Please request a new code in a few minutes."), 429
-    pending = session.get("pending_phone") or {}
-    phone = g["phone"] or (pending.get("phone") if pending.get("gid") == gid else "")
-    if not phone:
+    pending = session.get("pending") or {}
+    if pending.get("iid") != iid:
         return jsonify(ok=False, error="Please request a code first."), 400
-    if not sv.check_code(g, request.form.get("code", ""), phone):
+    if not sv.check_code(_code_key(iid), request.form.get("code", ""), pending["phone"]):
         return jsonify(ok=False, error="That code didn't match. Check the text and try again."), 400
-    if not g["phone"]:
-        db.execute("UPDATE guests SET phone = ?, updated_at = ? WHERE id = ?", (phone, db.now_iso(), gid))
-        db.log("phone_added", sv.pretty_phone(phone), gid, "guest")
-    session.pop("pending_phone", None)
-    session["guest_id"] = gid
-    session["guest_until"] = time.time() + 3600
-    db.execute("UPDATE guests SET verified_at = ? WHERE id = ?", (db.now_iso(), gid))
-    db.log("verified", "", gid, "guest")
+    db.execute("UPDATE invitations SET phone = ?, email = ?, verified_at = ? WHERE id = ?",
+               (pending["phone"], pending["email"], db.now_iso(), iid))
+    db.execute("UPDATE guests SET verified_at = ? WHERE invitation_id = ?", (db.now_iso(), iid))
+    if not inv["phone"]:
+        db.log("phone_added", f"{inv['label']} · {sv.pretty_phone(pending['phone'])}", None, "guest")
+    db.log("verified", inv["label"], None, "guest")
+    session.pop("pending", None)
+    session["inv_id"] = iid
+    session["inv_until"] = time.time() + 3600
     nxt = session.pop("after_verify", "")
     return jsonify(ok=True, next=nxt if nxt.startswith("/registry") else url_for("rsvp"))
 
 
-def verified_guest():
-    gid = session.get("guest_id")
-    if not gid or session.get("guest_until", 0) < time.time():
+def verified_inv():
+    iid = session.get("inv_id")
+    if not iid or session.get("inv_until", 0) < time.time():
         return None
-    return guest_by_id(gid)
+    return inv_by_id(iid)
 
 
 @app.route("/rsvp", methods=["GET", "POST"])
 def rsvp():
-    g = verified_guest()
-    if not g:
+    inv = verified_inv()
+    if not inv:
         return redirect(url_for("landing"))
-    if not rsvp_open() and g["status"] == "pending":
-        return render_template("closed.html", g=g)
-    errors = {}
-    form = dict(g)
+    people = inv_people(inv["id"])
+    if not rsvp_open() and all(p["status"] == "pending" for p in people):
+        return render_template("closed.html", names=first_names(people))
+    errors, picks = [], {}
+    shared = {"dietary": next((p["dietary"] for p in people if p["dietary"]), ""),
+              "song": next((p["song"] for p in people if p["song"]), ""),
+              "note": next((p["note"] for p in people if p["note"]), "")}
     if request.method == "POST":
         f = request.form
-        form.update(status=f.get("status", ""), meal=f.get("meal", ""), email=f.get("email", "").strip(),
-                    dietary=f.get("dietary", "").strip()[:500], song=f.get("song", "").strip()[:200],
-                    note=f.get("note", "").strip()[:1000])
-        if form["status"] not in ("yes", "no"):
-            errors["status"] = "Please let us know if you can make it."
-        if form["status"] == "yes" and guest_meals(g["meal"]) and form["meal"] not in [m["id"] for m in guest_meals(g["meal"])]:
-            errors["meal"] = "Please choose a meal."
-        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", form["email"]):
-            errors["email"] = "Please add your email so we can send your confirmation."
+        shared = {"dietary": f.get("dietary", "").strip()[:500], "song": f.get("song", "").strip()[:200],
+                  "note": f.get("note", "").strip()[:1000]}
         if not rsvp_open():
-            errors["status"] = f"RSVPs closed on {deadline_text()}. Please contact us to make changes."
+            errors.append(f"RSVPs closed on {deadline_text()}. Please contact us to make changes.")
+        for p in people:
+            coming = f.get(f"attend_{p['id']}") == "1"
+            meal = f.get(f"meal_{p['id']}", "") if coming else ""
+            valid = [m["id"] for m in guest_meals(p["meal"])]
+            if coming and valid and meal not in valid:
+                errors.append(f"Please choose an entrée for {p['first_name']}.")
+            picks[p["id"]] = (coming, meal)
         if not errors:
-            if form["status"] == "no":
-                form.update(meal="", dietary="", song="")
-            first_time = g["status"] == "pending"
-            db.execute("UPDATE guests SET status=?, meal=?, email=?, dietary=?, song=?, note=?, "
-                       "responded_at=?, responded_by='guest', updated_at=? WHERE id=?",
-                       (form["status"], form["meal"], form["email"], form["dietary"], form["song"],
-                        form["note"], db.now_iso(), db.now_iso(), g["id"]))
-            db.log("rsvp" if first_time else "rsvp_update",
-                   ("Attending" if form["status"] == "yes" else "Declined")
-                   + (f" · {meal_name(form['meal'])}" if form["meal"] else ""), g["id"], "guest")
-            g = guest_by_id(g["id"])
-            email_guest(g)
-            email_admins(g, "guest")
-            return redirect(url_for("rsvp_done"))
-    return render_template("rsvp.html", g=g, form=form, errors=errors, meals=guest_meals(g["meal"]), menu=MENU, deadline=deadline_text())
+            now = db.now_iso()
+            for i, p in enumerate(people):
+                coming, meal = picks[p["id"]]
+                db.execute("UPDATE guests SET status=?, meal=?, dietary=?, song=?, note=?, email=?, responded_at=?, "
+                           "responded_by='guest', updated_at=? WHERE id=?",
+                           ("yes" if coming else "no", meal, shared["dietary"] if i == 0 else "",
+                            shared["song"] if i == 0 else "", shared["note"] if i == 0 else "",
+                            inv["email"], now, now, p["id"]))
+            db.execute("UPDATE invitations SET responded_at = ? WHERE id = ?", (now, inv["id"]))
+            people = inv_people(inv["id"])
+            n = sum(p["status"] == "yes" for p in people)
+            db.log("rsvp", f"{inv['label']} · {n} of {len(people)} attending", None, "guest")
+            email_invitation(dict(inv), people)
+            email_admins_inv(dict(inv), people, "the guest")
+            return redirect(url_for("rsvp_hotel") if n else url_for("rsvp_done"))
+    else:
+        picks = {p["id"]: (p["status"] == "yes" or p["status"] == "pending", p["meal"]) for p in people}
+    return render_template("rsvp.html", inv=inv, people=people, picks=picks, errors=errors, shared=shared,
+                           meals_for=lambda p: guest_meals(p["meal"]), menu=MENU, deadline=deadline_text(),
+                           names=first_names(people))
+
+
+@app.route("/rsvp/hotel", methods=["GET", "POST"])
+def rsvp_hotel():
+    inv = verified_inv()
+    if not inv:
+        return redirect(url_for("landing"))
+    if request.method == "POST":
+        ans = "yes" if request.form.get("hotel") == "yes" else "no"
+        db.execute("UPDATE invitations SET hotel = ? WHERE id = ?", (ans, inv["id"]))
+        db.log("hotel", f"{inv['label']} · {'Yes, staying at the hotel' if ans == 'yes' else 'Not staying'}", None, "guest")
+        if ans == "yes":
+            session["booked"] = True
+            return redirect(HOTEL_URL)
+        return redirect(url_for("rsvp_done"))
+    return render_template("hotel.html", inv=inv, names=first_names(inv_people(inv["id"])), hotel_url=HOTEL_URL)
 
 
 @app.get("/rsvp/done")
 def rsvp_done():
-    g = verified_guest()
-    if not g:
+    inv = verified_inv()
+    if not inv:
         return redirect(url_for("landing"))
-    return render_template("done.html", g=g, meal=meal_name(g["meal"]), others=household(g), deadline=deadline_text())
-
+    people = inv_people(inv["id"])
+    for p in people:
+        p["meal_name"] = meal_name(p["meal"])
+    return render_template("done.html", inv=inv, people=people, names=first_names(people),
+                           deadline=deadline_text(), hotel_url=HOTEL_URL)
 
 
 # ------------------------------------------------------------------ admin
@@ -446,22 +529,25 @@ def admin_logout():
 @app.get("/admin")
 @admin_required
 def admin_home():
-    guests = db.query("SELECT g.*, i.label AS invitation FROM guests g LEFT JOIN invitations i ON i.id = g.invitation_id "
+    guests = db.query("SELECT g.*, i.label AS invitation, i.hotel FROM guests g LEFT JOIN invitations i ON i.id = g.invitation_id "
                       "ORDER BY i.label, g.id")
+    hotel = db.query("SELECT label, hotel FROM invitations WHERE hotel = 'yes' ORDER BY label")
     for g in guests:
         g["meal_name"] = meal_name(g["meal"])
         g["phone_pretty"] = sv.pretty_phone(g["phone"])
     acts = db.query("SELECT a.*, g.first_name, g.last_name FROM activity a LEFT JOIN guests g ON g.id = a.guest_id "
                     "WHERE a.kind <> 'admin_login' ORDER BY a.id DESC LIMIT 25")
     diet = [g for g in guests if g["status"] == "yes" and g["dietary"]]
-    gifts = db.query("SELECT c.created_at, i.title, i.id AS item_id, g.first_name, g.last_name, g.id AS guest_id FROM registry_claims c "
-                     "JOIN registry_items i ON i.id = c.item_id LEFT JOIN guests g ON g.id = c.guest_id ORDER BY c.id DESC")
+    gifts = db.query("SELECT c.created_at, r.title, r.id AS item_id, g.id AS guest_id, "
+                     "COALESCE(inv.label, g.first_name || ' ' || g.last_name) AS who FROM registry_claims c "
+                     "JOIN registry_items r ON r.id = c.item_id LEFT JOIN guests g ON g.id = c.guest_id "
+                     "LEFT JOIN invitations inv ON inv.id = c.invitation_id ORDER BY c.id DESC")
     gift_total = (db.query("SELECT COUNT(*) AS n FROM registry_items", one=True) or {}).get("n", 0)
     hour = datetime.now(TZ).hour
     greeting = "Good morning" if hour < 12 else "Good afternoon" if hour < 17 else "Good evening"
     days_left = (date(2027, 6, 11) - datetime.now(TZ).date()).days
     return render_template("admin/home.html", guests=guests, s=stats(), acts=acts, diet=diet, gifts=gifts, gift_total=gift_total,
-                           greeting=greeting, days_left=days_left,
+                           greeting=greeting, days_left=days_left, hotel=hotel,
                            sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, deadline=deadline_text(),
                            meals=meals(), invitations=len({g["invitation_id"] for g in guests if g["invitation_id"]}))
 
@@ -503,7 +589,8 @@ def admin_guest(gid=None):
             elif inv_choice.isdigit():
                 inv_id = int(inv_choice)
             else:
-                inv_id = None
+                inv_id = db.execute("INSERT INTO invitations (label, created_at) VALUES (?, ?) RETURNING id",
+                                    (f"{form['first_name']} {form['last_name']}".strip(), db.now_iso()))
             if form["status"] != "yes":
                 form["meal"] = ""
             who = session["admin"]
@@ -534,7 +621,7 @@ def admin_guest(gid=None):
             return redirect(url_for("admin_home") + f"#g{gid}")
     form["phone_display"] = sv.pretty_phone(form["phone"]) if form.get("phone") else ""
     hist = db.query("SELECT * FROM activity WHERE guest_id = ? ORDER BY id DESC LIMIT 20", (gid,)) if gid else []
-    addr = db.query("SELECT address, city, state, zip FROM invitations WHERE id = ?", (form.get("invitation_id"),), one=True) if form.get("invitation_id") else None
+    addr = db.query("SELECT * FROM invitations WHERE id = ?", (form.get("invitation_id"),), one=True) if form.get("invitation_id") else None
     return render_template("admin/guest.html", g=g, form=form, errors=errors, meals=meals(), addr=addr,
                            invitations=_invitation_choices(), hist=hist, others=household(g) if g else [])
 
@@ -663,19 +750,21 @@ def admin_template():
 @app.get("/admin/export.csv")
 @admin_required
 def admin_export():
-    rows = db.query("SELECT g.*, i.label AS invitation, i.address, i.city, i.state, i.zip FROM guests g "
+    rows = db.query("SELECT g.*, i.label AS invitation, i.address, i.city, i.state, i.zip, i.phone AS inv_phone, "
+                    "i.email AS inv_email, i.hotel FROM guests g "
                     "LEFT JOIN invitations i ON i.id = g.invitation_id ORDER BY i.label, g.id")
     out = io.StringIO()
     w = csv.writer(out)
     w.writerow(["Invitation", "First name", "Last name", "Phone", "Email", "Status", "Meal", "Dietary needs",
                 "Song request", "Note", "Responded at", "Responded by", "Verified by text at",
-                "Address", "City", "State", "Zip"])
+                "Address", "City", "State", "Zip", "Invitation phone", "Invitation email", "Staying at hotel"])
     label = {"yes": "Attending", "no": "Declined", "pending": "Waiting"}
     for r in rows:
         w.writerow([sv_safe(x) for x in [r["invitation"] or "", r["first_name"], r["last_name"], sv.pretty_phone(r["phone"]),
                     r["email"], label.get(r["status"], r["status"]), meal_name(r["meal"]), r["dietary"], r["song"],
                     r["note"], r["responded_at"] or "", r["responded_by"], r["verified_at"] or "",
-                    r["address"] or "", r["city"] or "", r["state"] or "", r["zip"] or ""]])
+                    r["address"] or "", r["city"] or "", r["state"] or "", r["zip"] or "",
+                    sv.pretty_phone(r["inv_phone"] or ""), r["inv_email"] or "", {"yes": "Yes", "no": "No"}.get(r["hotel"] or "", "")]])
     db.log("export", "Downloaded the guest list", None, session["admin"])
     stamp = datetime.now(TZ).strftime("%Y-%m-%d")
     return Response(out.getvalue(), mimetype="text/csv",
@@ -726,14 +815,14 @@ def admin_settings():
 
 # ------------------------------------------------------------------ registry
 
-def registry_items(viewer_id=None):
+def registry_items(viewer_inv=None):
     """Items with how many are still available. Fully claimed items are hidden from everyone
     except the guest(s) who claimed them."""
     items = db.query("SELECT * FROM registry_items ORDER BY sort, id")
-    claims = db.query("SELECT item_id, guest_id, qty FROM registry_claims")
+    claims = db.query("SELECT item_id, guest_id, invitation_id, qty FROM registry_claims")
     out = []
     for it in items:
-        mine = sum(c["qty"] for c in claims if c["item_id"] == it["id"] and c["guest_id"] == viewer_id)
+        mine = sum(c["qty"] for c in claims if c["item_id"] == it["id"] and viewer_inv and c["invitation_id"] == viewer_inv)
         taken = sum(c["qty"] for c in claims if c["item_id"] == it["id"])
         it["left"] = max(it["qty"] - taken, 0)
         it["mine"] = mine
@@ -744,7 +833,7 @@ def registry_items(viewer_id=None):
 
 @app.get("/registry")
 def registry():
-    g = verified_guest()
+    g = verified_inv()
     items = registry_items(g["id"] if g else None)
     claim = request.args.get("claim", type=int)
     return render_template("registry.html", g=g, items=items, mine=[i for i in items if i["mine"]],
@@ -754,7 +843,7 @@ def registry():
 @app.post("/registry/<int:iid>/claim")
 def registry_claim(iid):
     it = db.query("SELECT * FROM registry_items WHERE id = ?", (iid,), one=True) or abort(404)
-    g = verified_guest()
+    g = verified_inv()
     if not g:
         session["after_verify"] = f"/registry?claim={iid}#gift{iid}"
         flash("Find your name first so we know who's bringing this gift.")
@@ -764,8 +853,10 @@ def registry_claim(iid):
         if taken >= it["qty"]:
             flash("Someone just claimed that gift. Please choose another!")
             return redirect(url_for("registry"))
-        db.execute("INSERT INTO registry_claims (item_id, guest_id, qty, created_at) VALUES (?, ?, 1, ?)", (iid, g["id"], db.now_iso()))
-    db.log("gift_claimed", it["title"][:80], g["id"], "guest")
+        first = (inv_people(g["id"]) or [{"id": 0}])[0]["id"]
+        db.execute("INSERT INTO registry_claims (item_id, guest_id, invitation_id, qty, created_at) VALUES (?, ?, ?, 1, ?)",
+                   (iid, first, g["id"], db.now_iso()))
+    db.log("gift_claimed", f"{g['label']} · {it['title'][:70]}", None, "guest")
     if g.get("email"):
         link = it["url"]
         sv.send_email(g["email"], f"You're getting: {it['title'][:60]}",
@@ -777,9 +868,9 @@ def registry_claim(iid):
 
 @app.post("/registry/<int:iid>/release")
 def registry_release(iid):
-    g = verified_guest() or abort(403)
-    db.execute("DELETE FROM registry_claims WHERE item_id = ? AND guest_id = ?", (iid, g["id"]))
-    db.log("gift_released", "", g["id"], "guest")
+    g = verified_inv() or abort(403)
+    db.execute("DELETE FROM registry_claims WHERE item_id = ? AND invitation_id = ?", (iid, g["id"]))
+    db.log("gift_released", g["label"], None, "guest")
     flash("Released. Someone else can claim it now.")
     return redirect(url_for("registry"))
 
@@ -828,7 +919,8 @@ def admin_registry():
             flash("Claim removed. The gift is available again.")
             return redirect(url_for("admin_registry"))
     items = db.query("SELECT * FROM registry_items ORDER BY sort, id")
-    claims = db.query("SELECT c.*, g.first_name, g.last_name FROM registry_claims c LEFT JOIN guests g ON g.id = c.guest_id ORDER BY c.id")
+    claims = db.query("SELECT c.*, COALESCE(i.label, g.first_name || ' ' || g.last_name) AS who FROM registry_claims c "
+                      "LEFT JOIN invitations i ON i.id = c.invitation_id LEFT JOIN guests g ON g.id = c.guest_id ORDER BY c.id")
     for it in items:
         it["claims"] = [c for c in claims if c["item_id"] == it["id"]]
         it["left"] = max(it["qty"] - sum(c["qty"] for c in it["claims"]), 0)

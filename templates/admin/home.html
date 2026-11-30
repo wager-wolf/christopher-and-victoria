@@ -1,6 +1,6 @@
 {% extends "admin/base.html" %}
 {% block title %}Dashboard{% endblock %}
-{% set labels = {'rsvp':'RSVP’d','rsvp_update':'Updated their RSVP','verified':'Verified by text','code_sent':'Requested a code','phone_added':'Added their phone','gift_claimed':'Claimed','gift_released':'Released a gift','registry_add':'Added to registry:','registry_edit':'Edited','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''} %}
+{% set labels = {'rsvp':'RSVP’d','rsvp_update':'Updated their RSVP','verified':'Verified by text','code_sent':'Requested a code','phone_added':'Added their phone','gift_claimed':'Gift claimed:','hotel':'Hotel:','gift_released':'Released a gift','registry_add':'Added to registry:','registry_edit':'Edited','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''} %}
 {% block content %}
 <header class="dash-head">
   <div>
@@ -64,6 +64,12 @@
     </section>
 
     <section class="card mini">
+      <h2>Hotel room block {% if hotel %}<i class="count">{{ hotel|length }} {{ 'invitation' if hotel|length == 1 else 'invitations' }}</i>{% endif %}</h2>
+      {% for h in hotel %}<div class="drow"><span><b>{{ h.label }}</b></span><em>Booking</em></div>
+      {% else %}<p class="muted">No one has said yes to the Radnor Hotel yet.</p>{% endfor %}
+    </section>
+
+    <section class="card mini">
       <h2>Dietary needs {% if diet %}<i class="count">{{ diet|length }}</i>{% endif %}</h2>
       {% for g in diet %}
         <a class="drow" href="{{ url_for('admin_guest', gid=g.id) }}"><span><b>{{ g.first_name }} {{ g.last_name }}</b><small>{{ g.dietary }}</small></span><em>{{ g.meal_name or 'No dish' }}</em></a>
@@ -73,7 +79,7 @@
     <section class="card mini">
       <h2>Registry {% if gifts %}<i class="count">{{ gifts|length }} claimed</i>{% endif %}</h2>
       {% for c in gifts[:6] %}
-        <a class="drow" href="{{ url_for('admin_guest', gid=c.guest_id) }}"><span><b>{{ c.title }}</b><small>{{ c.first_name }} {{ c.last_name }}</small></span></a>
+        <a class="drow" href="{{ url_for('admin_guest', gid=c.guest_id) }}"><span><b>{{ c.title }}</b><small>{{ c.who }}</small></span></a>
       {% else %}<p class="muted">{{ 'No gifts claimed yet.' if gift_total else 'Your registry is empty.' }}</p>{% endfor %}
       <a class="more" href="{{ url_for('admin_registry') }}">{{ 'Manage registry →' if gift_total else 'Add your first gift →' }}</a>
     </section>

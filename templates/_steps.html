@@ -1,5 +1,5 @@
 <ol class="steps" aria-label="Your RSVP story">
-  {% for label in ["Find your name", "A secret word", "Your reply", "The end"] %}
-  <li class="{{ 'on' if loop.index == step else ('past' if loop.index < step else '') }}"{% if loop.index == step %} aria-current="step"{% endif %}><i>{{ ["I","II","III","IV"][loop.index0] }}</i><span>{{ label }}</span></li>
+  {% for label in ["Find your name", "Your invitation", "Your reply", "Your stay", "The end"] %}
+  <li class="{{ 'on' if loop.index == step else ('past' if loop.index < step else '') }}"{% if loop.index == step %} aria-current="step"{% endif %}><i>{{ ["I","II","III","IV","V"][loop.index0] }}</i><span>{{ label }}</span></li>
   {% endfor %}
 </ol>

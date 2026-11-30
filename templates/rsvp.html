@@ -7,58 +7,57 @@
   {% include "_stage.html" %}
   <div class="panel">
     {% set step = 3 %}{% include "_steps.html" %}
-    <form class="page" method="post" novalidate>
+    <form class="page" method="post" novalidate id="rsvpForm">
       <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
       <p class="chapter">Chapter Three</p>
       <h1 class="script">Your reply</h1>
       <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-      <p class="tale">And so, {{ g.first_name }}, the invitation arrived. On {{ site.date_text }}, beneath the trees at Pomme, two people will promise forever. Will you be there to see it?</p>
-      {% if g.status != 'pending' %}<p class="note">You replied before. Change anything below and send it again.</p>{% endif %}
+      <p class="tale">{{ names }}, check off everyone who will be joining us on {{ site.date_text }}, then choose each person's entrée.</p>
+      {% if inv.responded_at %}<p class="note">You replied before. Change anything below and send it again.</p>{% endif %}
+      {% for e in errors %}<p class="err">{{ e }}</p>{% endfor %}
 
       <fieldset class="field">
-        <legend>Will you join us? <span class="req">*</span></legend>
-        <div class="choices">
-          <label class="choice"><input type="radio" name="status" value="yes" {{ 'checked' if form.status == 'yes' }}><span>Joyfully accepts</span></label>
-          <label class="choice"><input type="radio" name="status" value="no" {{ 'checked' if form.status == 'no' }}><span>Regretfully declines</span></label>
+        <legend>Who's coming?</legend>
+        <div class="people">
+        {% for p in people %}
+          {% set coming, meal = picks[p.id] %}
+          <div class="person{{ ' on' if coming }}" data-person>
+            <label class="pcheck">
+              <input type="checkbox" name="attend_{{ p.id }}" value="1" {{ 'checked' if coming }}>
+              <span class="box" aria-hidden="true"></span>
+              <span class="pname"><b>{{ p.first_name }} {{ p.last_name }}</b><small class="yes">Joyfully attending</small><small class="no">Will not attend</small></span>
+            </label>
+            {% set opts = meals_for(p) %}
+            {% if opts %}
+            <div class="pmeal">
+              <span class="lbl">Entrée for {{ p.first_name }}</span>
+              <div class="meals">
+                {% for m in opts %}
+                <label class="meal"><input type="radio" name="meal_{{ p.id }}" value="{{ m.id }}" {{ 'checked' if meal == m.id }}><span><b>{{ m.name }}</b>{% if m.desc %}<em>{{ m.desc }}</em>{% endif %}{{ tags(m.tags) }}</span></label>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        {% endfor %}
         </div>
-        {% if errors.status %}<p class="err">{{ errors.status }}</p>{% endif %}
+        <p class="hint">Uncheck anyone who can't make it. If no one can attend, uncheck everyone and send your reply.</p>
       </fieldset>
 
-      <div id="yesOnly">
-        {% if meals %}
-        <fieldset class="field">
-          <legend>Your dinner <span class="req">*</span></legend>
-          <div class="meals">
-            {% for m in meals %}
-            <label class="meal"><input type="radio" name="meal" value="{{ m.id }}" {{ 'checked' if form.meal == m.id }}><span><b>{{ m.name }}</b>{% if m.desc %}<em>{{ m.desc }}</em>{% endif %}{{ tags(m.tags) }}</span></label>
-            {% endfor %}
-          </div>
-          {% if errors.meal %}<p class="err">{{ errors.meal }}</p>{% endif %}
-        <p class="hint">Vegetarian, vegan, or have an allergy? Just let us know below and we'll make sure your plate is right for you.</p>
-          <details class="menu">
-            <summary>See the full menu &amp; allergens</summary>
-            {% for sec in menu %}
-              <h3>{{ sec.section }}{% if sec.note %} <small>· {{ sec.note }}</small>{% endif %}</h3>
-              <ul>{% for it in sec["items"] %}<li>{{ it.name }} {{ tags(it.tags) }}</li>{% endfor %}</ul>
-            {% endfor %}
-            <p class="hint">Labels come from Pomme's menu. Dishes without a label may still contain common allergens like dairy, gluten, eggs or nuts. Please tell us about any allergy and we'll confirm with the kitchen.</p>
-          </details>
-        </fieldset>
-        {% else %}
-        <p class="note">The menu is still being written. We'll email you when it's time to choose your dinner.</p>
-        {% endif %}
-        <div class="field"><label for="dietary">Allergies or dietary needs</label><input id="dietary" name="dietary" value="{{ form.dietary }}" maxlength="500"></div>
-        <div class="field"><label for="song">A song that will get you on the dance floor</label><input id="song" name="song" value="{{ form.song }}" maxlength="200"></div>
-      </div>
+      <details class="menu">
+        <summary>See the full menu &amp; allergens</summary>
+        {% for sec in menu %}
+          <h3>{{ sec.section }}{% if sec.note %} <small>· {{ sec.note }}</small>{% endif %}</h3>
+          <ul>{% for it in sec["items"] %}<li>{{ it.name }} {{ tags(it.tags) }}</li>{% endfor %}</ul>
+        {% endfor %}
+        <p class="hint">Labels come from Pomme's menu. Dishes without a label may still contain common allergens like dairy, gluten, eggs or nuts. Please tell us about any allergy and we'll confirm with the kitchen.</p>
+      </details>
 
-      <div class="field"><label for="email">Your email <span class="req">*</span></label>
-        <input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="email" required>
-        <p class="hint">We'll send your confirmation here.</p>
-        {% if errors.email %}<p class="err">{{ errors.email }}</p>{% endif %}
-      </div>
-      <div class="field"><label for="note">A note for the couple</label><textarea id="note" name="note" maxlength="1000">{{ form.note }}</textarea></div>
-      <button class="btn wide" type="submit">Turn the page</button>
+      <div class="field mt"><label for="dietary">Allergies or dietary needs</label><input id="dietary" name="dietary" value="{{ shared.dietary }}" maxlength="500" placeholder="Vegetarian, vegan, allergies… for anyone on your invitation"></div>
+      <div class="field"><label for="song">A song that will get you on the dance floor</label><input id="song" name="song" value="{{ shared.song }}" maxlength="200"></div>
+      <div class="field"><label for="note">A note for the couple</label><textarea id="note" name="note" maxlength="1000">{{ shared.note }}</textarea></div>
+      <button class="btn wide" type="submit">Send our reply</button>
       {% if deadline %}<p class="small center">You can change your reply until {{ deadline }}.</p>{% endif %}
       <p class="folio">— 3 —</p>
     </form>
@@ -68,9 +67,11 @@
 {% block scripts %}
 <script>
 {
-const yes = document.getElementById("yesOnly");
-const sync = () => { const v = document.querySelector("input[name=status]:checked"); yes.hidden = !v || v.value !== "yes"; };
-document.querySelectorAll("input[name=status]").forEach(r => r.addEventListener("change", sync)); sync();
+document.querySelectorAll("[data-person]").forEach(card => {
+  const box = card.querySelector("input[type=checkbox]");
+  const sync = () => card.classList.toggle("on", box.checked);
+  box.addEventListener("change", sync); sync();
+});
 }
 </script>
 {% endblock %}

@@ -21,7 +21,11 @@
     <option value="new">+ New invitation…</option>
   </select>
   <input id="new_invitation" name="new_invitation" placeholder="New invitation name, e.g. The Smiths" hidden>
-  {% if addr and addr.address %}<p class="hint">Mailing address: {{ addr.address }}, {{ addr.city }}, {{ addr.state }} {{ addr.zip }}</p>{% endif %}
+  {% if addr %}<div class="invinfo">
+    {% if addr.address %}<p><span>Mailing address</span>{{ addr.address }}, {{ addr.city }}, {{ addr.state }} {{ addr.zip }}</p>{% endif %}
+    {% if addr.phone or addr.email %}<p><span>Invitation contact</span>{{ addr.phone }}{{ ' · ' if addr.phone and addr.email }}{{ addr.email }}{% if addr.verified_at %} <em>(verified)</em>{% endif %}</p>{% endif %}
+    {% if addr.hotel %}<p><span>Radnor Hotel</span>{{ 'Yes, booking a room' if addr.hotel == 'yes' else 'Not staying' }}</p>{% endif %}
+  </div>{% endif %}
 
   <fieldset><legend>RSVP</legend>
     <div class="seg">

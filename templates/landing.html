@@ -19,7 +19,7 @@
         <input id="q" type="search" placeholder="Your first and last name" autocomplete="name" autocapitalize="words" spellcheck="false">
       </div>
       <ul class="results" id="results" aria-live="polite"></ul>
-      <p class="hint" id="hint">Each guest RSVPs for themselves, so if your invitation includes two people, you'll each search your own name.</p>
+      <p class="hint" id="hint">Search any name on your invitation. One person replies for everyone on it.</p>
       {% else %}
       <h2 id="findTitle">RSVPs are closed</h2>
       <p class="sub">Thank you to everyone who replied! If you need to make a change, please reach out to us directly.</p>
@@ -40,9 +40,9 @@ if (q) {
     if (text) { const li = document.createElement("li"); li.className = "none"; li.textContent = text; list.append(li); return; }
     items.forEach(r => {
       const li = document.createElement("li"), a = document.createElement("a"), n = document.createElement("b"), s = document.createElement("span");
-      a.href = "/verify/" + encodeURIComponent(r.id);
+      a.href = "/invitation/" + encodeURIComponent(r.id);
       n.textContent = r.name;
-      s.textContent = r.responded ? "Already replied · update" : "This is me →";
+      s.textContent = r.responded ? "Already replied · update" : (r.count > 1 ? "This is us →" : "This is me →");
       a.append(n, s); li.append(a); list.append(li);
     });
   };

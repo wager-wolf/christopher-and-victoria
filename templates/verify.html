@@ -10,7 +10,7 @@
     <div class="scene" id="scene" aria-label="Your invitation">
       <div class="envelope" aria-hidden="true">
         <div class="env-back"></div>
-        <div class="env-front"><span class="env-to">{{ g.first_name }} {{ g.last_name }}</span></div>
+        <div class="env-front"><span class="env-to">{{ inv.label }}</span></div>
         <div class="env-flap"></div>
         <div class="seal"><span>C&amp;V</span></div>
       </div>
@@ -18,24 +18,26 @@
       <article class="page letter" id="letter">
         <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
         <p class="chapter">Chapter Two</p>
-        <p class="salute">Dear {{ g.first_name }},</p>
-        <p class="tale">Join us, together with family &amp; friends, as we celebrate the beginning of our forever: {{ site.date_text }}, beneath the trees at Pomme in Radnor.</p>
+        <p class="salute">Dear {{ names }},</p>
+        <p class="tale">Join us for an evening celebrating the beginning of our forever: {{ site.date_text }}, beneath the trees at Pomme in Radnor.</p>
         <p class="ask">Will you join us?</p>
         <p class="sign">With love,<br><span>{{ site.one }} &amp; {{ site.two }}</span></p>
         <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
 
         <div id="s1">
-          {% if g.phone %}
-          <p class="lead">Before you reply, a little magic to keep it yours: we'll text a six-digit code to the number we have for you.</p>
+          <p class="lead">Before you reply, a little magic to keep it yours. Whoever is replying{% if people|length > 1 %} for {{ 'both of you' if people|length == 2 else 'everyone' }}{% endif %}, please share your contact info and we'll text you a six-digit code.</p>
+          {% if inv.phone %}
+          <p class="lead center">We'll text the number on file for this invitation:</p>
           <p class="phone">{{ masked }}</p>
           {% else %}
-          <p class="lead">Before you reply, a little magic to keep it yours: enter your mobile number and we'll text you a six-digit code.</p>
-          <label class="sr" for="phone">Mobile number</label>
+          <label for="phone">Mobile number</label>
           <input id="phone" class="phonein" type="tel" inputmode="tel" autocomplete="tel" placeholder="(610) 555-0123">
           {% endif %}
+          <label for="email" class="mt">Email</label>
+          <input id="email" class="emailin" type="email" autocomplete="email" placeholder="you@example.com" value="{{ inv.email }}">
           <button class="btn wide" id="send" type="button">Text me my code</button>
           <p class="err" id="err1" role="alert"></p>
-          <p class="small">Not {{ g.first_name }} {{ g.last_name }}? <a href="/">Search again</a>.</p>
+          <p class="small">Not {{ inv.label }}? <a href="/">Search again</a>.</p>
         </div>
         <form id="s2" hidden>
           <p class="lead">We texted a code to <b id="sentTo">{{ masked }}</b>. Enter it below.</p>
@@ -44,7 +46,7 @@
           <p class="devcode" id="devcode" hidden></p>
           <button class="btn wide" id="check" type="submit">Open my RSVP</button>
           <p class="err" id="err2" role="alert"></p>
-          <p class="small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span>{% if not g.phone %} · <a href="">Use a different number</a>{% endif %}</p>
+          <p class="small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span>{% if not inv.phone %} · <a href="">Use a different number</a>{% endif %}</p>
         </form>
         <p class="helpline">{{ help_text }}</p>
         <p class="folio">— 2 —</p>
@@ -86,7 +88,7 @@ else {
 }
 
 /* ---- text code ---- */
-const $ = s => document.querySelector(s), csrf = document.querySelector("meta[name=csrf]").content, gid = {{ g.id }};
+const $ = s => document.querySelector(s), csrf = document.querySelector("meta[name=csrf]").content, iid = {{ inv.id }};
 const post = (url, data) => fetch(url, { method: "POST", headers: { "X-CSRF": csrf }, body: new URLSearchParams(data) }).then(r => r.json()).catch(() => ({ ok: false, error: "Connection problem. Please try again." }));
 let cool;
 const cooldown = () => {
@@ -95,8 +97,8 @@ const cooldown = () => {
 };
 const send = async (btn, errEl) => {
   btn.disabled = true; errEl.textContent = "";
-  const ph = document.getElementById("phone");
-  const d = await post(`/verify/${gid}/send`, ph ? { phone: ph.value } : {});
+  const ph = document.getElementById("phone"), em = document.getElementById("email");
+  const d = await post(`/invitation/${iid}/send`, Object.assign({ email: em.value }, ph ? { phone: ph.value } : {}));
   btn.disabled = false;
   if (!d.ok) { errEl.textContent = d.error; return; }
   $("#sentTo").textContent = d.masked; $("#s1").hidden = true; $("#s2").hidden = false; $("#code").focus(); cooldown();
@@ -108,7 +110,7 @@ if ($("#send")) {
   $("#s2").onsubmit = async e => {
     e.preventDefault();
     const btn = $("#check"); btn.disabled = true; $("#err2").textContent = "";
-    const d = await post(`/verify/${gid}/check`, { code: $("#code").value });
+    const d = await post(`/invitation/${iid}/check`, { code: $("#code").value });
     if (d.ok) { location.href = d.next; return; }
     btn.disabled = false; $("#err2").textContent = d.error;
   };
