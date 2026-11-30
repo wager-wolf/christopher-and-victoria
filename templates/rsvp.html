@@ -13,7 +13,7 @@
       <p class="chapter">Chapter Three</p>
       <h1 class="script">Your reply</h1>
       <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-      <p class="tale">{{ names }}, check off everyone who will be joining us on {{ site.date_text }}, then choose each person's entrée.</p>
+      <p class="tale">{{ names }}, check the box for each person joining us on {{ site.date_text }}, then choose each person's entrée.</p>
       {% if inv.responded_at %}<p class="note">You replied before. Change anything below and send it again.</p>{% endif %}
       {% for e in errors %}<p class="err">{{ e }}</p>{% endfor %}
 
@@ -42,7 +42,8 @@
           </div>
         {% endfor %}
         </div>
-        <p class="hint">Uncheck anyone who can't make it. If no one can attend, uncheck everyone and send your reply.</p>
+        <p class="hint">Check the box for each person who will attend. Anyone left unchecked will be marked as not attending.</p>
+        {% if need_confirm %}<label class="confirm-none"><input type="checkbox" name="none_coming" value="1"> <span>Yes, no one on this invitation can attend.</span></label>{% endif %}
       </fieldset>
 
       <details class="menu">

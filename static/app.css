@@ -312,3 +312,4 @@ body.landing .hero>div:not(.bg){width:100%}
 .lbx{top:16px;right:16px}.lbn.prev{left:12px}.lbn.next{right:12px}
 .lbx:hover,.lbn:hover{background:rgba(255,255,255,.22)}
 @media(max-width:600px){.pgrid{columns:2 150px;column-gap:10px}.ptile{margin-bottom:10px}.lbn{top:auto;bottom:18px}.ptile figcaption{padding:7px 9px;font-size:13px}}
+.confirm-none{display:flex!important;gap:10px;align-items:center;margin-top:12px;padding:12px 14px;border:1px solid #c9a77a;border-radius:10px;background:#fbf3e6;font-size:15px}

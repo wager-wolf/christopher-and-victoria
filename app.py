@@ -451,7 +451,7 @@ def rsvp():
     people = inv_people(inv["id"])
     if not rsvp_open() and all(p["status"] == "pending" for p in people):
         return render_template("closed.html", names=first_names(people))
-    errors, picks = [], {}
+    errors, picks, need_confirm = [], {}, False
     shared = {"dietary": next((p["dietary"] for p in people if p["dietary"]), ""),
               "song": next((p["song"] for p in people if p["song"]), ""),
               "note": next((p["note"] for p in people if p["note"]), "")}
@@ -468,6 +468,9 @@ def rsvp():
             if coming and valid and meal not in valid:
                 errors.append(f"Please choose an entrée for {p['first_name']}.")
             picks[p["id"]] = (coming, meal)
+        if not errors and not any(c for c, _ in picks.values()) and f.get("none_coming") != "1":
+            errors.append("No one is checked. Check each person who will attend, or confirm below that no one can make it.")
+            need_confirm = True
         if not errors:
             now = db.now_iso()
             for i, p in enumerate(people):
@@ -485,10 +488,10 @@ def rsvp():
             email_admins_inv(dict(inv), people, "the guest")
             return redirect(url_for("rsvp_hotel") if n else url_for("rsvp_done"))
     else:
-        picks = {p["id"]: (p["status"] == "yes" or p["status"] == "pending", p["meal"]) for p in people}
+        picks = {p["id"]: (p["status"] == "yes", p["meal"]) for p in people}
     return render_template("rsvp.html", inv=inv, people=people, picks=picks, errors=errors, shared=shared,
                            meals_for=lambda p: guest_meals(p["meal"]), menu=MENU, deadline=deadline_text(),
-                           names=first_names(people))
+                           names=first_names(people), need_confirm=need_confirm)
 
 
 @app.route("/rsvp/hotel", methods=["GET", "POST"])
