@@ -12,7 +12,7 @@
 <body>
 {% if admin %}
 <header class="top"><div class="in">
-  <a class="brand" href="{{ url_for('admin_home') }}"><span>C &amp; V</span> Wedding admin</a>
+  <a class="brand" href="{{ url_for('admin_home') }}"><span>C&amp;V</span> Wedding Dashboard</a>
   <nav>
     <a href="{{ url_for('admin_home') }}" class="{{ 'on' if request.endpoint == 'admin_home' }}">Guests</a>
     <a href="{{ url_for('admin_upload') }}" class="{{ 'on' if request.endpoint in ('admin_upload','admin_import') }}">Upload list</a>
