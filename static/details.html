@@ -260,57 +260,35 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .v-addr{font:500 clamp(17px,2.2vw,21px) Jost,sans-serif;color:var(--ink);letter-spacing:.02em}
 /* ---------- cinematic intro ---------- */
 #intro{display:none}
-.intro-on #intro{display:block;position:fixed;inset:0;z-index:1000;overflow:hidden;background:#050d08;animation:ixFailsafe .6s 9s forwards}
+.intro-on #intro{display:block;position:fixed;inset:0;z-index:1000;overflow:hidden;background:#0b1510;animation:ixFailsafe .6s 9s forwards}
 .intro-on body{overflow:hidden}
 @keyframes ixFailsafe{to{opacity:0;visibility:hidden}}
-#intro .ix-cam{position:absolute;inset:0;animation:ixBob 1.4s ease-in-out 0s 2 alternate}
-@keyframes ixBob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-#intro svg,#intro .ix-sky,#intro .ix-rays,#intro .ix-mist,#intro .ix-flies{position:absolute;top:0;height:100%;will-change:transform,opacity}
-#intro .ix-sky{inset:0;width:100%;background:radial-gradient(38% 46% at 50% 48%,#f6e7bd 0%,#c9c48e 14%,#557a52 34%,#1c3a28 58%,#07130c 100%);animation:ixSky 4.6s cubic-bezier(.45,0,.2,1) forwards}
-@keyframes ixSky{0%{transform:scale(1);filter:brightness(.55)}55%{filter:brightness(.8)}100%{transform:scale(1.5);filter:brightness(1.35)}}
-#intro .ix-rays{inset:-20% -10%;width:120%;background:repeating-conic-gradient(from 200deg at 50% 0%,rgba(255,240,200,.0) 0deg 7deg,rgba(255,240,200,.09) 9deg 11deg,rgba(255,240,200,0) 13deg 20deg);mix-blend-mode:screen;opacity:0;animation:ixRays 4.6s ease forwards}
-@keyframes ixRays{0%{opacity:0}40%{opacity:.5}100%{opacity:.9;transform:scale(1.25)}}
-#intro .ix-far{left:0;width:100%;filter:blur(1.5px);animation:ixFar 4.6s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes ixFar{0%{transform:scale(1)}100%{transform:scale(1.7);opacity:0}}
-#intro .ix-mid{width:max(62vw,360px)}
-#intro .ix-mid.l{left:0;transform-origin:0 50%;animation:ixMidL 4.6s cubic-bezier(.45,0,.25,1) forwards}
-#intro .ix-mid.r{right:0;transform-origin:100% 50%;animation:ixMidR 4.6s cubic-bezier(.45,0,.25,1) forwards}
-@keyframes ixMidL{0%{transform:scale(1) translateX(0)}45%{transform:scale(1.35) translateX(-4%)}100%{transform:scale(2.1) translateX(-55%);opacity:0}}
-@keyframes ixMidR{0%{transform:scale(1) translateX(0)}45%{transform:scale(1.35) translateX(4%)}100%{transform:scale(2.1) translateX(55%);opacity:0}}
-#intro .ix-near{width:max(62vw,200px)}
-
-#intro .ix-near.l{left:0;transform-origin:0 50%;animation:ixNearL 4.6s cubic-bezier(.5,0,.2,1) forwards}
-#intro .ix-near.r{right:0;transform-origin:100% 50%;animation:ixNearR 4.6s cubic-bezier(.5,0,.2,1) forwards}
-@keyframes ixNearL{0%{transform:scale(1.05) translateX(8%)}40%{transform:scale(1.5) translateX(2%)}100%{transform:scale(3) translateX(-90%)}}
-@keyframes ixNearR{0%{transform:scale(1.05) translateX(-8%)}40%{transform:scale(1.5) translateX(-2%)}100%{transform:scale(3) translateX(90%)}}
-#intro .ix-mist{left:-20%;width:140%;pointer-events:none}
-#intro .ix-mist.m1{background:radial-gradient(50% 22% at 30% 78%,rgba(220,232,214,.28),transparent 70%),radial-gradient(45% 20% at 75% 70%,rgba(220,232,214,.22),transparent 70%);animation:ixMist 4.6s ease-in-out forwards}
-#intro .ix-mist.m2{background:radial-gradient(40% 18% at 60% 90%,rgba(230,238,226,.25),transparent 70%),radial-gradient(35% 16% at 20% 95%,rgba(230,238,226,.2),transparent 70%);animation:ixMist2 4.6s ease-in-out forwards}
-@keyframes ixMist{0%{transform:translateX(0) scale(1);opacity:.9}100%{transform:translateX(6%) scale(1.6);opacity:0}}
-@keyframes ixMist2{0%{transform:translateX(0) scale(1.1);opacity:1}100%{transform:translateX(-8%) scale(2);opacity:0}}
-#intro .ix-flies{inset:0;width:100%}
-#intro .ix-flies i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3c4;box-shadow:0 0 10px 3px rgba(255,226,140,.75);opacity:0;animation:ixFly var(--d) ease-in-out var(--w) infinite alternate,ixFlyOn .8s ease var(--w) forwards}
-@keyframes ixFly{to{transform:translate(var(--x),var(--y))}}
-@keyframes ixFlyOn{to{opacity:var(--o)}}
-#intro .ix-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,rgba(255,246,220,.95),rgba(255,236,190,.6) 25%,transparent 60%);opacity:0;animation:ixGlow 4.6s ease forwards;pointer-events:none}
-@keyframes ixGlow{0%,55%{opacity:0;transform:scale(.6)}82%{opacity:.85;transform:scale(1.4)}100%{opacity:0;transform:scale(2.2)}}
-#intro.ix-out{transition:opacity .9s ease,visibility 0s .9s;opacity:0;visibility:hidden}
-#intro.ix-fast *{animation-duration:.01s!important;animation-delay:0s!important}
-.ix-skip{position:absolute;right:18px;bottom:18px;z-index:2;border:1px solid rgba(240,225,180,.55);background:rgba(10,20,14,.45);color:#f1e4c2;font:500 12px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:9px 16px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px);opacity:0;animation:ixFlyOn .6s ease .6s forwards;--o:1}
+#intro .ix-cam{position:absolute;inset:0;transform-origin:52% 57%;will-change:transform}
+#intro .ix-photo{width:100%;height:100%;object-fit:cover;object-position:52% 55%;display:block;opacity:0;filter:brightness(.55) saturate(1.05);transition:opacity .8s ease}
+#intro.go .ix-photo{opacity:1;animation:ixLight 3.6s ease-in forwards}
+#intro.go .ix-cam{animation:ixWalk 3.6s cubic-bezier(.55,.05,.75,.6) forwards}
+@keyframes ixWalk{0%{transform:scale(1.04) translateY(0)}15%{transform:scale(1.16) translateY(-3px)}30%{transform:scale(1.3) translateY(0)}45%{transform:scale(1.48) translateY(-3px)}60%{transform:scale(1.7) translateY(0)}75%{transform:scale(1.98) translateY(-2px)}100%{transform:scale(2.7) translateY(0)}}
+@keyframes ixLight{0%{filter:brightness(.55) saturate(1.05)}60%{filter:brightness(.9) saturate(1.1)}100%{filter:brightness(1.6) saturate(.9)}}
+#intro .ix-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(75% 70% at 52% 55%,transparent 45%,rgba(5,12,8,.75) 100%)}
+#intro.go .ix-vig{animation:ixVig 3.6s ease-in forwards}
+@keyframes ixVig{to{opacity:0}}
+#intro .ix-motes{position:absolute;inset:0;pointer-events:none}
+#intro .ix-motes i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff4cc;box-shadow:0 0 8px 2px rgba(255,230,150,.7);opacity:0}
+#intro.go .ix-motes i{animation:ixMote var(--d) ease-in-out var(--w) forwards}
+@keyframes ixMote{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:var(--o)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.6)}}
+#intro .ix-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 52% 55%,rgba(255,248,225,1),rgba(255,238,195,.75) 22%,rgba(255,230,170,0) 58%);opacity:0}
+#intro.go .ix-glow{animation:ixGlow 3.6s ease-in forwards}
+@keyframes ixGlow{0%,50%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:scale(2.4)}}
+#intro.ix-out{transition:opacity 1s ease,visibility 0s 1s;opacity:0;visibility:hidden}
+.ix-skip{position:absolute;right:18px;bottom:18px;z-index:2;border:1px solid rgba(240,225,180,.55);background:rgba(10,20,14,.45);color:#f1e4c2;font:500 12px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:9px 16px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)}
 .ix-skip:hover{background:rgba(10,20,14,.7)}
-.intro-hero .hero .wreath{animation:heroIn 1.5s cubic-bezier(.2,.7,.2,1) 3.7s both}
-.intro-hero .hero .txt>*,.intro-hero .hero .where,.intro-hero .hero .count,.intro-hero .hero .btn{animation:heroFade 1.1s ease 4.2s both}
-.intro-hero .hero .bg{animation:heroBg 2.2s ease 3.5s both}
+.intro-hero:not(.hero-go) .hero .wreath,.intro-hero:not(.hero-go) .hero .txt>*,.intro-hero:not(.hero-go) .hero .where,.intro-hero:not(.hero-go) .hero .count,.intro-hero:not(.hero-go) .hero .btn{opacity:0}
+.hero-go .hero .wreath{animation:heroIn 1.5s cubic-bezier(.2,.7,.2,1) .2s both}
+.hero-go .hero .txt>*,.hero-go .hero .where,.hero-go .hero .count,.hero-go .hero .btn{animation:heroFade 1.1s ease .7s both}
+.hero-go .hero .bg{animation:heroBg 2.2s ease both}
 @keyframes heroIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 @keyframes heroFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes heroBg{from{transform:scale(1.12);filter:brightness(1.4)}to{transform:scale(1);filter:none}}
-.ix-skipped .hero .wreath,.ix-skipped .hero .txt>*,.ix-skipped .hero .where,.ix-skipped .hero .count,.ix-skipped .hero .btn,.ix-skipped .hero .bg{animation-delay:0s!important;animation-duration:.8s!important}
-@media(max-width:700px){#intro .ix-near{width:52vw}#intro .ix-mid{width:58vw}
-#intro .ix-near.l{animation-name:ixNearLm}#intro .ix-near.r{animation-name:ixNearRm}#intro .ix-mid.l{animation-name:ixMidLm}#intro .ix-mid.r{animation-name:ixMidRm}}
-@keyframes ixNearLm{0%{transform:scale(1)}30%{transform:scale(1.12)}55%{transform:scale(1.25) translateX(-25%)}100%{transform:scale(1.6) translateX(-150%)}}
-@keyframes ixNearRm{0%{transform:scale(1)}30%{transform:scale(1.12)}55%{transform:scale(1.25) translateX(25%)}100%{transform:scale(1.6) translateX(150%)}}
-@keyframes ixMidLm{0%{transform:scale(1)}100%{transform:scale(1.4) translateX(-120%);opacity:0}}
-@keyframes ixMidRm{0%{transform:scale(1)}100%{transform:scale(1.4) translateX(120%);opacity:0}}
+@keyframes heroBg{from{transform:scale(1.15);filter:brightness(1.5)}to{transform:scale(1);filter:none}}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -351,16 +329,9 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
 </defs></svg>
 
 <div id="intro" aria-hidden="true">
-  <div class="ix-cam">
-    <div class="ix-sky"></div>
-    <svg class="ix-far" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
-    <div class="ix-mist m1"></div>
-    <svg class="ix-mid l" viewBox="0 0 700 900" preserveAspectRatio="xMinYMid slice"></svg>
-    <svg class="ix-mid r" viewBox="0 0 700 900" preserveAspectRatio="xMaxYMid slice"></svg>
-    <div class="ix-flies"></div>
-    <svg class="ix-near l" viewBox="0 0 700 900" preserveAspectRatio="xMinYMid slice"></svg>
-    <svg class="ix-near r" viewBox="0 0 700 900" preserveAspectRatio="xMaxYMid slice"></svg>
-  </div>
+  <div class="ix-cam"><img class="ix-photo" src="/static/photos/intro-path-sm.jpg" srcset="/static/photos/intro-path-sm.jpg 1100w, /static/photos/intro-path.jpg 1920w" sizes="100vw" alt="" fetchpriority="high" decoding="async"></div>
+  <div class="ix-motes"></div>
+  <div class="ix-vig"></div>
   <div class="ix-glow"></div>
   <button class="ix-skip" type="button">Skip intro</button>
 </div>
@@ -514,52 +485,24 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
 (function () {
   const root = document.documentElement, box = document.getElementById("intro");
   if (!box || !root.classList.contains("intro-on")) { if (box) box.remove(); return; }
-  let sd = 11; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const use = (id, x, y, r, k, extra = "") => `<use href="#${id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)}) scale(${k.toFixed(2)})"${extra}/>`;
-  const trunk = (x, w, h, col, lean = 0) => {
-    const b = 900, t = b - h, tx = x + lean;
-    return `<path d="M${x - w} ${b + 20} C${x - w * .8} ${b - h * .4} ${tx - w * .35} ${t + h * .3} ${tx - w * .25} ${t} L${tx + w * .25} ${t} C${tx + w * .35} ${t + h * .3} ${x + w * .8} ${b - h * .4} ${x + w} ${b + 20}Z" fill="${col}"/>`;
-  };
-  const blob = (cx, cy, rx, ry, col, n = 7) => { let g = ""; for (let i = 0; i < n; i++) g += `<ellipse cx="${(cx + (R() - .5) * rx * 1.3).toFixed(0)}" cy="${(cy + (R() - .5) * ry).toFixed(0)}" rx="${(rx * (.45 + R() * .5)).toFixed(0)}" ry="${(ry * (.45 + R() * .5)).toFixed(0)}" fill="${col}"/>`; return g; };
-  const vine = (x, y0, len, sc) => {
-    let g = `<path d="M${x} ${y0} q${8 * sc} ${len / 2} 0 ${len}" stroke="#2c4a35" stroke-width="${1.6 * sc}" fill="none"/>`;
-    for (let i = 0; i < len / (22 * sc); i++) { const y = y0 + i * 22 * sc; g += use(i % 2 ? "leafA" : "leafB", x + (i % 2 ? 2 : -2) * sc, y, i % 2 ? 40 : 140, .7 * sc); }
-    return g;
-  };
-  // far: misty tree line around the bright clearing
-  let far = "";
-  for (let i = 0; i < 16; i++) { const x = i * 105 + R() * 60, h = 520 + R() * 300; far += trunk(x, 10 + R() * 14, h, "#173022", (R() - .5) * 30); far += blob(x, 900 - h, 120, 90, "#1d3a29", 6); }
-  box.querySelector(".ix-far").innerHTML = `<g opacity=".85">${far}</g>`;
-  // mid (one side, mirrored for the other): big trunks, canopy, hanging vines
-  let mid = "";
-  [[90, 46, 980, "#0f2218"], [300, 30, 900, "#14291d"], [470, 20, 820, "#183022"]].forEach(([x, w, h, c]) => { mid += trunk(x, w, h, c, (R() - .5) * 40); });
-  mid += blob(200, 60, 320, 160, "#132a1d", 10) + blob(420, 120, 220, 110, "#1a3426", 8);
-  for (let i = 0; i < 3; i++) mid += vine(120 + i * 70 + R() * 30, 60 + R() * 80, 180 + R() * 260, 1.6 + R());
-  box.querySelector(".ix-mid.l").innerHTML = mid; box.querySelector(".ix-mid.r").innerHTML = `<g transform="translate(700 0) scale(-1 1)">${mid}</g>`;
-  // near: dense leaves and roses framing the edge, these part like curtains
-  let near = "";
+  let f = "";
   for (let i = 0; i < 26; i++) {
-    const y = -40 + i * 38 + R() * 30, edge = Math.pow(R(), 2.2) * 230;
-    near += use(i % 2 ? "leafA" : "leafB", edge, y, 300 + R() * 120, 4.2 + R() * 2.2);
+    const r = Math.random;
+    f += `<i style="left:${(30 + r() * 44).toFixed(1)}%;top:${(30 + r() * 45).toFixed(1)}%;--x:${((r() - .5) * 340).toFixed(0)}px;--y:${((r() - .5) * 260).toFixed(0)}px;--d:${(2 + r() * 1.6).toFixed(1)}s;--w:${(r() * 1.6).toFixed(2)}s;--o:${(.5 + r() * .5).toFixed(2)}"></i>`;
   }
-  [[120, 170, "rose-blush", 2.6], [70, 470, "rose-cream", 2.3], [150, 740, "rose-blush", 2.1]].forEach(([x, y, id, k]) => { near += use(id, x, y, R() * 360, k, ' filter="url(#soft)"'); });
-  [[190, 300], [40, 600], [200, 560], [30, 860]].forEach(([x, y]) => { near += use("blossom", x, y, R() * 360, 2.2); });
-  box.querySelector(".ix-near.l").innerHTML = `<g style="filter:brightness(.78)">${near}</g>`;
-  box.querySelector(".ix-near.r").innerHTML = `<g transform="translate(700 0) scale(-1 1)"><g style="filter:brightness(.78)">${near}</g></g>`;
-  // fireflies
-  const flies = box.querySelector(".ix-flies"); let f = "";
-  for (let i = 0; i < 22; i++) f += `<i style="left:${(R() * 100).toFixed(1)}%;top:${(15 + R() * 80).toFixed(1)}%;--x:${((R() - .5) * 80).toFixed(0)}px;--y:${((R() - .5) * 60).toFixed(0)}px;--d:${(1.6 + R() * 2.4).toFixed(1)}s;--w:${(R() * 2).toFixed(2)}s;--o:${(.45 + R() * .55).toFixed(2)};transform:scale(${(.5 + R()).toFixed(2)})"></i>`;
-  flies.innerHTML = f;
-  let ended = false;
+  box.querySelector(".ix-motes").innerHTML = f;
+  let ended = false, timer;
   const finish = fast => {
-    if (ended) return; ended = true;
+    if (ended) return; ended = true; clearTimeout(timer);
     try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
-    if (fast) { root.classList.add("ix-skipped"); box.classList.add("ix-fast"); }
+    root.classList.add("hero-go");
     box.classList.add("ix-out");
-    setTimeout(() => { root.classList.remove("intro-on"); box.remove(); }, fast ? 950 : 1000);
+    setTimeout(() => { root.classList.remove("intro-on"); box.remove(); }, fast ? 700 : 1050);
   };
-  const t = setTimeout(() => finish(false), 3900);
-  const skip = () => { clearTimeout(t); finish(true); };
+  const start = () => { if (box.classList.contains("go")) return; box.classList.add("go"); timer = setTimeout(() => finish(false), 3500); };
+  const img = box.querySelector(".ix-photo");
+  if (img.complete && img.naturalWidth) start(); else { img.addEventListener("load", start, { once: true }); img.addEventListener("error", () => finish(true), { once: true }); setTimeout(start, 2500); }
+  const skip = () => finish(true);
   box.querySelector(".ix-skip").addEventListener("click", skip);
   box.addEventListener("click", skip);
   addEventListener("keydown", e => { if (!ended && ["Escape", "Enter", " "].includes(e.key)) skip(); });
