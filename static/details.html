@@ -17,7 +17,7 @@
    ============================================================ */
 const CONFIG = {
   draft: true,                     // true shows a "draft" ribbon. Set false before sharing.
-  names: { one: "Christopher", two: "Victoria", full: "Christopher Bolinger & Victoria Perko" },
+  names: { one: "Christopher", two: "Victoria", last1: "Bolinger", last2: "Perko", full: "Christopher Bolinger & Victoria Perko" },
   dateISO: "2027-06-11T17:30:00",  // ceremony start, local time
   dateText: "Friday, June 11, 2027",
   place: "Pomme · Radnor, Pennsylvania",
@@ -118,7 +118,9 @@ nav .links a:hover{color:var(--ink)}
 .wreath .txt{position:absolute;inset:17%;display:grid;place-content:center;gap:10px}
 .kicker{font-size:13px;letter-spacing:.04em;color:var(--soft);display:grid;gap:2px}.kicker .join{font:italic 500 clamp(20px,2.6vw,24px)/1.1 "Cormorant Garamond",serif;letter-spacing:0;color:var(--gold)}
 .names{font-family:var(--script);font-size:clamp(40px,7.6vw,68px);font-weight:400;line-height:1.08}
-.amp{color:var(--gold);display:block;font-size:.6em;line-height:1}
+.amp{color:var(--gold);display:block;font-size:.6em;line-height:1;margin:.12em 0 .06em}
+.names .nm{display:block}
+.names .sur{display:block;font:500 clamp(13px,1.9vw,17px)/1.2 Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:inherit;opacity:.82;margin:.15em 0 0 .34em}
 .when{font-family:"Cormorant Garamond",serif;font-size:clamp(19px,2.6vw,24px)}
 .where{font-size:14px;color:var(--soft)}
 .count{display:flex;gap:clamp(16px,4vw,34px);justify-content:center;margin:22px auto 0;width:fit-content;padding:12px clamp(20px,4vw,34px);border-radius:999px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(3px)}
@@ -269,7 +271,7 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
       </svg>
       <div class="txt">
         <div class="kicker"><span class="join">In Celebration of</span></div>
-        <h1 class="names"><span id="n1">Christopher</span><span class="amp">&amp;</span><span id="n2">Victoria</span></h1>
+        <h1 class="names"><span class="nm"><span id="n1">Christopher</span><span class="sur" id="s1">Bolinger</span></span><span class="amp">&amp;</span><span class="nm"><span id="n2">Victoria</span><span class="sur" id="s2">Perko</span></span></h1>
         <div class="when" id="when"></div>
         <div class="where" id="where"></div>
       </div>
@@ -453,7 +455,7 @@ document.querySelectorAll(".ffz").forEach(sec => {
 
 /* text */
 if (C.heroPhoto) $("#heroBg").innerHTML = `<img src="${esc(C.heroPhoto)}" alt="">`;
-$("#n1").textContent = C.names.one; $("#n2").textContent = C.names.two;
+$("#n1").textContent = C.names.one; $("#n2").textContent = C.names.two; $("#s1").textContent = C.names.last1 || ""; $("#s2").textContent = C.names.last2 || "";
 $("#navMono").innerHTML = `Chris &amp; Tori<span class="mdate">6/11/27</span>`;
 document.title = "Wedding details · BOLINGER-PERKO WEDDING 2027";
 $("#when").textContent = C.dateText; $("#where").textContent = C.place;
