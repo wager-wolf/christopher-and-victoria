@@ -92,12 +92,12 @@ def allow(key, limit, window_seconds):
         db.execute(
             "INSERT INTO throttle (key, count, window_start) VALUES (?, 1, ?) "
             "ON CONFLICT (key) DO UPDATE SET count = 1, window_start = excluded.window_start",
-            (key, now),
+            (key, now), sync=False,
         )
         return True
     if row["count"] >= limit:
         return False
-    db.execute("UPDATE throttle SET count = count + 1 WHERE key = ?", (key,))
+    db.execute("UPDATE throttle SET count = count + 1 WHERE key = ?", (key,), sync=False)
     return True
 
 
@@ -142,7 +142,7 @@ def send_code(guest):
         "INSERT INTO codes (guest_id, code_hash, expires_at, attempts) VALUES (?, ?, ?, 0) "
         "ON CONFLICT (guest_id) DO UPDATE SET code_hash = excluded.code_hash, "
         "expires_at = excluded.expires_at, attempts = 0",
-        (guest["id"], _hash(code, guest["id"]), time.time() + 600),
+        (guest["id"], _hash(code, guest["id"]), time.time() + 600), sync=False,
     )
     log.warning("TEST MODE (no Twilio configured): code for guest %s is %s", guest["id"], code)
     return True, (code if DEV_SHOW_CODES else None)
@@ -158,9 +158,9 @@ def check_code(guest, code):
     row = db.query("SELECT * FROM codes WHERE guest_id = ?", (guest["id"],), one=True)
     if not row or row["expires_at"] < time.time() or row["attempts"] >= 5:
         return False
-    db.execute("UPDATE codes SET attempts = attempts + 1 WHERE guest_id = ?", (guest["id"],))
+    db.execute("UPDATE codes SET attempts = attempts + 1 WHERE guest_id = ?", (guest["id"],), sync=False)
     if hmac.compare_digest(row["code_hash"], _hash(code, guest["id"])):
-        db.execute("DELETE FROM codes WHERE guest_id = ?", (guest["id"],))
+        db.execute("DELETE FROM codes WHERE guest_id = ?", (guest["id"],), sync=False)
         return True
     return False
 

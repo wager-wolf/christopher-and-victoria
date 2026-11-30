@@ -11,6 +11,7 @@ import logging
 import os
 import re
 import secrets
+import tempfile
 import time
 from datetime import date, datetime
 from functools import wraps
@@ -20,7 +21,7 @@ from flask import (Flask, Response, abort, flash, jsonify, redirect, render_temp
                    request, send_from_directory, session, url_for)
 from markupsafe import escape
 
-from wedding import db, services as sv
+from wedding import db, r2, services as sv
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("wedding")
@@ -54,6 +55,10 @@ for n in range(1, 4):
         ADMINS.append({"name": os.environ.get(f"ADMIN_{n}_NAME", email.split("@")[0]).strip(),
                        "email": email, "password": pw})
 
+DB_FILE = None
+if r2.ENABLED and not db.IS_PG:
+    DB_FILE = os.environ.setdefault("SQLITE_PATH", os.path.join(tempfile.gettempdir(), "wedding.db"))
+    r2.download(DB_FILE)
 db.init()
 
 with open(os.path.join(os.path.dirname(__file__), "static", "menu.json"), encoding="utf-8") as fh:
@@ -71,6 +76,8 @@ with app.app_context():
     if not db.get_setting("meals", ""):
         db.set_setting("meals", json.dumps(DEFAULT_MEALS))
     db.close()
+if DB_FILE:
+    r2.upload(DB_FILE)
 
 
 # ------------------------------------------------------------------ helpers
@@ -93,6 +100,24 @@ def check_csrf():
         sent = request.form.get("csrf") or request.headers.get("X-CSRF", "")
         if not sent or not hmac.compare_digest(sent, session.get("csrf", "")):
             abort(400, "Your session expired. Please go back, refresh the page and try again.")
+
+
+@app.after_request
+def backup_changes(resp):
+    """After any request that changed guest data, save the database to Cloudflare R2."""
+    if DB_FILE and g_flag("dirty"):
+        r2.upload(DB_FILE)
+    return resp
+
+
+def g_flag(name):
+    from flask import g
+    return bool(g.get(name))
+
+
+@app.get("/healthz")
+def healthz():
+    return "ok"
 
 
 @app.after_request

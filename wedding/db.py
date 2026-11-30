@@ -49,9 +49,12 @@ def query(sql, params=(), one=False):
     return (rows[0] if rows else None) if one else rows
 
 
-def execute(sql, params=()):
-    """Run a statement. If it ends in RETURNING id, the new id is returned."""
+def execute(sql, params=(), sync=True):
+    """Run a statement. If it ends in RETURNING id, the new id is returned.
+    sync=False marks housekeeping writes (rate limits, codes) that don't need backing up."""
     cur = conn().execute(_sql(sql), params)
+    if sync:
+        g.dirty = True
     if cur.description:
         row = cur.fetchone()
         return dict(row)["id"] if row else None
