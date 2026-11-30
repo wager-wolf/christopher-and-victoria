@@ -13,7 +13,9 @@ Until Twilio and email are connected it runs in *test mode*: codes and emails ar
 | `ADMIN_1_NAME` / `ADMIN_1_EMAIL` / `ADMIN_1_PASSWORD` | Chris's admin login and notification email |
 | `ADMIN_2_NAME` / `ADMIN_2_EMAIL` / `ADMIN_2_PASSWORD` | Tori's admin login and notification email |
 | `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_VERIFY_SERVICE_SID` | Text verification (Twilio → Verify → Services) |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `MAIL_FROM` | Email. Gmail: `smtp.gmail.com`, `587`, your Gmail, a Google *app password*, `Christopher & Victoria <you@gmail.com>` |
+| `RESEND_API_KEY` | Email via Resend (resend.com → API Keys) |
+| `MAIL_FROM` | e.g. `Christopher & Victoria <rsvp@yourdomain.com>` (the domain must be verified in Resend) |
+| `MAIL_REPLY_TO` | Optional: where guest replies go, e.g. your own email |
 | `DRAFT_BADGE` | Set to `0` to hide the "Draft" badge |
 
 ## Render settings

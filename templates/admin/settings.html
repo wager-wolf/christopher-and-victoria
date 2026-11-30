@@ -17,7 +17,7 @@
   <h2>Connections</h2>
   <ul class="plain status">
     <li><span class="dot {{ 'ok' if sms_live }}"></span><b>Text verification</b><br><small>{{ 'Connected to Twilio.' if sms_live else 'Not connected: test mode. Codes are written to the app log instead of texted.' }}</small></li>
-    <li><span class="dot {{ 'ok' if email_live }}"></span><b>Email notifications</b><br><small>{{ 'Connected.' if email_live else 'Not connected: test mode. Emails are written to the app log instead of sent.' }}</small></li>
+    <li><span class="dot {{ 'ok' if email_live }}"></span><b>Email notifications</b><br><small>{{ ('Connected (' ~ email_via ~ ').') if email_live else 'Not connected: test mode. Emails are written to the app log instead of sent.' }}</small></li>
     <li><span class="dot ok"></span><b>Admins</b><br><small>{% for a in admins %}{{ a.name }} ({{ a.email }}){{ ', ' if not loop.last }}{% endfor %}. Both get an email for every RSVP.</small></li>
   </ul>
 </aside>

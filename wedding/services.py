@@ -167,15 +167,39 @@ def check_code(guest, code):
 
 # ---------------------------------------------------------------- email
 
+RESEND_KEY = os.environ.get("RESEND_API_KEY", "")
 SMTP_HOST = os.environ.get("SMTP_HOST", "")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587") or 587)
 SMTP_USER = os.environ.get("SMTP_USER", "")
 SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
 MAIL_FROM = os.environ.get("MAIL_FROM", "") or SMTP_USER
-EMAIL_LIVE = bool(SMTP_HOST and MAIL_FROM)
+EMAIL_LIVE = bool(MAIL_FROM and (RESEND_KEY or SMTP_HOST))
+EMAIL_VIA = "Resend" if RESEND_KEY else ("SMTP" if SMTP_HOST else "")
+REPLY_TO = os.environ.get("MAIL_REPLY_TO", "")
+
+
+def _send_resend(to, subject, text, html):
+    body = {"from": MAIL_FROM, "to": [to], "subject": subject, "text": text}
+    if html:
+        body["html"] = html
+    if REPLY_TO:
+        body["reply_to"] = REPLY_TO
+    req = urllib.request.Request(
+        "https://api.resend.com/emails", data=json.dumps(body).encode(),
+        headers={"Authorization": f"Bearer {RESEND_KEY}", "Content-Type": "application/json",
+                 "User-Agent": "wedding-rsvp/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            log.info("Email sent to %s via Resend: %s (%s)", to, subject, json.loads(r.read()).get("id", ""))
+    except urllib.error.HTTPError as e:
+        log.warning("Resend email to %s failed: %s %s", to, e.code, e.read().decode(errors="replace")[:300])
+    except Exception as e:
+        log.warning("Resend email to %s failed: %s", to, e)
 
 
 def _send_now(to, subject, text, html):
+    if RESEND_KEY:
+        return _send_resend(to, subject, text, html)
     msg = EmailMessage()
     msg["From"] = MAIL_FROM
     msg["To"] = to
