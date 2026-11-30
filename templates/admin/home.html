@@ -1,110 +1,112 @@
 {% extends "admin/base.html" %}
-{% block title %}Guests{% endblock %}
+{% block title %}Dashboard{% endblock %}
+{% set labels = {'rsvp':'RSVP’d','rsvp_update':'Updated their RSVP','verified':'Verified by text','code_sent':'Requested a code','phone_added':'Added their phone','gift_claimed':'Claimed','gift_released':'Released a gift','registry_add':'Added to registry:','registry_edit':'Edited','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''} %}
 {% block content %}
-{% if not sms_live or not email_live %}
-<div class="setup">
-  <b>Test mode:</b>
-  {% if not sms_live %}text codes aren't being sent yet (Twilio isn't connected){% endif %}{% if not sms_live and not email_live %} and {% endif %}{% if not email_live %}emails aren't being sent yet (email isn't connected){% endif %}.
-  See <a href="{{ url_for('admin_settings') }}">Settings</a>.
-</div>
-{% endif %}
+<header class="dash-head">
+  <div>
+    <h1>{{ greeting }}, {{ admin }}</h1>
+    <p class="muted">{{ days_left }} days until June 11{% if deadline %} · RSVPs due {{ deadline }}{% endif %}{% if not email_live %} · <a href="{{ url_for('admin_settings') }}" class="testmode">Emails in test mode</a>{% endif %}</p>
+  </div>
+  <div class="quick">
+    <a class="btn" href="{{ url_for('admin_guest') }}">+ Add or RSVP a guest</a>
+    <a class="btn ghost" href="{{ url_for('admin_upload') }}">Upload list</a>
+    <a class="btn ghost" href="{{ url_for('admin_export') }}">Export</a>
+  </div>
+</header>
 
-<section class="kpis">
-  <div class="kpi big"><span>Responded</span><b>{{ s.responded }}<small> of {{ s.invited }}</small></b>
-    <div class="bar" role="img" aria-label="{{ s.yes }} attending, {{ s.no }} declined, {{ s.pending }} waiting">
-      {% if s.invited %}<i class="y" style="width:{{ 100*s.yes/s.invited }}%"></i><i class="n" style="width:{{ 100*s.no/s.invited }}%"></i>{% endif %}
+<section class="tiles">
+  <div class="tile"><span>Invited</span><b>{{ s.invited }}</b><em>{{ invitations }} invitations</em></div>
+  <div class="tile"><span>Attending</span><b class="y">{{ s.yes }}</b><em>{{ s.rate }}% have replied</em></div>
+  <div class="tile"><span>Declined</span><b class="n">{{ s.no }}</b><em>&nbsp;</em></div>
+  <div class="tile"><span>Waiting</span><b>{{ s.pending }}</b>
+    <div class="bar" role="img" aria-label="{{ s.yes }} attending, {{ s.no }} declined, {{ s.pending }} waiting">{% if s.invited %}<i class="y" style="width:{{ 100*s.yes/s.invited }}%"></i><i class="n" style="width:{{ 100*s.no/s.invited }}%"></i>{% endif %}</div></div>
+</section>
+
+<div class="dash">
+  <section class="card main">
+    <div class="listhead">
+      <div class="chips" role="tablist" aria-label="Filter guests">
+        <button class="chip on" data-f="" role="tab" aria-selected="true">Everyone <i>{{ s.invited }}</i></button>
+        <button class="chip" data-f="yes" role="tab">Attending <i>{{ s.yes }}</i></button>
+        <button class="chip" data-f="no" role="tab">Declined <i>{{ s.no }}</i></button>
+        <button class="chip" data-f="pending" role="tab">Waiting <i>{{ s.pending }}</i></button>
+      </div>
+      <label class="sr" for="filter">Search guests</label>
+      <input id="filter" class="search" type="search" placeholder="Search guests">
     </div>
-    <em>{{ s.rate }}% responded{% if deadline %} · deadline {{ deadline }}{% endif %}</em></div>
-  <div class="kpi"><span>Attending</span><b class="y">{{ s.yes }}</b><em>guests</em></div>
-  <div class="kpi"><span>Declined</span><b class="n">{{ s.no }}</b><em>guests</em></div>
-  <div class="kpi"><span>Waiting</span><b>{{ s.pending }}</b><em>across {{ invitations }} invitations</em></div>
-</section>
-
-<section class="grid2">
-  <div class="card">
-    <h2>Dinner count</h2>
-    {% if not meals %}<p class="muted">No meal options yet. Add them in <a href="{{ url_for('admin_settings') }}">Settings</a> when the menu is set.</p>{% endif %}
-    {% set total = s.yes or 1 %}
-    {% for name, n in s.meals.items() %}
-      <div class="mrow"><span>{{ name }}</span><div class="mbar"><i style="width:{{ 100*n/total }}%"></i></div><b>{{ n }}</b></div>
-    {% else %}{% if meals %}<p class="muted">No one has chosen a meal yet.</p>{% endif %}{% endfor %}
-  </div>
-  <div class="card">
-    <h2>Dietary needs</h2>
-    {% for g in diet %}
-      <div class="drow"><div><a href="{{ url_for('admin_guest', gid=g.id) }}"><b>{{ g.first_name }} {{ g.last_name }}</b></a><br><small>{{ g.dietary }}</small></div><span>{{ g.meal_name or 'No dish yet' }}</span></div>
-    {% else %}<p class="muted">No dietary notes from attending guests yet. When someone mentions vegetarian, vegan or an allergy, they'll show here so you can switch them to the silent option.</p>{% endfor %}
-  </div>
-</section>
-<section class="card">
-  <div class="tablehead"><h2>Registry: who's getting what</h2><a class="btn ghost" href="{{ url_for('admin_registry') }}">Manage registry</a></div>
-  {% if gifts %}
-  <div class="scroll"><table class="stack">
-    <thead><tr><th>Gift</th><th>Committed by</th><th>When</th></tr></thead>
-    <tbody>{% for c in gifts %}<tr><td data-l="Gift">{{ c.title }}</td><td data-l="Committed by"><a href="{{ url_for('admin_guest', gid=c.guest_id) }}"><b>{{ c.first_name }} {{ c.last_name }}</b></a></td><td data-l="When"><time data-iso="{{ c.created_at }}">{{ c.created_at }}</time></td></tr>{% endfor %}</tbody>
-  </table></div>
-  <p class="muted">{{ gifts|length }} of your gifts claimed · {{ gift_total }} {{ 'item' if gift_total == 1 else 'items' }} on the registry</p>
-  {% else %}<p class="muted">{{ 'No gifts claimed yet.' if gift_total else 'Your registry is empty.' }} <a href="{{ url_for('admin_registry') }}">{{ 'See the registry' if gift_total else 'Add your first gift' }}</a></p>{% endif %}
-</section>
-<section>
-  <div class="card">
-    <h2>Recent activity</h2>
-    <ul class="acts">
-      {% for a in acts %}
-      <li><time data-iso="{{ a.at }}">{{ a.at }}</time>
-        <span>{% if a.first_name %}<b>{{ a.first_name }} {{ a.last_name }}</b> · {% endif %}{{ {'rsvp':'RSVP’d','rsvp_update':'Updated RSVP','verified':'Verified by text','phone_added':'Added their phone','gift_claimed':'Claimed a gift:','gift_released':'Released a gift','registry_add':'Added to registry:','registry_edit':'Edited registry item:','code_sent':'Requested a code','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''}.get(a.kind, a.kind) }} {{ a.detail }}{% if a.actor and a.actor != 'guest' %} <em>by {{ a.actor }}</em>{% endif %}</span></li>
-      {% else %}<li class="muted">Nothing yet.</li>{% endfor %}
+    {% if not guests %}
+      <div class="empty"><p>No guests yet.</p><a class="btn" href="{{ url_for('admin_upload') }}">Upload your invitation list</a></div>
+    {% else %}
+    <ul class="glist2" id="tbl">
+      {% for g in guests %}
+      <li id="g{{ g.id }}" data-status="{{ g.status }}" data-text="{{ (g.first_name ~ ' ' ~ g.last_name ~ ' ' ~ (g.invitation or '') ~ ' ' ~ g.phone ~ ' ' ~ g.email)|lower }}">
+        <a class="grow" href="{{ url_for('admin_guest', gid=g.id) }}">
+          <span class="who"><b>{{ g.first_name }} {{ g.last_name }}</b>{% if g.invitation and g.invitation|trim != (g.first_name ~ ' ' ~ g.last_name)|trim %}<small>{{ g.invitation }}</small>{% endif %}</span>
+          <span class="what">
+            {% if g.status == 'yes' %}<small>{{ g.meal_name or 'No dish yet' }}{% if g.dietary %} · <i class="dflag">{{ g.dietary }}</i>{% endif %}</small>{% endif %}
+            <span class="pill {{ g.status }}">{{ {'yes':'Attending','no':'Declined','pending':'Waiting'}[g.status] }}</span>
+          </span>
+        </a>
+      </li>
+      {% endfor %}
     </ul>
-  </div>
-</section>
+    <p class="muted small" id="count"></p>
+    {% endif %}
+  </section>
 
-<section class="card">
-  <div class="tablehead">
-    <h2>Guest list</h2>
-    <div class="tools">
-      <label class="sr" for="filter">Search guests</label><input id="filter" type="search" placeholder="Search name, invitation, phone">
-      <label class="sr" for="status">Status</label>
-      <select id="status"><option value="">Everyone</option><option value="yes">Attending</option><option value="no">Declined</option><option value="pending">Waiting</option></select>
-      <a class="btn" href="{{ url_for('admin_guest') }}">+ Add / register a guest</a>
-      <a class="btn ghost" href="{{ url_for('admin_export') }}">Export spreadsheet</a>
-    </div>
-  </div>
-  {% if not guests %}
-  <div class="empty"><p>No guests yet.</p><a class="btn" href="{{ url_for('admin_upload') }}">Upload your invitation list</a></div>
-  {% else %}
-  <div class="scroll">
-  <table class="stack" id="tbl">
-    <thead><tr><th>Guest</th><th>Invitation</th><th>Phone</th><th>Status</th><th>Meal</th><th>Replied</th><th></th></tr></thead>
-    <tbody>
-    {% for g in guests %}
-    <tr id="g{{ g.id }}" data-status="{{ g.status }}" data-text="{{ (g.first_name ~ ' ' ~ g.last_name ~ ' ' ~ (g.invitation or '') ~ ' ' ~ g.phone ~ ' ' ~ g.email)|lower }}">
-      <td data-l="Guest"><b>{{ g.first_name }} {{ g.last_name }}</b>{% if g.email %}<br><small>{{ g.email }}</small>{% endif %}</td>
-      <td data-l="Invitation">{{ g.invitation or '—' }}</td>
-      <td data-l="Phone" class="nowrap">{{ g.phone_pretty or '—' }}</td>
-      <td data-l="Status"><span class="pill {{ g.status }}">{{ {'yes':'Attending','no':'Declined','pending':'Waiting'}[g.status] }}</span></td>
-      <td data-l="Meal">{{ g.meal_name or ('—' if g.status != 'yes' else 'Not chosen') }}{% if g.dietary %}<br><small>{{ g.dietary }}</small>{% endif %}</td>
-      <td data-l="Replied">{% if g.responded_at %}<time data-iso="{{ g.responded_at }}">{{ g.responded_at }}</time><br><small>{{ 'by guest' if g.responded_by == 'guest' else 'by ' ~ g.responded_by }}</small>{% else %}—{% endif %}</td>
-      <td><a class="btn small {{ 'ghost' if g.status != 'pending' }}" href="{{ url_for('admin_guest', gid=g.id) }}">{{ 'RSVP for them' if g.status == 'pending' else 'Edit' }}</a></td>
-    </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  <p class="muted" id="count"></p>
-  {% endif %}
-</section>
+  <aside class="side">
+    <section class="card mini">
+      <h2>Dinner</h2>
+      {% set total = s.yes or 1 %}
+      {% for name, n in s.meals.items() %}
+        <div class="mrow"><span>{{ name }}</span><div class="mbar"><i style="width:{{ 100*n/total }}%"></i></div><b>{{ n }}</b></div>
+      {% else %}<p class="muted">Counts appear as guests reply.</p>{% endfor %}
+    </section>
+
+    <section class="card mini">
+      <h2>Dietary needs {% if diet %}<i class="count">{{ diet|length }}</i>{% endif %}</h2>
+      {% for g in diet %}
+        <a class="drow" href="{{ url_for('admin_guest', gid=g.id) }}"><span><b>{{ g.first_name }} {{ g.last_name }}</b><small>{{ g.dietary }}</small></span><em>{{ g.meal_name or 'No dish' }}</em></a>
+      {% else %}<p class="muted">None yet.</p>{% endfor %}
+    </section>
+
+    <section class="card mini">
+      <h2>Registry {% if gifts %}<i class="count">{{ gifts|length }} claimed</i>{% endif %}</h2>
+      {% for c in gifts[:6] %}
+        <a class="drow" href="{{ url_for('admin_guest', gid=c.guest_id) }}"><span><b>{{ c.title }}</b><small>{{ c.first_name }} {{ c.last_name }}</small></span></a>
+      {% else %}<p class="muted">{{ 'No gifts claimed yet.' if gift_total else 'Your registry is empty.' }}</p>{% endfor %}
+      <a class="more" href="{{ url_for('admin_registry') }}">{{ 'Manage registry →' if gift_total else 'Add your first gift →' }}</a>
+    </section>
+
+    <section class="card mini">
+      <h2>Recent activity</h2>
+      <ul class="acts2">
+        {% for a in acts[:8] %}
+        <li><span>{% if a.first_name %}<b>{{ a.first_name }} {{ a.last_name }}</b> {% endif %}{{ labels.get(a.kind, a.kind) }} {{ a.detail }}{% if a.actor and a.actor != 'guest' %} <em>· {{ a.actor }}</em>{% endif %}</span><time data-iso="{{ a.at }}">{{ a.at }}</time></li>
+        {% else %}<li class="muted">Nothing yet.</li>{% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
 {% endblock %}
 {% block scripts %}
 <script>
 {
-document.querySelectorAll("time[data-iso]").forEach(t => { const d = new Date(t.dataset.iso); if (!isNaN(d)) t.textContent = d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); });
-const f = document.getElementById("filter"), st = document.getElementById("status"), rows = [...document.querySelectorAll("#tbl tbody tr")], c = document.getElementById("count");
+const rel = iso => { const d = new Date(iso); if (isNaN(d)) return ""; const m = (Date.now() - d) / 6e4;
+  return m < 1 ? "just now" : m < 60 ? Math.round(m) + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
+document.querySelectorAll("time[data-iso]").forEach(t => t.textContent = rel(t.dataset.iso));
+const f = document.getElementById("filter"), rows = [...document.querySelectorAll("#tbl li")], c = document.getElementById("count");
+let status = "";
 const apply = () => {
-  const q = (f?.value || "").toLowerCase().trim(), s = st?.value || ""; let n = 0;
-  rows.forEach(r => { const ok = (!q || r.dataset.text.includes(q)) && (!s || r.dataset.status === s); r.hidden = !ok; if (ok) n++; });
-  if (c) c.textContent = `Showing ${n} of ${rows.length} guests`;
+  const q = (f?.value || "").toLowerCase().trim(); let n = 0;
+  rows.forEach(r => { const ok = (!q || r.dataset.text.includes(q)) && (!status || r.dataset.status === status); r.hidden = !ok; if (ok) n++; });
+  if (c) c.textContent = n === rows.length ? `${n} guests` : `Showing ${n} of ${rows.length} guests`;
 };
-f?.addEventListener("input", apply); st?.addEventListener("change", apply); apply();
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".chip").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
+  status = b.dataset.f; apply();
+}));
+f?.addEventListener("input", apply); apply();
 }
 </script>
 {% endblock %}

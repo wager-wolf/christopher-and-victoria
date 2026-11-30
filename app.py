@@ -452,7 +452,11 @@ def admin_home():
     gifts = db.query("SELECT c.created_at, i.title, i.id AS item_id, g.first_name, g.last_name, g.id AS guest_id FROM registry_claims c "
                      "JOIN registry_items i ON i.id = c.item_id LEFT JOIN guests g ON g.id = c.guest_id ORDER BY c.id DESC")
     gift_total = (db.query("SELECT COUNT(*) AS n FROM registry_items", one=True) or {}).get("n", 0)
+    hour = datetime.now(TZ).hour
+    greeting = "Good morning" if hour < 12 else "Good afternoon" if hour < 17 else "Good evening"
+    days_left = (date(2027, 6, 11) - datetime.now(TZ).date()).days
     return render_template("admin/home.html", guests=guests, s=stats(), acts=acts, diet=diet, gifts=gifts, gift_total=gift_total,
+                           greeting=greeting, days_left=days_left,
                            sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, deadline=deadline_text(),
                            meals=meals(), invitations=len({g["invitation_id"] for g in guests if g["invitation_id"]}))
 

@@ -134,3 +134,57 @@ tr.first td{border-top:2px solid var(--line)}
 .linkbtn2{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;font:13px Jost,sans-serif}
 .gactions{display:flex;flex-direction:column;gap:6px}
 @media(max-width:600px){.gitem{grid-template-columns:64px minmax(0,1fr)}.gitem .gimg{width:64px}.gactions{grid-column:1/-1;flex-direction:row}}
+
+/* ---------- cleaner dashboard ---------- */
+.dash-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:6px 0 20px}
+.dash-head h1{font-size:34px;margin:0 0 2px}
+.dash-head p{margin:0}
+.testmode{color:#8a5a14}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:grid;gap:2px}
+.tile span{font-size:13px;color:var(--soft)}
+.tile b{font:600 36px/1.05 "Cormorant Garamond",serif;font-variant-numeric:tabular-nums}
+.tile b.y{color:var(--yes)}.tile b.n{color:var(--no)}
+.tile em{font-style:normal;font-size:13px;color:var(--soft)}
+.tile .bar{margin:8px 0 2px}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media(max-width:980px){.dash{grid-template-columns:1fr}}
+.card{border-radius:12px}
+.card.main{padding:18px 18px 10px}
+.listhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font:400 14px Jost,sans-serif;color:var(--ink);cursor:pointer}
+.chip i{font-style:normal;color:var(--soft);margin-left:4px}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}.chip.on i{color:#cfe0cc}
+.search{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font:15px Jost,sans-serif;width:min(240px,100%)}
+.glist2{list-style:none;margin:0;padding:0}
+.glist2 li{border-top:1px solid var(--line)}
+.grow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 8px;text-decoration:none;color:inherit;border-radius:8px}
+.grow:hover{background:#f7f4ec}
+.who{display:grid;min-width:0}.who b{font-weight:500}.who small{color:var(--soft);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.what{display:flex;align-items:center;gap:10px;text-align:right;min-width:0}
+.what small{color:var(--soft);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.dflag{font-style:normal;color:#8a5a14}
+@media(max-width:600px){.what small{display:none}}
+.small{font-size:13px;margin:10px 8px 4px}
+.side{display:grid;gap:14px}
+.card.mini{padding:16px 18px;margin:0}
+.card.mini h2{font-size:20px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.card.mini .count{font:400 13px Jost,sans-serif;color:var(--soft);font-style:normal}
+.card.mini .muted{margin:0;font-size:14px}
+.card.mini .mrow{grid-template-columns:minmax(0,1fr) 90px 2em;padding:5px 0;font-size:14px}
+.drow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.drow:first-of-type{border-top:0}
+.drow span{display:grid;min-width:0}.drow b{font-weight:500;font-size:14.5px}.drow small{color:var(--soft);font-size:13px}
+.drow em{font-style:normal;font-size:13px;color:var(--soft);white-space:nowrap}
+.more{display:inline-block;margin-top:8px;font-size:14px}
+.acts2{list-style:none;margin:0;padding:0}
+.acts2 li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.acts2 li:first-child{border-top:0}
+.acts2 b{font-weight:500}.acts2 em{color:var(--soft);font-style:normal}
+.acts2 time{color:var(--soft);font-size:12.5px;white-space:nowrap}
+.card.mini .drow span{text-align:left;color:inherit;font-size:inherit}
+.card.mini .drow em{max-width:45%;text-align:right;white-space:normal}
+.acts2 span{min-width:0}.acts2 time{flex:none}
