@@ -160,7 +160,7 @@ nav .links a.navbtn:hover{color:#16231b;transform:translateY(-1px);box-shadow:0 
 .dress .dc b{font:italic 500 clamp(30px,4.6vw,42px)/1.1 "Cormorant Garamond",serif;color:#f4e2b4;text-shadow:0 1px 12px rgba(232,201,132,.35)}
 .dress .dc .rule{display:flex;align-items:center;gap:10px;color:#d9b46a;font-size:11px;margin-top:4px}
 .dress .dc .rule::before,.dress .dc .rule::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,#d9b46a,transparent)}
-.map{margin:34px 0 40px;border-radius:8px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 36px rgba(20,35,26,.14);aspect-ratio:16/10;max-height:440px;background:var(--band)}
+.map{margin:26px 0 10px;border-radius:8px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 36px rgba(20,35,26,.14);aspect-ratio:16/10;max-height:440px;background:var(--band)}
 .map iframe{display:block;width:100%;height:100%;border:0}
 .map:empty{display:none}
 @media(max-width:600px){.map{aspect-ratio:4/5}}
@@ -257,11 +257,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .v-date{display:flex;align-items:center;justify-content:center;gap:14px;font:500 13px Jost,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
 .v-date::before,.v-date::after{content:"";width:48px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 .v-name{font:400 clamp(48px,7vw,72px)/1.1 var(--script);color:light-dark(#8a6a2c,#f1dca6);margin:10px 0 12px!important;text-shadow:light-dark(none,0 0 22px rgba(232,201,132,.35))}
-.v-addr a{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 70%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--ink);font:500 clamp(16px,2vw,19px) Jost,sans-serif;text-decoration:none;transition:background .2s}
-.v-addr a:hover{background:color-mix(in srgb,var(--gold) 20%,transparent)}
-.v-addr svg{width:18px;height:18px;flex:none;color:var(--gold)}
-.v-addr small{font:500 12px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);padding-left:10px;border-left:1px solid color-mix(in srgb,var(--gold) 50%,transparent)}
-@media(max-width:560px){.v-addr a{flex-wrap:wrap;justify-content:center;border-radius:16px}.v-addr small{border:0;padding:0;width:100%}}
+.v-addr{font:500 clamp(17px,2.2vw,21px) Jost,sans-serif;color:var(--ink);letter-spacing:.02em}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -345,10 +341,10 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
   <div class="venue">
     <p class="v-date" id="dayLede"></p>
     <p class="v-name">Pomme at Radnor</p>
-    <p class="v-addr"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Pomme%2C+175+King+of+Prussia+Rd%2C+Radnor%2C+PA+19087" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>175 King of Prussia Rd, Radnor, PA 19087<small>Directions</small></a></p>
+    <p class="v-addr">175 King of Prussia Rd, Radnor, PA 19087</p>
   </div>
-  <p class="dress" id="dress"></p>
   <div class="map" id="map"></div>
+  <p class="dress" id="dress"></p>
   <ul class="sched" id="sched"></ul>
 </div></section>
 
