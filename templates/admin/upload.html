@@ -5,18 +5,20 @@
 <form class="card form" method="post" enctype="multipart/form-data">
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
   <h1>Upload your invitation list</h1>
-  <p>Upload a spreadsheet (.xlsx or .csv). You'll see a preview before anything is added. Invitations with two or more people are split into separate guests automatically, and each guest RSVPs for themselves.</p>
-  <label for="file">Spreadsheet</label>
-  <input id="file" name="file" type="file" accept=".csv,.xlsx,.xlsm" required>
+  <p>Paste your list or upload a spreadsheet. You'll see a preview before anything is added. Invitations with two or more people (“Carl, Janice &amp; Vincent Morelli”) are split into separate guests, and mailing addresses are kept with each invitation.</p>
+  <label for="pasted">Paste from your spreadsheet</label>
+  <textarea id="pasted" name="pasted" rows="8" placeholder="Select the rows in Google Sheets or Excel (including the heading row), copy, and paste here"></textarea>
+  <p class="hint">Or upload a file instead:</p>
+  <input id="file" name="file" type="file" accept=".csv,.xlsx,.xlsm,.txt,.tsv">
   {% if error %}<p class="err">{{ error }}</p>{% endif %}
   <div class="formactions"><button class="btn">Preview</button></div>
 </form>
 <aside class="card">
   <h2>Formats that work</h2>
   <p><b>Best:</b> one row per invitation with columns like <code>Invitation</code>, <code>Guest 1 First Name</code>, <code>Guest 1 Last Name</code>, <code>Guest 1 Phone</code>, <code>Guest 2 First Name</code>… <a href="{{ url_for('admin_template') }}">Download the template</a>.</p>
-  <p><b>Also works:</b> a <code>Names</code> column like “John &amp; Jane Smith” with <code>Phone</code> and <code>Phone 2</code> columns.</p>
+  <p><b>Also works:</b> a <code>Recipient</code> or <code>Names</code> column like “John &amp; Jane Smith”, with optional <code>Address</code>, <code>City</code>, <code>State</code>, <code>Zip code</code> columns.</p>
   <p><b>Or:</b> one row per person with <code>First Name</code>, <code>Last Name</code>, <code>Phone</code>, and an <code>Invitation</code> column to group people together.</p>
-  <p class="muted">Guests already on the list (same name and phone) are skipped, so you can upload an updated list safely.</p>
+  <p class="muted">Guests already on your list are matched by name. If the new list has a phone or email for them, it’s added; otherwise they’re skipped. So you can upload an updated list safely.</p>
 </aside>
 </div>
 {% endblock %}

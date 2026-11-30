@@ -42,7 +42,7 @@
     <ul class="acts">
       {% for a in acts %}
       <li><time data-iso="{{ a.at }}">{{ a.at }}</time>
-        <span>{% if a.first_name %}<b>{{ a.first_name }} {{ a.last_name }}</b> · {% endif %}{{ {'rsvp':'RSVP’d','rsvp_update':'Updated RSVP','verified':'Verified by text','code_sent':'Requested a code','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''}.get(a.kind, a.kind) }} {{ a.detail }}{% if a.actor and a.actor != 'guest' %} <em>by {{ a.actor }}</em>{% endif %}</span></li>
+        <span>{% if a.first_name %}<b>{{ a.first_name }} {{ a.last_name }}</b> · {% endif %}{{ {'rsvp':'RSVP’d','rsvp_update':'Updated RSVP','verified':'Verified by text','phone_added':'Added their phone','code_sent':'Requested a code','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''}.get(a.kind, a.kind) }} {{ a.detail }}{% if a.actor and a.actor != 'guest' %} <em>by {{ a.actor }}</em>{% endif %}</span></li>
       {% else %}<li class="muted">Nothing yet.</li>{% endfor %}
     </ul>
   </div>

@@ -132,34 +132,34 @@ def _hash(code, guest_id):
     return hashlib.sha256(f"{guest_id}:{code}".encode()).hexdigest()
 
 
-def send_code(guest):
-    """Text a 6-digit code. Returns (ok, dev_code_or_None)."""
+def send_code(guest, phone):
+    """Text a 6-digit code to phone. Returns (ok, dev_code_or_None)."""
     if SMS_LIVE:
-        res = _twilio("Verifications", {"To": guest["phone"], "Channel": "sms"})
+        res = _twilio("Verifications", {"To": phone, "Channel": "sms"})
         return res.get("status") == "pending", None
     code = f"{secrets.randbelow(1_000_000):06d}"
     db.execute(
         "INSERT INTO codes (guest_id, code_hash, expires_at, attempts) VALUES (?, ?, ?, 0) "
         "ON CONFLICT (guest_id) DO UPDATE SET code_hash = excluded.code_hash, "
         "expires_at = excluded.expires_at, attempts = 0",
-        (guest["id"], _hash(code, guest["id"]), time.time() + 600), sync=False,
+        (guest["id"], _hash(code, f"{guest['id']}:{phone}"), time.time() + 600), sync=False,
     )
     log.warning("TEST MODE (no Twilio configured): code for guest %s is %s", guest["id"], code)
     return True, (code if DEV_SHOW_CODES else None)
 
 
-def check_code(guest, code):
+def check_code(guest, code, phone):
     code = re.sub(r"\D", "", code or "")
     if len(code) < 4:
         return False
     if SMS_LIVE:
-        res = _twilio("VerificationCheck", {"To": guest["phone"], "Code": code})
+        res = _twilio("VerificationCheck", {"To": phone, "Code": code})
         return res.get("status") == "approved"
     row = db.query("SELECT * FROM codes WHERE guest_id = ?", (guest["id"],), one=True)
     if not row or row["expires_at"] < time.time() or row["attempts"] >= 5:
         return False
     db.execute("UPDATE codes SET attempts = attempts + 1 WHERE guest_id = ?", (guest["id"],), sync=False)
-    if hmac.compare_digest(row["code_hash"], _hash(code, guest["id"])):
+    if hmac.compare_digest(row["code_hash"], _hash(code, f"{guest['id']}:{phone}")):
         db.execute("DELETE FROM codes WHERE guest_id = ?", (guest["id"],), sync=False)
         return True
     return False
@@ -253,17 +253,24 @@ def _split_full(name):
 def split_couple(names):
     """'John & Jane Smith' -> [('John','Smith'),('Jane','Smith')];
     'John Smith and Jane Doe' -> [('John','Smith'),('Jane','Doe')]."""
-    parts = [p.strip() for p in re.split(r"\s*(?:&|\band\b|\+|/)\s*", names or "", flags=re.I) if p.strip()]
+    parts = [p.strip() for p in re.split(r"\s*(?:,\s*(?:and\b|&)?|&|\band\b|\+|/)\s*", names or "", flags=re.I) if p.strip()]
     if not parts:
         return []
     people = [_split_full(p) for p in parts]
-    shared_last = people[-1][1]
-    out = []
-    for first, last in people:
-        if not last and shared_last:  # "John & Jane Smith"
-            last = shared_last
-        out.append((first, last))
-    return out
+    # A name without a surname borrows the next surname in the list:
+    # "Karen & Thomas Wood and Rose Fennell" -> Karen Wood, Thomas Wood, Rose Fennell
+    out, carry = [], ""
+    for first, last in reversed(people):
+        if last:
+            carry = last
+        out.append((first, last or carry))
+    return list(reversed(out))
+
+
+def _delimiter(text):
+    """Tab when pasted from a spreadsheet or exported as .txt/.tsv; otherwise comma."""
+    head = text[:4000]
+    return "\t" if head.count("\t") > head.count(",") else ","
 
 
 def read_rows(filename, data):
@@ -274,8 +281,8 @@ def read_rows(filename, data):
         ws = wb.worksheets[0]
         rows = [[("" if c is None else str(c)).strip() for c in r] for r in ws.iter_rows(values_only=True)]
     else:
-        text = data.decode("utf-8-sig", errors="replace")
-        rows = [[c.strip() for c in r] for r in csv.reader(io.StringIO(text))]
+        text = data.decode("utf-8-sig", errors="replace") if isinstance(data, bytes) else data
+        rows = [[c.strip() for c in r] for r in csv.reader(io.StringIO(text), delimiter=_delimiter(text))]
     rows = [r for r in rows if any(r)]
     if not rows:
         return []
@@ -291,6 +298,21 @@ def _get(row, *names):
     return ""
 
 
+def _names(row):
+    v = _get(row, "names", "guest names", "name s", "recipient", "recipients", "addressee")
+    if not v:
+        v = next((val for k, val in row.items() if k.startswith("recipient") and val), "")
+    return v.strip()
+
+
+def _address(row):
+    z = _get(row, "zip code", "zip", "zipcode", "postal code")
+    if z.isdigit() and len(z) < 5:
+        z = z.zfill(5)  # spreadsheets drop leading zeros from NJ/New England zips
+    return {"address": _get(row, "address", "street", "address 1", "street address"),
+            "city": _get(row, "city"), "state": _get(row, "state"), "zip": z}
+
+
 def parse_invitations(rows):
     """Turn spreadsheet rows into invitations, each with 1+ individual guests.
 
@@ -303,10 +325,10 @@ def parse_invitations(rows):
     """
     invitations, by_label = [], {}
 
-    def add(label, people, line, explicit):
+    def add(label, people, line, explicit, addr):
         inv = by_label.get(label) if explicit else None
         if inv is None:
-            inv = {"label": label, "guests": [], "line": line}
+            inv = {"label": label, "guests": [], "line": line, **addr}
             invitations.append(inv)
             if explicit:
                 by_label[label] = inv
@@ -326,8 +348,8 @@ def parse_invitations(rows):
                     people.append({"first_name": first, "last_name": last,
                                    "phone_raw": _get(row, p + "phone", p + "cell", p + "mobile"),
                                    "email": _get(row, p + "email")})
-        elif _get(row, "names", "guest names", "name s") and not _get(row, "first name", "first"):
-            pairs = split_couple(_get(row, "names", "guest names", "name s"))
+        elif _names(row) and not _get(row, "first name", "first"):
+            pairs = split_couple(_names(row))
             phones = [_get(row, "phone", "phone 1", "cell"), _get(row, "phone 2", "cell 2")]
             emails = [_get(row, "email", "email 1"), _get(row, "email 2")]
             for n, (first, last) in enumerate(pairs):
@@ -347,11 +369,11 @@ def parse_invitations(rows):
             p["phone"] = normalize_phone(p["phone_raw"])
             p["warnings"] = []
             if not p["phone_raw"]:
-                p["warnings"].append("No phone number. This guest can't verify by text; you can RSVP for them.")
+                p["warnings"].append("No phone number yet. Add one later (re-upload with phones) so they can verify by text, or RSVP for them.")
             elif not p["phone"]:
                 p["warnings"].append(f"Phone \"{p['phone_raw']}\" doesn't look valid.")
         if not label:
             lasts = sorted({p["last_name"] for p in people if p["last_name"]})
-            label = " & ".join(p["first_name"] for p in people) + (" " + " / ".join(lasts) if lasts else "")
-        add(label, people, i, explicit)
+            label = _names(row) or (" & ".join(p["first_name"] for p in people) + (" " + " / ".join(lasts) if lasts else ""))
+        add(label, people, i, explicit, _address(row))
     return invitations

@@ -24,27 +24,29 @@
         <p class="sign">With love,<br><span>{{ site.one }} &amp; {{ site.two }}</span></p>
         <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
 
-        {% if not g.phone %}
-          <p class="lead">We don't have a phone number on file for you, so we can't text your secret code. Please reach out to Christopher or Victoria and they'll RSVP for you.</p>
-          <p class="center"><a class="btn ghost" href="/">Back to search</a></p>
-        {% else %}
         <div id="s1">
+          {% if g.phone %}
           <p class="lead">Before you reply, a little magic to keep it yours: we'll text a six-digit code to the number we have for you.</p>
           <p class="phone">{{ masked }}</p>
+          {% else %}
+          <p class="lead">Before you reply, a little magic to keep it yours: enter your mobile number and we'll text you a six-digit code.</p>
+          <label class="sr" for="phone">Mobile number</label>
+          <input id="phone" class="phonein" type="tel" inputmode="tel" autocomplete="tel" placeholder="(610) 555-0123">
+          {% endif %}
           <button class="btn wide" id="send" type="button">Text me my code</button>
           <p class="err" id="err1" role="alert"></p>
-          <p class="small">Not {{ g.first_name }} {{ g.last_name }}? <a href="/">Search again</a>. Not your number anymore? Contact Christopher or Victoria and they'll RSVP for you.</p>
+          <p class="small">Not {{ g.first_name }} {{ g.last_name }}? <a href="/">Search again</a>.</p>
         </div>
         <form id="s2" hidden>
-          <p class="lead">We texted a code to <b>{{ masked }}</b>. Enter it below.</p>
+          <p class="lead">We texted a code to <b id="sentTo">{{ masked }}</b>. Enter it below.</p>
           <label class="sr" for="code">6-digit code</label>
           <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••">
           <p class="devcode" id="devcode" hidden></p>
           <button class="btn wide" id="check" type="submit">Open my RSVP</button>
           <p class="err" id="err2" role="alert"></p>
-          <p class="small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span></p>
+          <p class="small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span>{% if not g.phone %} · <a href="">Use a different number</a>{% endif %}</p>
         </form>
-        {% endif %}
+        <p class="helpline">{{ help_text }}</p>
         <p class="folio">— 2 —</p>
       </article>
     </div>
@@ -93,10 +95,11 @@ const cooldown = () => {
 };
 const send = async (btn, errEl) => {
   btn.disabled = true; errEl.textContent = "";
-  const d = await post(`/verify/${gid}/send`, {});
+  const ph = document.getElementById("phone");
+  const d = await post(`/verify/${gid}/send`, ph ? { phone: ph.value } : {});
   btn.disabled = false;
   if (!d.ok) { errEl.textContent = d.error; return; }
-  $("#s1").hidden = true; $("#s2").hidden = false; $("#code").focus(); cooldown();
+  $("#sentTo").textContent = d.masked; $("#s1").hidden = true; $("#s2").hidden = false; $("#code").focus(); cooldown();
   if (d.dev_code) { $("#devcode").hidden = false; $("#devcode").textContent = "Test mode: your code is " + d.dev_code; }
 };
 if ($("#send")) {

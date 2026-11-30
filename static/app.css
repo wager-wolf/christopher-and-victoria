@@ -200,3 +200,6 @@ li .tags{display:inline-flex;margin:4px 0 0}
 .menu>.hint{padding-bottom:14px}
 .meal span.tags{display:flex;padding:0;border:0;background:none;position:static;cursor:inherit}
 .meal span.tags::before{content:none}
+
+.phonein{display:block;width:100%;min-height:58px;margin-top:4px;text-align:center;font:500 26px "Cormorant Garamond",serif;border:1px solid #d8c7a4;border-radius:10px;background:#fffefb;color:var(--ink);font-variant-numeric:tabular-nums}
+.helpline{margin:18px 0 0;padding:10px 14px;border-radius:8px;background:rgba(176,138,70,.1);font-size:14.5px;text-align:center;color:#5c5546}

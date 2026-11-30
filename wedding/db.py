@@ -119,11 +119,24 @@ SCHEMA = [
 ]
 
 
+MIGRATIONS = [
+    "ALTER TABLE invitations ADD COLUMN address TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE invitations ADD COLUMN city TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE invitations ADD COLUMN state TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE invitations ADD COLUMN zip TEXT NOT NULL DEFAULT ''",
+]
+
+
 def init():
     c = _connect()
     try:
         for stmt in SCHEMA:
             c.execute(stmt)
+        for stmt in MIGRATIONS:  # add newer columns to older databases
+            try:
+                c.execute(stmt.replace("ADD COLUMN", "ADD COLUMN IF NOT EXISTS") if IS_PG else stmt)
+            except Exception:
+                pass  # column already exists
     finally:
         c.close()
 

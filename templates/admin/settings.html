@@ -11,12 +11,15 @@
   <label for="deadline">RSVP deadline</label>
   <input id="deadline" name="deadline" type="date" value="{{ deadline }}">
   <p class="hint">Guests can reply or change their reply through the end of this day. After that, only admins can make changes.</p>
+  <label for="help_text">Help message for guests</label>
+  <textarea id="help_text" name="help_text" rows="2">{{ help_text }}</textarea>
+  <p class="hint">Shown on the text-code page. Add your phone numbers here, e.g. “Call or text Chris at 610-555-0123 or Tori at 610-555-0456.”</p>
   <div class="formactions"><button class="btn">Save settings</button></div>
 </form>
 <aside class="card">
   <h2>Connections</h2>
   <ul class="plain status">
-    <li><span class="dot {{ 'ok' if sms_live }}"></span><b>Text verification</b><br><small>{{ 'Connected to Twilio.' if sms_live else 'Not connected: test mode. Codes are written to the app log instead of texted.' }}</small></li>
+    <li><span class="dot {{ 'ok' if sms_live }}"></span><b>Text verification</b><br><small>{{ 'Connected to Twilio.' if sms_live else 'Not connected: test mode. Codes show on screen instead of being texted.' }}</small></li>
     <li><span class="dot {{ 'ok' if email_live }}"></span><b>Email notifications</b><br><small>{{ ('Connected (' ~ email_via ~ ').') if email_live else 'Not connected: test mode. Emails are written to the app log instead of sent.' }}</small></li>
     <li><span class="dot ok"></span><b>Admins</b><br><small>{% for a in admins %}{{ a.name }} ({{ a.email }}){{ ', ' if not loop.last }}{% endfor %}. Both get an email for every RSVP.</small></li>
   </ul>

@@ -5,21 +5,24 @@
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
   <div class="tablehead">
     <h1>Preview: {{ invs|length }} invitations, {{ n }} guests</h1>
-    <div class="tools"><button class="btn">Import {{ n - dups }} guests</button><a class="btn ghost" href="{{ url_for('admin_upload') }}">Start over</a></div>
+    <div class="tools"><button class="btn">Import {{ c['add'] }} new guests{% if c['update'] %} &amp; update {{ c['update'] }}{% endif %}</button><a class="btn ghost" href="{{ url_for('admin_upload') }}">Start over</a></div>
   </div>
-  {% if dups %}<p class="warn">{{ dups }} {{ 'guest is' if dups == 1 else 'guests are' }} already on your list and will be skipped.</p>{% endif %}
+  {% if c['skip'] %}<p class="warn">{{ c['skip'] }} {{ 'guest is' if c['skip'] == 1 else 'guests are' }} already on your list and will be skipped.</p>{% endif %}
+  {% if c['update'] %}<p class="warn">{{ c['update'] }} {{ 'guest is' if c['update'] == 1 else 'guests are' }} already on your list; their new phone or email will be added.</p>{% endif %}
+  {% if c['couple'] %}<p class="warn">Skipping {{ c['couple'] }} {{ 'name' if c['couple'] == 1 else 'names' }} that {{ 'is' if c['couple'] == 1 else 'are' }} you two. You don't need to RSVP to your own wedding!</p>{% endif %}
+  {% if c['ambiguous'] %}<p class="warn">{{ c['ambiguous'] }} {{ 'name matches' if c['ambiguous'] == 1 else 'names match' }} more than one guest already on your list, so nothing was changed for {{ 'it' if c['ambiguous'] == 1 else 'them' }}. Update those guests by hand.</p>{% endif %}
+  {% if c['repeat'] %}<p class="warn">{{ c['repeat'] }} {{ 'name appears' if c['repeat'] == 1 else 'names appear' }} more than once in this list and will only be added once.</p>{% endif %}
   {% if warns %}<p class="warn">{{ warns }} {{ 'guest has' if warns == 1 else 'guests have' }} a phone problem. They can still be imported; you can fix the number afterwards or RSVP for them.</p>{% endif %}
   <div class="scroll">
   <table class="stack">
-    <thead><tr><th>Invitation</th><th>Guest</th><th>Phone</th><th>Email</th><th>Notes</th></tr></thead>
+    <thead><tr><th>Invitation</th><th>Guest</th><th>Mailing address</th><th>Notes</th></tr></thead>
     <tbody>
     {% for inv in invs %}{% for p in inv.guests %}
-      <tr class="{{ 'dup' if p.duplicate }}{{ ' first' if loop.first }}">
+      <tr class="{{ 'dup' if p.action not in ('add','update') }}{{ ' first' if loop.first }}">
         <td data-l="Invitation">{% if loop.first %}<b>{{ inv.label }}</b>{% if inv.guests|length > 1 %}<br><small>split into {{ inv.guests|length }} guests</small>{% endif %}{% endif %}</td>
         <td data-l="Guest">{{ p.first_name }} {{ p.last_name }}</td>
-        <td data-l="Phone" class="nowrap">{{ p.phone or p.phone_raw or '—' }}</td>
-        <td data-l="Email">{{ p.email or '—' }}</td>
-        <td data-l="Notes">{% if p.duplicate %}Already on your list. Will skip.{% endif %}{% for w in p.warnings %}<span class="warntxt">{{ w }}</span>{% endfor %}</td>
+        <td data-l="Address">{% if loop.first and inv.address %}{{ inv.address }}<br><small>{{ inv.city }}{{ ', ' if inv.city }}{{ inv.state }} {{ inv.zip }}</small>{% elif loop.first %}—{% endif %}</td>
+        <td data-l="Notes">{{ {'skip':'Already on your list. Will skip.','update':'Already on your list. Will add new phone/email.','repeat':'Listed twice in this file. Added once.','couple':'That’s you! Skipped.','ambiguous':'More than one guest has this name. Not changed.'}.get(p.action, '') }}{% for w in p.warnings %}<span class="warntxt">{{ w }}</span>{% endfor %}</td>
       </tr>
     {% endfor %}{% endfor %}
     </tbody>

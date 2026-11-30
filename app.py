@@ -82,9 +82,13 @@ if DB_FILE:
 
 # ------------------------------------------------------------------ helpers
 
+DEFAULT_HELP = "Trouble getting a code, or no cell phone? Call or text Chris or Tori and we'll RSVP for you."
+
+
 @app.context_processor
 def inject():
     return {"site": SITE, "csrf_token": csrf_token, "admin": session.get("admin"),
+            "help_text": db.get_setting("help_text", DEFAULT_HELP),
             "draft": os.environ.get("DRAFT_BADGE", "1") == "1"}
 
 
@@ -287,15 +291,20 @@ def verify(gid):
 @app.post("/verify/<int:gid>/send")
 def verify_send(gid):
     g = guest_by_id(gid) or abort(404)
-    if not g["phone"]:
-        return jsonify(ok=False, error="We don't have a phone number for you. Please contact Christopher or Victoria."), 400
+    if g["phone"]:
+        phone = g["phone"]  # a number on file always wins, so nobody can redirect someone else's code
+    else:
+        phone = sv.normalize_phone(request.form.get("phone", ""))
+        if not phone:
+            return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
+        session["pending_phone"] = {"gid": gid, "phone": phone}
     if not (sv.allow(f"sms:{gid}", 5, 3600) and sv.allow(f"smsip:{client_ip()}", 15, 3600)):
         return jsonify(ok=False, error="Too many codes sent. Please wait a bit and try again."), 429
-    ok, dev_code = sv.send_code(g)
+    ok, dev_code = sv.send_code(g, phone)
     if not ok:
-        return jsonify(ok=False, error="We couldn't send a text right now. Please try again in a minute."), 502
+        return jsonify(ok=False, error="We couldn't send a text to that number. Check it and try again."), 502
     db.log("code_sent", "", gid, "guest")
-    return jsonify(ok=True, masked=sv.mask_phone(g["phone"]), dev_code=dev_code)
+    return jsonify(ok=True, masked=sv.mask_phone(phone), dev_code=dev_code)
 
 
 @app.post("/verify/<int:gid>/check")
@@ -303,8 +312,16 @@ def verify_check(gid):
     g = guest_by_id(gid) or abort(404)
     if not sv.allow(f"check:{gid}", 10, 900):
         return jsonify(ok=False, error="Too many tries. Please request a new code in a few minutes."), 429
-    if not sv.check_code(g, request.form.get("code", "")):
+    pending = session.get("pending_phone") or {}
+    phone = g["phone"] or (pending.get("phone") if pending.get("gid") == gid else "")
+    if not phone:
+        return jsonify(ok=False, error="Please request a code first."), 400
+    if not sv.check_code(g, request.form.get("code", ""), phone):
         return jsonify(ok=False, error="That code didn't match. Check the text and try again."), 400
+    if not g["phone"]:
+        db.execute("UPDATE guests SET phone = ?, updated_at = ? WHERE id = ?", (phone, db.now_iso(), gid))
+        db.log("phone_added", sv.pretty_phone(phone), gid, "guest")
+    session.pop("pending_phone", None)
     session["guest_id"] = gid
     session["guest_until"] = time.time() + 3600
     db.execute("UPDATE guests SET verified_at = ? WHERE id = ?", (db.now_iso(), gid))
@@ -492,7 +509,8 @@ def admin_guest(gid=None):
             return redirect(url_for("admin_home") + f"#g{gid}")
     form["phone_display"] = sv.pretty_phone(form["phone"]) if form.get("phone") else ""
     hist = db.query("SELECT * FROM activity WHERE guest_id = ? ORDER BY id DESC LIMIT 20", (gid,)) if gid else []
-    return render_template("admin/guest.html", g=g, form=form, errors=errors, meals=meals(),
+    addr = db.query("SELECT address, city, state, zip FROM invitations WHERE id = ?", (form.get("invitation_id"),), one=True) if form.get("invitation_id") else None
+    return render_template("admin/guest.html", g=g, form=form, errors=errors, meals=meals(), addr=addr,
                            invitations=_invitation_choices(), hist=hist, others=household(g) if g else [])
 
 
@@ -507,32 +525,63 @@ def admin_guest_delete(gid):
     return redirect(url_for("admin_home"))
 
 
+def _name_key(first, last):
+    return " ".join(sv.fold(f"{first} {last}"))
+
+
+# The couple themselves are never imported as guests.
+COUPLE = {"christopher bolinger", "chris bolinger", "victoria perko", "tori perko"}
+
+
 @app.route("/admin/upload", methods=["GET", "POST"])
 @admin_required
 def admin_upload():
     error = ""
     if request.method == "POST":
         f = request.files.get("file")
-        if not f or not f.filename:
-            error = "Choose a file first."
-        elif not f.filename.lower().endswith((".csv", ".xlsx", ".xlsm")):
-            error = "Upload a .csv or .xlsx file."
-        else:
-            try:
+        pasted = request.form.get("pasted", "").strip()
+        invs = []
+        try:
+            if pasted:
+                invs = sv.parse_invitations(sv.read_rows("pasted.txt", pasted))
+            elif not f or not f.filename:
+                error = "Choose a file or paste your list first."
+            elif not f.filename.lower().endswith((".csv", ".xlsx", ".xlsm", ".txt", ".tsv")):
+                error = "Upload a .csv, .xlsx or .txt file."
+            else:
                 invs = sv.parse_invitations(sv.read_rows(f.filename, f.read()))
-            except Exception as e:
-                log.warning("upload parse failed: %s", e)
-                invs, error = [], "We couldn't read that file. Try saving it as CSV."
-            if invs:
-                existing = {(sv.fold(full_name(g)).__str__(), g["phone"]) for g in db.query("SELECT first_name, last_name, phone FROM guests")}
-                for inv in invs:
-                    for p in inv["guests"]:
-                        p["duplicate"] = (str(sv.fold(f"{p['first_name']} {p['last_name']}")), p["phone"]) in existing
-                imp = db.execute("INSERT INTO imports (payload, created_by, created_at) VALUES (?, ?, ?) RETURNING id",
-                                 (json.dumps(invs), session["admin"], db.now_iso()))
-                return redirect(url_for("admin_import", iid=imp))
-            elif not error:
-                error = "We didn't find any guests in that file. Check that the first row has column headings."
+        except Exception as e:
+            log.warning("upload parse failed: %s", e)
+            error = "We couldn't read that list. Try pasting it straight from your spreadsheet."
+        if invs:
+            existing = {}
+            for g in db.query("SELECT id, first_name, last_name, phone, email FROM guests"):
+                existing.setdefault(_name_key(g["first_name"], g["last_name"]), []).append(g)
+            seen = set()
+            for inv in invs:
+                place = " ".join(sv.fold(f"{inv.get('address', '')} {inv.get('zip', '')}"))
+                for p in inv["guests"]:
+                    key = _name_key(p["first_name"], p["last_name"])
+                    p["action"] = "add"
+                    if key in COUPLE:
+                        p["action"] = "couple"
+                    elif (key, place) in seen:  # same person listed twice at the same address
+                        p["action"] = "repeat"
+                    elif key in existing:
+                        matches = existing[key]
+                        if len(matches) > 1:
+                            p["action"] = "ambiguous"
+                        else:
+                            g = matches[0]
+                            news = (p["phone"] and p["phone"] != g["phone"]) or (p["email"] and p["email"].lower() != (g["email"] or "").lower())
+                            p["action"] = "update" if news else "skip"
+                            p["guest_id"] = g["id"]
+                    seen.add((key, place))
+            imp = db.execute("INSERT INTO imports (payload, created_by, created_at) VALUES (?, ?, ?) RETURNING id",
+                             (json.dumps(invs), session["admin"], db.now_iso()), sync=False)
+            return redirect(url_for("admin_import", iid=imp))
+        if not error:
+            error = "We didn't find any guests. Make sure the first row has column headings like Recipient or First Name."
     return render_template("admin/upload.html", error=error)
 
 
@@ -542,26 +591,35 @@ def admin_import(iid):
     row = db.query("SELECT * FROM imports WHERE id = ?", (iid,), one=True) or abort(404)
     invs = json.loads(row["payload"])
     if request.method == "POST":
-        added = skipped = 0
+        added = updated = skipped = 0
         for inv in invs:
-            people = [p for p in inv["guests"] if not p.get("duplicate")]
-            skipped += len(inv["guests"]) - len(people)
-            if not people:
+            new_people = [p for p in inv["guests"] if p["action"] == "add"]
+            for p in inv["guests"]:
+                if p["action"] == "update":
+                    db.execute("UPDATE guests SET phone = CASE WHEN ? <> '' THEN ? ELSE phone END, "
+                               "email = CASE WHEN ? <> '' THEN ? ELSE email END, updated_at = ? WHERE id = ?",
+                               (p["phone"], p["phone"], p["email"], p["email"], db.now_iso(), p["guest_id"]))
+                    updated += 1
+                elif p["action"] != "add":
+                    skipped += 1
+            if not new_people:
                 continue
-            inv_id = db.execute("INSERT INTO invitations (label, created_at) VALUES (?, ?) RETURNING id", (inv["label"], db.now_iso()))
-            for p in people:
+            inv_id = db.execute("INSERT INTO invitations (label, address, city, state, zip, created_at) VALUES (?,?,?,?,?,?) RETURNING id",
+                                (inv["label"], inv.get("address", ""), inv.get("city", ""), inv.get("state", ""),
+                                 inv.get("zip", ""), db.now_iso()))
+            for p in new_people:
                 db.execute("INSERT INTO guests (invitation_id, first_name, last_name, phone, email, created_at, updated_at) "
                            "VALUES (?,?,?,?,?,?,?)", (inv_id, p["first_name"], p["last_name"], p["phone"], p["email"],
                                                       db.now_iso(), db.now_iso()))
                 added += 1
-        db.execute("DELETE FROM imports WHERE id = ?", (iid,))
-        db.log("import", f"Imported {added} guests" + (f", skipped {skipped} already on the list" if skipped else ""), None, session["admin"])
-        flash(f"Imported {added} guests." + (f" Skipped {skipped} who were already on the list." if skipped else ""))
+        db.execute("DELETE FROM imports WHERE id = ?", (iid,), sync=False)
+        summary = f"Imported {added} guests" + (f", updated {updated}" if updated else "") + (f", skipped {skipped} already on the list" if skipped else "")
+        db.log("import", summary, None, session["admin"])
+        flash(summary + ".")
         return redirect(url_for("admin_home"))
-    n = sum(len(i["guests"]) for i in invs)
-    dups = sum(1 for i in invs for p in i["guests"] if p.get("duplicate"))
+    counts = {k: sum(1 for i in invs for p in i["guests"] if p["action"] == k) for k in ("add", "update", "skip", "repeat", "couple", "ambiguous")}
     warns = sum(1 for i in invs for p in i["guests"] if p["warnings"])
-    return render_template("admin/import.html", invs=invs, n=n, dups=dups, warns=warns, iid=iid)
+    return render_template("admin/import.html", invs=invs, n=sum(len(i["guests"]) for i in invs), c=counts, warns=warns, iid=iid)
 
 
 @app.get("/admin/template.csv")
@@ -580,16 +638,19 @@ def admin_template():
 @app.get("/admin/export.csv")
 @admin_required
 def admin_export():
-    rows = db.query("SELECT g.*, i.label AS invitation FROM guests g LEFT JOIN invitations i ON i.id = g.invitation_id ORDER BY i.label, g.id")
+    rows = db.query("SELECT g.*, i.label AS invitation, i.address, i.city, i.state, i.zip FROM guests g "
+                    "LEFT JOIN invitations i ON i.id = g.invitation_id ORDER BY i.label, g.id")
     out = io.StringIO()
     w = csv.writer(out)
     w.writerow(["Invitation", "First name", "Last name", "Phone", "Email", "Status", "Meal", "Dietary needs",
-                "Song request", "Note", "Responded at", "Responded by", "Verified by text at"])
+                "Song request", "Note", "Responded at", "Responded by", "Verified by text at",
+                "Address", "City", "State", "Zip"])
     label = {"yes": "Attending", "no": "Declined", "pending": "Waiting"}
     for r in rows:
         w.writerow([sv_safe(x) for x in [r["invitation"] or "", r["first_name"], r["last_name"], sv.pretty_phone(r["phone"]),
                     r["email"], label.get(r["status"], r["status"]), meal_name(r["meal"]), r["dietary"], r["song"],
-                    r["note"], r["responded_at"] or "", r["responded_by"], r["verified_at"] or ""]])
+                    r["note"], r["responded_at"] or "", r["responded_by"], r["verified_at"] or "",
+                    r["address"] or "", r["city"] or "", r["state"] or "", r["zip"] or ""]])
     db.log("export", "Downloaded the guest list", None, session["admin"])
     stamp = datetime.now(TZ).strftime("%Y-%m-%d")
     return Response(out.getvalue(), mimetype="text/csv",
@@ -629,6 +690,7 @@ def admin_settings():
             db.set_setting("rsvp_deadline", dl)
         except ValueError:
             flash("That deadline date wasn't valid, so it wasn't changed.")
+        db.set_setting("help_text", request.form.get("help_text", "").strip()[:300] or DEFAULT_HELP)
         db.log("settings", "Updated settings", None, session["admin"])
         flash("Settings saved.")
         return redirect(url_for("admin_settings"))
