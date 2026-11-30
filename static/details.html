@@ -160,7 +160,7 @@ nav .links a.navbtn:hover{color:#16231b;transform:translateY(-1px);box-shadow:0 
 .dress .dc b{font:italic 500 clamp(30px,4.6vw,42px)/1.1 "Cormorant Garamond",serif;color:#f4e2b4;text-shadow:0 1px 12px rgba(232,201,132,.35)}
 .dress .dc .rule{display:flex;align-items:center;gap:10px;color:#d9b46a;font-size:11px;margin-top:4px}
 .dress .dc .rule::before,.dress .dc .rule::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,#d9b46a,transparent)}
-.map{margin-top:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 36px rgba(20,35,26,.14);aspect-ratio:16/10;max-height:440px;background:var(--band)}
+.map{margin:34px 0 40px;border-radius:8px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 36px rgba(20,35,26,.14);aspect-ratio:16/10;max-height:440px;background:var(--band)}
 .map iframe{display:block;width:100%;height:100%;border:0}
 .map:empty{display:none}
 @media(max-width:600px){.map{aspect-ratio:4/5}}
@@ -252,6 +252,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .reg-intro .lede{margin:0;text-align:left;max-width:34ch}
 .pola.solo{width:clamp(150px,22vw,220px);transform:rotate(-3deg);flex:none}
 @media(max-width:600px){.pola-row .l{transform:rotate(-6deg) translate(26px,8px)}.pola-row .r{transform:rotate(5deg) translate(-26px,12px)}.pola figcaption{font-size:14px;padding:8px 2px 9px;white-space:nowrap}.reg-intro{flex-direction:column}.reg-intro .lede{text-align:center}}
+.venue{text-align:center;margin:0 auto 10px}
+.venue p{margin:0}
+.v-date{display:flex;align-items:center;justify-content:center;gap:14px;font:500 13px Jost,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.v-date::before,.v-date::after{content:"";width:48px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.v-name{font:400 clamp(48px,7vw,72px)/1.1 var(--script);color:light-dark(#8a6a2c,#f1dca6);margin:10px 0 12px!important;text-shadow:light-dark(none,0 0 22px rgba(232,201,132,.35))}
+.v-addr a{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 70%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--ink);font:500 clamp(16px,2vw,19px) Jost,sans-serif;text-decoration:none;transition:background .2s}
+.v-addr a:hover{background:color-mix(in srgb,var(--gold) 20%,transparent)}
+.v-addr svg{width:18px;height:18px;flex:none;color:var(--gold)}
+.v-addr small{font:500 12px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);padding-left:10px;border-left:1px solid color-mix(in srgb,var(--gold) 50%,transparent)}
+@media(max-width:560px){.v-addr a{flex-wrap:wrap;justify-content:center;border-radius:16px}.v-addr small{border:0;padding:0;width:100%}}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -332,10 +342,14 @@ nav .mdate{font:italic 500 .72em/1 "Cormorant Garamond",Georgia,serif;color:var(
 <section class="band" id="details"><div class="wrap">
   <h2>The day</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-  <p class="lede" id="dayLede"></p>
+  <div class="venue">
+    <p class="v-date" id="dayLede"></p>
+    <p class="v-name">Pomme at Radnor</p>
+    <p class="v-addr"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Pomme%2C+175+King+of+Prussia+Rd%2C+Radnor%2C+PA+19087" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>175 King of Prussia Rd, Radnor, PA 19087<small>Directions</small></a></p>
+  </div>
   <p class="dress" id="dress"></p>
-  <ul class="sched" id="sched"></ul>
   <div class="map" id="map"></div>
+  <ul class="sched" id="sched"></ul>
 </div></section>
 
 <section class="band alt" id="menu"><div class="wrap">
@@ -518,7 +532,7 @@ $("#navMono").innerHTML = `Chris &amp; Tori<span class="mdate">6/11/27</span>`;
 document.title = "Wedding details · BOLINGER-PERKO WEDDING 2027";
 $("#when").textContent = C.dateText;
 $("#storyText").innerHTML = C.story.map(p => `<p>${esc(p)}</p>`).join("");
-$("#dayLede").textContent = `${C.dateText} · ${C.place}`;
+$("#dayLede").textContent = C.dateText;
 $("#sched").innerHTML = C.events.map(e => `<li><div class="t">${esc(e.time)}</div><div><h3>${esc(e.title)}</h3>
   <p>${esc(e.place)}${e.address ? " · " + esc(e.address) + ` · <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(e.place + " " + e.address)}" target="_blank" rel="noopener">Directions</a>` : ""}</p>${e.note ? `<p>${esc(e.note)}</p>` : ""}</div></li>`).join("");
 if (C.mapQuery) $("#map").innerHTML = `<iframe title="Map to ${esc(C.mapQuery)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(C.mapQuery)}&amp;z=15&amp;output=embed"></iframe>`;
