@@ -114,7 +114,7 @@ nav .links a.navbtn:hover{color:#16231b;transform:translateY(-1px);box-shadow:0 
 .vine{position:absolute;top:0;width:clamp(150px,24vw,300px);height:auto;z-index:0;pointer-events:none}
 .vine.l{left:0}.vine.r{right:0;transform:scaleX(-1)}
 .disc{position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--bg) 96%,transparent) 55%,color-mix(in srgb,var(--bg) 84%,transparent));backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(217,185,119,.35),0 24px 70px rgba(0,0,0,.35),0 0 90px rgba(255,236,180,.25)}
-.wreath{position:relative;width:min(560px,92vw);aspect-ratio:1;margin:0 auto}
+.wreath{position:relative;width:min(560px,92vw);aspect-ratio:1;margin:0 auto;isolation:isolate}
 .wreath svg{position:absolute;inset:0;width:100%;height:100%}
 .wreath .txt{position:absolute;inset:17%;display:grid;place-content:center;gap:10px}
 .kicker{font-size:13px;letter-spacing:.04em;color:var(--soft);display:grid;gap:2px}.kicker .join{font:italic 500 clamp(20px,2.6vw,24px)/1.1 "Cormorant Garamond",serif;letter-spacing:0;color:var(--gold)}
@@ -282,10 +282,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 @keyframes ixFailsafe{to{opacity:0;visibility:hidden}}
 #intro .ix-cam{position:absolute;inset:0;transform-origin:var(--vx) var(--vy);will-change:transform}
 #intro .ix-photo{width:100%;height:100%;object-fit:cover;object-position:47% 50%;display:block;opacity:0;filter:brightness(.7);transition:opacity .7s ease}
-#intro.go .ix-photo{opacity:1;animation:ixLight 2.4s ease-in forwards}
-#intro.go .ix-cam{animation:ixWalk 2.4s cubic-bezier(.45,0,.7,.55) forwards}
-@keyframes ixWalk{0%{transform:scale(1.02)}18%{transform:scale(1.2) translateY(-3px)}36%{transform:scale(1.45)}54%{transform:scale(1.8) translateY(-2px)}72%{transform:scale(2.3)}100%{transform:scale(3.2)}}
+#intro.go .ix-photo{opacity:1}
+#intro.go .ix-cam{animation:ixWalk 2.4s ease-in-out forwards}
+@keyframes ixWalk{0%{transform:scale(1.02)}9%{transform:scale(1.07)}17.5%{transform:scale(1.18)}26%{transform:scale(1.24)}35%{transform:scale(1.4)}44%{transform:scale(1.48)}52.5%{transform:scale(1.7)}61%{transform:scale(1.8)}70%{transform:scale(2.1)}80%{transform:scale(2.3)}100%{transform:scale(3.2)}}
 @keyframes ixLight{0%{filter:brightness(.7) saturate(1.05) blur(0)}55%{filter:brightness(1) saturate(1.15) blur(0)}80%{filter:brightness(1.25) saturate(1.1) hue-rotate(-8deg) blur(1px)}100%{filter:brightness(1.7) saturate(.85) hue-rotate(-14deg) blur(6px)}}
+#intro .ix-step{position:absolute;inset:-3%}
+#intro .ix-step .ix-photo{width:100%;height:100%}
+#intro.go .ix-step{animation:ixBob .42s cubic-bezier(.45,0,.55,1) 6 alternate,ixRoll .84s ease-in-out 3 alternate}
+#intro.go .ix-step .ix-photo{animation:ixLight 2.4s ease-in forwards,ixSway .84s ease-in-out 3 alternate}
+@keyframes ixBob{from{translate:0 -7px}to{translate:0 6px}}
+@keyframes ixRoll{from{rotate:-.6deg}to{rotate:.6deg}}
+@keyframes ixSway{from{translate:-.7% 0}to{translate:.7% 0}}
 #intro .ix-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 70% at var(--vx) var(--vy),transparent 40%,rgba(5,14,8,.7) 100%)}
 #intro.go .ix-vig{animation:ixVig 2.4s ease-in forwards}
 @keyframes ixVig{to{opacity:0}}
@@ -338,6 +345,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .an-rule::before,.an-rule::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,#d9b46a,transparent)}
 .hotel .btn.book{display:inline-flex;margin-top:14px;padding:13px 28px;border-radius:999px;border:0;background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b;font-weight:600;letter-spacing:.04em;box-shadow:0 8px 22px rgba(199,159,85,.35);text-decoration:none}
 .hotel .btn.book:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(199,159,85,.5)}
+/* sunlight behind the header centerpiece */
+.wreath .sun{position:absolute;inset:-34%;z-index:-1;pointer-events:none}
+.wreath .sun .halo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,246,214,.75) 0%,rgba(255,236,190,.45) 26%,rgba(255,226,160,.18) 46%,rgba(255,220,150,0) 66%);mix-blend-mode:screen;animation:sunPulse 6s ease-in-out infinite alternate}
+.wreath .sun .rays{position:absolute;inset:-12%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,244,210,0) 0deg 7deg,rgba(255,244,210,.22) 9deg 11deg,rgba(255,244,210,0) 13deg 20deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 66%);mask:radial-gradient(circle,#000 22%,transparent 66%);mix-blend-mode:screen;opacity:.8;animation:sunSpin 90s linear infinite}
+@keyframes sunPulse{from{opacity:.8;transform:scale(.97)}to{opacity:1;transform:scale(1.04)}}
+@keyframes sunSpin{to{transform:rotate(360deg)}}
+.hero-go .wreath .sun{animation:sunIn 1.6s ease both}
+@keyframes sunIn{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.wreath .sun .halo,.wreath .sun .rays{animation:none}}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -378,7 +394,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
 </defs></svg>
 
 <div id="intro" aria-hidden="true">
-  <div class="ix-cam"><img class="ix-photo" src="/static/photos/intro-path.jpg" alt="" fetchpriority="high" decoding="async"></div>
+  <div class="ix-cam"><div class="ix-step"><img class="ix-photo" src="/static/photos/intro-path.jpg" alt="" fetchpriority="high" decoding="async"></div></div>
   <div class="ix-rays"></div>
   <div class="ix-mist a"></div><div class="ix-mist b"></div>
   <div class="ix-motes"></div>
@@ -399,7 +415,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div class="bg" id="heroBg"></div>
   <svg class="vine l" viewBox="0 0 300 300" aria-hidden="true"></svg><svg class="vine r" viewBox="0 0 300 300" aria-hidden="true"></svg>
   <div>
-    <div class="wreath">
+    <div class="wreath"><div class="sun" aria-hidden="true"><i class="halo"></i><i class="rays"></i></div>
       <div class="disc"></div>
       <svg viewBox="0 0 400 400" aria-hidden="true">
         <circle class="grow" cx="200" cy="200" r="168" fill="none" stroke="var(--gold)" stroke-width="1"/>
@@ -536,6 +552,11 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
     bst += `<i class="${star ? "star" : ""}" style="--a:${(r() * 360).toFixed(0)}deg;--spin:${(60 + r() * 120).toFixed(0)}deg;--r:${(25 + r() * 60).toFixed(0)}vmax;--s:${(star ? 4 + r() * 4 : 3 + r() * 7).toFixed(1)}px;--d:${(1 + r() * .7).toFixed(2)}s;--w:${(1.15 + r() * .8).toFixed(2)}s"></i>`;
   }
   box.querySelector(".ix-burst").innerHTML = bst;
+  const wr = document.querySelector(".hero .wreath");
+  if (wr) {
+    const b = wr.getBoundingClientRect(), cx = (b.left + b.width / 2) / innerWidth * 100, cy = (b.top + b.height / 2) / innerHeight * 100;
+    if (cy > 10 && cy < 90) { box.style.setProperty("--vx", cx.toFixed(1) + "%"); box.style.setProperty("--vy", cy.toFixed(1) + "%"); }
+  }
   let ended = false, timer;
   const finish = fast => {
     if (ended) return; ended = true; clearTimeout(timer);
