@@ -33,10 +33,10 @@ const CONFIG = {
   ],
 
   events: [
-    { time: "5:00 pm", title: "Guests arrive", place: "Pomme", address: "175 King of Prussia Rd, Radnor, PA 19087", note: "5:00 – 5:30 pm. Please allow time for parking and finding your seat." },
-    { time: "5:30 pm", title: "Wedding ceremony", place: "Pomme", address: "", note: "5:30 – 6:00 pm" },
-    { time: "6:00 pm", title: "Cocktail hour", place: "Pomme", address: "", note: "6:00 – 7:00 pm" },
-    { time: "7:00 pm", title: "Reception", place: "Pomme", address: "", note: "7:00 – 11:00 pm" }
+    { time: "5:00", ampm: "pm", title: "Guests arrive", range: "5:00 – 5:30 pm", note: "Please allow time for parking and finding your seat.", icon: "arch" },
+    { time: "5:30", ampm: "pm", title: "Wedding ceremony", range: "5:30 – 6:00 pm", note: "Beneath the trees in Pomme's garden.", icon: "rings" },
+    { time: "6:00", ampm: "pm", title: "Cocktail hour", range: "6:00 – 7:00 pm", note: "Drinks and hors d'oeuvres to start the celebration.", icon: "glasses" },
+    { time: "7:00", ampm: "pm", title: "Reception", range: "7:00 – 11:00 pm", note: "Dinner, toasts, and dancing into the night.", icon: "music" }
   ],
   mapQuery: "Pomme, 175 King of Prussia Rd, Radnor, PA 19087",  // pinned on the map
   dressCode: "Formal attire",
@@ -145,10 +145,20 @@ nav .links a.navbtn:hover{color:#16231b;transform:translateY(-1px);box-shadow:0 
 
 .story p{font-family:"Cormorant Garamond",serif;font-size:clamp(20px,2.4vw,24px);line-height:1.5;text-align:center;margin:0 0 18px}
 
-.sched{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
-.sched li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
-.sched .t{font-family:"Cormorant Garamond",serif;font-size:28px;font-style:italic;color:var(--gold);white-space:nowrap;line-height:1.1}
-.sched p{margin:4px 0 0;color:var(--soft)}
+.sched{list-style:none;padding:0;margin:0 auto;max-width:640px;position:relative}
+.sched::before{content:"";position:absolute;left:31px;top:30px;bottom:30px;width:1px;background:linear-gradient(180deg,transparent,var(--gold) 8%,var(--gold) 92%,transparent);opacity:.7}
+.sched li{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:clamp(16px,3vw,28px);align-items:start;padding:0 0 clamp(26px,4vw,38px)}
+.sched li:last-child{padding-bottom:0}
+.sched .ico{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:var(--gold);background:radial-gradient(circle at 50% 35%,light-dark(#fffaf0,#22392b),light-dark(#f4ead4,#132119));border:1px solid color-mix(in srgb,var(--gold) 75%,transparent);box-shadow:0 0 0 5px light-dark(#f8f4ea,#111a15),0 8px 22px rgba(0,0,0,.25);transition:transform .3s}
+.sched li:hover .ico{transform:scale(1.07) rotate(-4deg)}
+.sched .ico svg{width:28px;height:28px}
+.sched .ev{padding:16px 20px 18px;border-radius:12px;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.035));border:1px solid var(--line);transition:border-color .3s,background .3s}
+.sched li:hover .ev{border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.06))}
+.sched .t{font:400 clamp(30px,4vw,38px)/1 var(--script);color:var(--gold);margin-bottom:2px}
+.sched .t small{font:500 12px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;margin-left:6px;vertical-align:middle;color:var(--gold)}
+.sched h3{margin:4px 0 2px;font:500 clamp(22px,2.6vw,26px)/1.2 "Cormorant Garamond",serif;color:var(--ink)}
+.sched .rng{margin:0 0 6px;font:500 12px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.sched .nt{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
 .dress{text-align:center;margin:0 0 56px}
 .dress .dc{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:6px;padding:26px clamp(40px,7vw,72px) 26px;border-radius:14px;
   background:radial-gradient(120% 90% at 50% 0%,rgba(232,201,132,.28),transparent 60%),radial-gradient(90% 120% at 50% 120%,rgba(120,60,70,.35),transparent 60%),linear-gradient(160deg,#21402f 0%,#16291f 55%,#2a1f26 100%);
@@ -165,7 +175,7 @@ nav .links a.navbtn:hover{color:#16231b;transform:translateY(-1px);box-shadow:0 
 .map iframe{display:block;width:100%;height:100%;border:0}
 .map:empty{display:none}
 @media(max-width:600px){.map{aspect-ratio:4/5}}
-@media(max-width:560px){.sched li{grid-template-columns:1fr;gap:2px}}
+@media(max-width:560px){.sched::before{left:23px}.sched li{grid-template-columns:48px minmax(0,1fr);gap:14px}.sched .ico{width:48px;height:48px}.sched .ico svg{width:22px;height:22px}.sched .ev{padding:12px 14px 14px}}
 
 form{display:grid;gap:22px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:clamp(22px,4vw,40px)}
 label,.lbl{display:block;font-size:14px;font-weight:400;margin-bottom:6px}
@@ -598,8 +608,16 @@ document.title = "Wedding details · BOLINGER-PERKO WEDDING 2027";
 $("#when").textContent = C.dateText;
 $("#storyText").innerHTML = C.story.map(p => `<p>${esc(p)}</p>`).join("");
 $("#dayLede").textContent = C.dateText;
-$("#sched").innerHTML = C.events.map(e => `<li><div class="t">${esc(e.time)}</div><div><h3>${esc(e.title)}</h3>
-  <p>${esc(e.place)}${e.address ? " · " + esc(e.address) + ` · <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(e.place + " " + e.address)}" target="_blank" rel="noopener">Directions</a>` : ""}</p>${e.note ? `<p>${esc(e.note)}</p>` : ""}</div></li>`).join("");
+const ICONS = {
+  arch: '<path d="M6 21V11a6 6 0 0 1 12 0v10M3 21h18M9 21v-6a3 3 0 0 1 6 0v6"/><path d="M12 2.5l.6 1.3 1.4.2-1 1 .2 1.4-1.2-.7-1.2.7.2-1.4-1-1 1.4-.2z"/>',
+  rings: '<circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="M13.2 4.5l1.8-2 1.8 2-1.8 2z"/>',
+  glasses: '<path d="M5 3h5l-.5 6a2 2 0 0 1-4 0zM14 3h5l-.5 6a2 2 0 0 1-4 0zM7.5 11v8M16.5 11v8M5 19h5M14 19h5"/><path d="M11.2 5.5l1.6-1M11.4 8l1.4.3"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'
+};
+$("#sched").innerHTML = C.events.map(e => `<li>
+  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[e.icon] || ICONS.music}</svg></span>
+  <div class="ev"><div class="t">${esc(e.time)}<small>${esc(e.ampm || "")}</small></div>
+  <h3>${esc(e.title)}</h3>${e.range ? `<p class="rng">${esc(e.range)}</p>` : ""}${e.note ? `<p class="nt">${esc(e.note)}</p>` : ""}</div></li>`).join("");
 if (C.mapQuery) $("#map").innerHTML = `<iframe title="Map to ${esc(C.mapQuery)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(C.mapQuery)}&amp;z=15&amp;output=embed"></iframe>`;
 
 $("#rsvpLede").textContent = `Kindly reply by ${C.rsvpBy}.`;
