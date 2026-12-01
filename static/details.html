@@ -50,9 +50,7 @@ const CONFIG = {
   menu: [{"section": "Butlered hors d'oeuvres", "items": [{"name": "Crisp popcorn shrimp, red endive spear, sweet chili glaze", "tags": ["Dairy free", "Contains shellfish"]}, {"name": "Philly cheesesteak egg roll, spicy ketchup", "tags": []}, {"name": "Spiced maple glazed fried chicken & waffles, sausage gravy", "tags": []}, {"name": "Arancini, saffron, parmesan, tomato aioli", "tags": ["Vegetarian"]}, {"name": "Vegetable spring roll, soy dipping sauce", "tags": ["Vegetarian", "Dairy free"]}, {"name": "Crispy plantain chip, avocado mousse, salsa pico", "tags": ["Vegan", "Gluten free"]}]}, {"section": "Stationary hors d'oeuvres", "items": [{"name": "Antipasti", "tags": []}]}, {"section": "Starter", "items": [{"name": "Baby romaine, grilled radicchio, Caesar, parmesan crostini, boquerón", "tags": []}]}, {"section": "Entrées", "note": "Choose one when you RSVP", "items": [{"name": "Glazed short rib, braising vegetable purée, roasted baby carrots, pomegranate gremolata", "tags": ["Gluten free", "Dairy free"]}, {"name": "Brick roasted chicken breast, whipped potato mousseline, summer squash, morel jus", "tags": ["Gluten free"]}]}, {"section": "Desserts", "items": [{"name": "Cheesecake", "tags": []}, {"name": "Tropical fruit, rum cake, coconut cream, mango coulis", "tags": ["Contains nuts"]}, {"name": "Cinnamon sugar donut", "tags": []}]}],
   travel: [
     { name: "The Radnor Hotel", address: "591 E Lancaster Ave, Wayne, PA 19087", phone: "610-688-5800",
-      detail: "A few minutes from Pomme. We've reserved a block of rooms at a discounted group rate for the nights of June 10 and 11.",
-      rates: [["Deluxe King", "$239"], ["Deluxe Double", "$259"], ["Superior King", "$299"], ["Deluxe Suite", "$399"]],
-      fine: "Per night, plus tax (currently 11%). Please book by May 10, 2027. After that, the group rate isn't guaranteed.",
+      detail: "Just a few minutes from Pomme. We've reserved a block of rooms at a discounted group rate for the nights of June 10 and 11. Please book by May 10, 2027.",
       link: "https://www.reseze.net/servlet/SendPage?hotelid=1823&skipfirstpage=true&page=67656", linkText: "Book your room" }
   ],
   registry: [
@@ -315,6 +313,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .an-body{margin:0 auto;max-width:42ch;color:#e7e1cf;font-size:16.5px;line-height:1.6}
 .an-rule{display:flex;align-items:center;justify-content:center;gap:10px;color:#d9b46a;font-size:11px;margin-top:14px}
 .an-rule::before,.an-rule::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,#d9b46a,transparent)}
+.hotel .btn.book{display:inline-flex;margin-top:14px;padding:13px 28px;border-radius:999px;border:0;background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b;font-weight:600;letter-spacing:.04em;box-shadow:0 8px 22px rgba(199,159,85,.35);text-decoration:none}
+.hotel .btn.book:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(199,159,85,.5)}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -365,7 +365,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
 <nav><div class="in">
   <a class="mono" href="/" id="navMono">Chris &amp; Tori</a>
   <div class="links" id="navLinks">
-    <a href="/">Wedding Details</a><a href="/photos">Photos</a><a href="/registry">Registry</a><a class="navbtn" href="/rsvp">RSVP</a>
+    <a href="/">Wedding Details</a><a href="/registry">Registry</a><a class="navbtn" href="/rsvp">RSVP</a>
   </div>
 </div></nav>
 
@@ -650,7 +650,7 @@ $("#travelList").innerHTML = C.travel.map(t => `<div class="hotel"><h3>${esc(t.n
   <p>${esc(t.detail)}</p>
   ${(t.rates || []).length ? `<ul class="rates">${t.rates.map(([r, p]) => `<li><span>${esc(r)}</span><b>${esc(p)}</b></li>`).join("")}</ul>` : ""}
   ${t.fine ? `<p class="fine">${esc(t.fine)}</p>` : ""}
-  ${t.link ? `<a class="btn" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">Book your room</a>` : (t.linkText ? `<p class="soon">${esc(t.linkText)}</p>` : "")}</div>`).join("");
+  ${t.link ? `<a class="btn book" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">Book your room ↗</a>` : (t.linkText ? `<p class="soon">${esc(t.linkText)}</p>` : "")}</div>`).join("");
 $("#regList").innerHTML = C.registry.map(t => `<a href="${esc(safeUrl(t.link))}"><h3>${esc(t.name)}</h3><p>See gifts and claim one →</p></a>`).join("");
 
 /* galleries + lightbox */
