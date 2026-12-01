@@ -169,10 +169,10 @@ nav .links a.navbtn:hover{color:#16231b;transform:translateY(-1px);box-shadow:0 
 .dress .dc b{font:italic 500 clamp(30px,4.6vw,42px)/1.1 "Cormorant Garamond",serif;color:#f4e2b4;text-shadow:0 1px 12px rgba(232,201,132,.35)}
 .dress .dc .rule{display:flex;align-items:center;gap:10px;color:#d9b46a;font-size:11px;margin-top:4px}
 .dress .dc .rule::before,.dress .dc .rule::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,#d9b46a,transparent)}
-.map{margin:26px auto 52px;border-radius:8px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 36px rgba(20,35,26,.14);aspect-ratio:16/10;max-height:440px;background:var(--band)}
+.map{margin:30px auto 56px;width:min(440px,84vw);aspect-ratio:1/1!important;max-height:none;border-radius:50%;overflow:hidden;border:2px solid #d9b46a;outline:1px solid rgba(217,180,106,.55);outline-offset:7px;box-shadow:0 16px 40px rgba(0,0,0,.35);background:var(--band);-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}
 .map iframe{display:block;width:100%;height:100%;border:0}
 .map:empty{display:none}
-@media(max-width:600px){.map{aspect-ratio:4/5}}
+@media(max-width:600px){}
 @media(max-width:560px){.sched::before{left:23px}.sched li{grid-template-columns:48px minmax(0,1fr);gap:14px}.sched .ico{width:48px;height:48px}.sched .ico svg{width:22px;height:22px}.sched .ev{padding:12px 14px 14px}}
 
 form{display:grid;gap:22px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:clamp(22px,4vw,40px)}
