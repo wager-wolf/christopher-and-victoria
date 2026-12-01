@@ -281,20 +281,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 @keyframes ixFailsafe{to{opacity:0;visibility:hidden}}
 #intro .ix-cam{position:absolute;inset:0;transform-origin:52% 57%;will-change:transform}
 #intro .ix-photo{width:100%;height:100%;object-fit:cover;object-position:52% 55%;display:block;opacity:0;filter:brightness(.55) saturate(1.05);transition:opacity .8s ease}
-#intro.go .ix-photo{opacity:1;animation:ixLight 3.6s ease-in forwards}
-#intro.go .ix-cam{animation:ixWalk 3.6s cubic-bezier(.55,.05,.75,.6) forwards}
-@keyframes ixWalk{0%{transform:scale(1.04) translateY(0)}15%{transform:scale(1.16) translateY(-3px)}30%{transform:scale(1.3) translateY(0)}45%{transform:scale(1.48) translateY(-3px)}60%{transform:scale(1.7) translateY(0)}75%{transform:scale(1.98) translateY(-2px)}100%{transform:scale(2.7) translateY(0)}}
+#intro.go .ix-photo{opacity:1;animation:ixLight 2.6s ease-in forwards}
+#intro.go .ix-cam{animation:ixWalk 2.6s cubic-bezier(.5,0,.75,.5) forwards}
+@keyframes ixWalk{0%{transform:scale(1.03)}20%{transform:scale(1.22) translateY(-3px)}40%{transform:scale(1.48)}60%{transform:scale(1.8) translateY(-2px)}80%{transform:scale(2.2)}100%{transform:scale(2.6)}}
 @keyframes ixLight{0%{filter:brightness(.55) saturate(1.05)}60%{filter:brightness(.9) saturate(1.1)}100%{filter:brightness(1.6) saturate(.9)}}
 #intro .ix-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(75% 70% at 52% 55%,transparent 45%,rgba(5,12,8,.75) 100%)}
-#intro.go .ix-vig{animation:ixVig 3.6s ease-in forwards}
+#intro.go .ix-vig{animation:ixVig 2.6s ease-in forwards}
 @keyframes ixVig{to{opacity:0}}
 #intro .ix-motes{position:absolute;inset:0;pointer-events:none}
-#intro .ix-motes i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff4cc;box-shadow:0 0 8px 2px rgba(255,230,150,.7);opacity:0}
-#intro.go .ix-motes i{animation:ixMote var(--d) ease-in-out var(--w) forwards}
-@keyframes ixMote{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:var(--o)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.6)}}
+#intro .ix-motes i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff7c9;box-shadow:0 0 6px 2px rgba(255,236,150,.95),0 0 18px 6px rgba(240,210,90,.45);opacity:0}
+#intro .ix-motes i{animation:ixMote var(--d) ease-in-out var(--w) forwards,ixBlink var(--b) ease-in-out var(--w) infinite alternate}
+@keyframes ixMote{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:var(--o)}85%{opacity:var(--o)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.5)}}
+@keyframes ixBlink{0%,40%{filter:brightness(1)}50%{filter:brightness(.25)}60%,100%{filter:brightness(1.2)}}
 #intro .ix-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 52% 55%,rgba(255,248,225,1),rgba(255,238,195,.75) 22%,rgba(255,230,170,0) 58%);opacity:0}
-#intro.go .ix-glow{animation:ixGlow 3.6s ease-in forwards}
-@keyframes ixGlow{0%,50%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:scale(2.4)}}
+#intro.go .ix-glow{animation:ixGlow 2.6s ease-in forwards}
+@keyframes ixGlow{0%,45%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:scale(2.4)}}
 #intro.ix-out{transition:opacity 1s ease,visibility 0s 1s;opacity:0;visibility:hidden}
 .ix-skip{position:absolute;right:18px;bottom:18px;z-index:2;border:1px solid rgba(240,225,180,.55);background:rgba(10,20,14,.45);color:#f1e4c2;font:500 12px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:9px 16px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)}
 .ix-skip:hover{background:rgba(10,20,14,.7)}
@@ -355,7 +356,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
 </defs></svg>
 
 <div id="intro" aria-hidden="true">
-  <div class="ix-cam"><img class="ix-photo" src="/static/photos/intro-path-sm.jpg" srcset="/static/photos/intro-path-sm.jpg 1100w, /static/photos/intro-path.jpg 1920w" sizes="100vw" alt="" fetchpriority="high" decoding="async"></div>
+  <div class="ix-cam"><img class="ix-photo" src="/static/photos/intro-path.jpg" alt="" fetchpriority="high" decoding="async"></div>
   <div class="ix-motes"></div>
   <div class="ix-vig"></div>
   <div class="ix-glow"></div>
@@ -499,9 +500,9 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
   const root = document.documentElement, box = document.getElementById("intro");
   if (!box || !root.classList.contains("intro-on")) { if (box) box.remove(); return; }
   let f = "";
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 40; i++) {
     const r = Math.random;
-    f += `<i style="left:${(30 + r() * 44).toFixed(1)}%;top:${(30 + r() * 45).toFixed(1)}%;--x:${((r() - .5) * 340).toFixed(0)}px;--y:${((r() - .5) * 260).toFixed(0)}px;--d:${(2 + r() * 1.6).toFixed(1)}s;--w:${(r() * 1.6).toFixed(2)}s;--o:${(.5 + r() * .5).toFixed(2)}"></i>`;
+    f += `<i style="left:${(6 + r() * 88).toFixed(1)}%;top:${(18 + r() * 74).toFixed(1)}%;--x:${((r() - .5) * 160).toFixed(0)}px;--y:${(-20 - r() * 90).toFixed(0)}px;--d:${(2.4 + r() * 1.4).toFixed(1)}s;--w:${(r() * .9).toFixed(2)}s;--b:${(.5 + r() * .9).toFixed(2)}s;--o:${(.55 + r() * .45).toFixed(2)}"></i>`;
   }
   box.querySelector(".ix-motes").innerHTML = f;
   let ended = false, timer;
@@ -512,7 +513,7 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
     box.classList.add("ix-out");
     setTimeout(() => { root.classList.remove("intro-on"); box.remove(); }, fast ? 700 : 1050);
   };
-  const start = () => { if (box.classList.contains("go")) return; box.classList.add("go"); timer = setTimeout(() => finish(false), 3500); };
+  const start = () => { if (box.classList.contains("go")) return; box.classList.add("go"); timer = setTimeout(() => finish(false), 2500); };
   const img = box.querySelector(".ix-photo");
   if (img.complete && img.naturalWidth) start(); else { img.addEventListener("load", start, { once: true }); img.addEventListener("error", () => finish(true), { once: true }); setTimeout(start, 2500); }
   const skip = () => finish(true);
