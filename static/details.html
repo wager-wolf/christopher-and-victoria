@@ -49,9 +49,12 @@ const CONFIG = {
 
   menu: [{"section": "Butlered hors d'oeuvres", "items": [{"name": "Crisp popcorn shrimp, red endive spear, sweet chili glaze", "tags": ["Dairy free", "Contains shellfish"]}, {"name": "Philly cheesesteak egg roll, spicy ketchup", "tags": []}, {"name": "Spiced maple glazed fried chicken & waffles, sausage gravy", "tags": []}, {"name": "Arancini, saffron, parmesan, tomato aioli", "tags": ["Vegetarian"]}, {"name": "Vegetable spring roll, soy dipping sauce", "tags": ["Vegetarian", "Dairy free"]}, {"name": "Crispy plantain chip, avocado mousse, salsa pico", "tags": ["Vegan", "Gluten free"]}]}, {"section": "Stationary hors d'oeuvres", "items": [{"name": "Antipasti", "tags": []}]}, {"section": "Starter", "items": [{"name": "Baby romaine, grilled radicchio, Caesar, parmesan crostini, boquerón", "tags": []}]}, {"section": "Entrées", "note": "Choose one when you RSVP", "items": [{"name": "Glazed short rib, braising vegetable purée, roasted baby carrots, pomegranate gremolata", "tags": ["Gluten free", "Dairy free"]}, {"name": "Brick roasted chicken breast, whipped potato mousseline, summer squash, morel jus", "tags": ["Gluten free"]}]}, {"section": "Desserts", "items": [{"name": "Cheesecake", "tags": []}, {"name": "Tropical fruit, rum cake, coconut cream, mango coulis", "tags": ["Contains nuts"]}, {"name": "Cinnamon sugar donut", "tags": []}]}],
   travel: [
-    { name: "The Radnor Hotel", address: "591 E Lancaster Ave, Wayne, PA 19087", phone: "610-688-5800",
-      detail: "Just a few minutes from Pomme. We've reserved a block of rooms at a discounted group rate for the nights of June 10 and 11. Please book by May 10, 2027.",
-      link: "https://www.reseze.net/servlet/SendPage?hotelid=1823&skipfirstpage=true&page=67656", linkText: "Book your room" }
+    { name: "The Radnor Hotel", featured: true, address: "591 E Lancaster Ave, Wayne, PA 19087", phone: "610-688-5800",
+      detail: "Just a few minutes from Pomme. We've reserved a block of rooms for the nights of June 10 and 11, and the hotel is offering our guests a discounted group rate. Please book by May 10, 2027.",
+      link: "https://www.reseze.net/servlet/SendPage?hotelid=1823&skipfirstpage=true&page=67656", linkText: "Book your room" },
+    { name: "The Brandywine, Radnor", note: "A Tribute Portfolio Hotel", address: "165 King of Prussia Rd, Radnor, PA 19087", phone: "484-584-0445", dist: "Next door to Pomme" },
+    { name: "The Inn at Villanova University", address: "601 County Line Rd, Wayne, PA 19087", phone: "610-519-8000", dist: "About 1 mile from Pomme" },
+    { name: "City Express by Marriott King of Prussia", address: "131 S Gulph Rd, King of Prussia, PA 19406", phone: "610-265-4500", dist: "About 3 miles from Pomme" }
   ],
   registry: [
     { name: "Our registry", link: "/registry" }
@@ -401,6 +404,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
   .ev-pic::before{background:linear-gradient(0deg,rgba(21,36,27,.7),rgba(21,36,27,0) 40%)}
   .sched .ev-txt{padding:14px 16px 16px}
 }
+/* travel: featured room block + others */
+#travelList{display:block;max-width:760px;margin:0 auto}
+.hotel.featured .btn.book{padding:13px 28px}
+.hotel.featured{position:relative;padding:28px 28px 26px;border:1.5px solid #d9b46a;border-radius:16px;background:radial-gradient(120% 100% at 0% 0%,rgba(232,201,132,.16),transparent 55%),light-dark(#fffdf6,rgba(20,36,27,.85));box-shadow:0 18px 40px rgba(0,0,0,.28),0 0 0 6px light-dark(rgba(217,180,106,.08),rgba(217,180,106,.06))}
+.h-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.h-badges span{font:600 11.5px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.hb-block{background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b}
+.hb-disc{border:1px solid #d9b46a;color:light-dark(#8a6a2c,#f0d898)}
+.hotel.featured h3{font-size:clamp(26px,3.2vw,32px)}
+.h-others{margin-top:30px}
+.h-others h4{margin:0;text-align:center;font:400 clamp(28px,3.6vw,36px)/1.1 var(--script);color:var(--ink)}
+.h-sub{text-align:center;color:var(--soft);font-size:14.5px;margin:6px 0 16px}
+.h-others ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.h-others a{text-decoration:underline}
+.h-others li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.03))}
+.h-num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid #d9b46a;color:#d9b46a;font:500 18px "Cormorant Garamond",serif}
+.h-others h5{margin:0;font:500 21px/1.2 "Cormorant Garamond",serif;color:var(--ink)}
+.h-others h5 small{font:400 13px Jost,sans-serif;color:var(--soft)}
+.h-dist{margin:3px 0 4px;font:600 11.5px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:light-dark(#8a6a2c,#d9c08a)}
+.h-others .addr{margin:0;font-size:14px;color:var(--soft)}
+.h-others .addr a,.hotel.featured .addr a{color:inherit}
+@media(max-width:480px){.hotel.featured{padding:22px 18px}.h-others li{grid-template-columns:32px minmax(0,1fr);padding:14px}.h-num{width:30px;height:30px;font-size:16px}}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -522,7 +547,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
 <section class="band moss ffz" id="travel" data-opt="travel"><div class="wrap">
   <h2>Travel &amp; stay</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg><p class="lede">Staying the night? We have a room block close to Pomme.</p>
-  <div class="cards" id="travelList"></div>
+  <div class="travel-list" id="travelList"></div>
 </div></section>
 
 <section class="band" id="registry" data-opt="registry"><div class="wrap">
@@ -751,12 +776,19 @@ tick(); setInterval(tick, 30000);
 /* optional sections */
 const opt = { travel: C.travel, registry: C.registry };
 for (const k in opt) if (!opt[k].length) document.querySelectorAll(`[data-opt="${k}"]`).forEach(el => el.hidden = true);
-$("#travelList").innerHTML = C.travel.map(t => `<div class="hotel"><h3>${esc(t.name)}</h3>
-  ${t.address ? `<p class="addr">${esc(t.address)}${t.phone ? ` · <span class="nw">${esc(t.phone)}</span>` : ""} · <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(t.name + " " + t.address)}" target="_blank" rel="noopener">Map</a></p>` : ""}
+const mapsQ = t => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name + " " + t.address)}`;
+const telHref = p => "tel:+1" + p.replace(/\D/g, "");
+const feat = C.travel.filter(t => t.featured), others = C.travel.filter(t => !t.featured);
+$("#travelList").innerHTML = feat.map(t => `<div class="hotel featured">
+  <div class="h-badges"><span class="hb-block">★ Our room block</span><span class="hb-disc">Discounted group rate</span></div>
+  <h3>${esc(t.name)}</h3>
+  <p class="addr">${esc(t.address)} · <a href="${telHref(t.phone)}" class="nw">${esc(t.phone)}</a> · <a href="${mapsQ(t)}" target="_blank" rel="noopener">Map</a></p>
   <p>${esc(t.detail)}</p>
-  ${(t.rates || []).length ? `<ul class="rates">${t.rates.map(([r, p]) => `<li><span>${esc(r)}</span><b>${esc(p)}</b></li>`).join("")}</ul>` : ""}
-  ${t.fine ? `<p class="fine">${esc(t.fine)}</p>` : ""}
-  ${t.link ? `<a class="btn book" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">Book your room ↗</a>` : (t.linkText ? `<p class="soon">${esc(t.linkText)}</p>` : "")}</div>`).join("");
+  ${t.link ? `<a class="btn book" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">Book your room at our rate ↗</a>` : ""}</div>`).join("")
+ + (others.length ? `<div class="h-others"><h4>Other nearby hotels</h4><p class="h-sub">Listed from closest to farthest. These aren't part of our room block, so book directly.</p><ol>${others.map((t, i) => `<li>
+  <span class="h-num">${i + 1}</span>
+  <div><h5>${esc(t.name)}${t.note ? ` <small>${esc(t.note)}</small>` : ""}</h5><p class="h-dist">${esc(t.dist || "")}</p>
+  <p class="addr">${esc(t.address)} · <a href="${telHref(t.phone)}" class="nw">${esc(t.phone)}</a> · <a href="${mapsQ(t)}" target="_blank" rel="noopener">Map</a></p></div></li>`).join("")}</ol></div>` : "");
 $("#regList").innerHTML = C.registry.map(t => `<a href="${esc(safeUrl(t.link))}"><h3>${esc(t.name)}</h3><p>See gifts and claim one →</p></a>`).join("");
 
 /* galleries + lightbox */
