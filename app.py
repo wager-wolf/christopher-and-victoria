@@ -13,6 +13,7 @@ import re
 import secrets
 import tempfile
 import time
+import urllib.parse
 from datetime import date, datetime
 from functools import wraps
 from zoneinfo import ZoneInfo
@@ -301,7 +302,7 @@ def _guest_html(coming, people, note=""):
   <div style="margin-top:10px;font:600 11px/1 {sans};letter-spacing:.34em;margin-right:-.34em;color:{G}">RADNOR</div>
   <div style="margin-top:20px;font:18px/1.4 {serif};color:{INK}">{escape(SITE["date_text"])}</div>
   <div style="margin-top:4px;font:15px/1.5 {serif};color:{SOFT}">Guests arrive 5:00 pm &middot; Ceremony 5:30 pm</div>
-  <div style="margin-top:2px;font:14px/1.5 {serif};color:{SOFT}">175 King of&#8204; Prussia Rd &middot; Radnor, PA</div>
+  <div style="margin-top:8px;font:15px/1.5 {serif}"><a href="{abs_url('/map')}" style="color:{E};text-decoration:underline;text-decoration-color:#d9b46a;text-underline-offset:3px">175 King of Prussia Rd, Radnor, PA 19087</a></div>
 </td></tr>"""
     hotel = ""
     if coming:
@@ -497,6 +498,16 @@ def verified_inv():
     if not iid or session.get("inv_until", 0) < time.time():
         return None
     return inv_by_id(iid)
+
+
+@app.route("/map")
+def venue_map():
+    """Open Pomme in the visitor's default maps app (Apple Maps on Apple devices, Google Maps elsewhere)."""
+    q = "Pomme, 175 King of Prussia Rd, Radnor, PA 19087"
+    ua = request.headers.get("User-Agent", "")
+    if re.search(r"iPhone|iPad|iPod|Macintosh", ua):
+        return redirect("https://maps.apple.com/?q=" + urllib.parse.quote(q))
+    return redirect("https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote(q))
 
 
 @app.route("/rsvp/reply", methods=["GET", "POST"])
