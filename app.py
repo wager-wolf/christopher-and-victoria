@@ -277,9 +277,8 @@ def _html(title, lines, footer=""):
 <p style="color:#5a6b5f;font-size:14px;margin-top:22px">{footer}</p></div></div>"""
 
 
-def email_invitation(inv, people):
-    if not inv.get("email"):
-        return
+def invitation_email(inv, people):
+    """(subject, text, html) for the guest's RSVP confirmation."""
     coming = any(p["status"] == "yes" for p in people)
     title = "We can't wait to celebrate with you!" if coming else "You'll be missed!"
     lines = ([SITE["date_text"], "Pomme, 175 King of Prussia Rd, Radnor, PA", "5:00 pm guest arrival · 5:30 pm ceremony", ""]
@@ -288,8 +287,13 @@ def email_invitation(inv, people):
     if coming:
         lines += ["", f"Room block at The Radnor Hotel: {HOTEL_URL}"]
     change = f"Need to change something? Search your name again at {abs_url('/rsvp')} before {deadline_text()}."
-    sv.send_email(inv["email"], "Your RSVP for Christopher & Victoria's wedding",
-                  title + "\n\n" + "\n".join(lines + extra) + "\n\n" + change, _html(title, lines + extra, escape(change)))
+    return ("Your RSVP for Christopher & Victoria's wedding",
+            title + "\n\n" + "\n".join(lines + extra) + "\n\n" + change, _html(title, lines + extra, escape(change)))
+
+
+def email_invitation(inv, people):
+    if inv.get("email"):
+        sv.send_email(inv["email"], *invitation_email(inv, people))
 
 
 def email_admins_inv(inv, people, actor):
@@ -835,6 +839,24 @@ def admin_settings():
     text = "\n".join(" | ".join([m["name"], m.get("desc", ""), ", ".join(m.get("tags", []))] + (["silent"] if m.get("silent") else [])).rstrip(" |") for m in meals())
     return render_template("admin/settings.html", meals_text=text, deadline=deadline(),
                            sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, email_via=sv.EMAIL_VIA, admins=ADMINS)
+
+
+@app.route("/admin/settings/test-email", methods=["POST"])
+@admin_required
+def admin_test_email():
+    to = request.form.get("to", "").strip()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", to):
+        flash("Enter a valid email address for the test.")
+        return redirect(url_for("admin_settings"))
+    m = [x["name"] for x in meals()]
+    mock = [{"first_name": "Chris", "last_name": "Bolinger", "status": "yes", "meal": m[0] if m else ""},
+            {"first_name": "Tori", "last_name": "Perko", "status": "yes", "meal": m[1] if len(m) > 1 else (m[0] if m else "")}]
+    subject, text, html = invitation_email({"email": to, "dietary_note": ""}, mock)
+    subject = "[TEST] " + subject
+    ok, detail = sv.send_email_now(to, subject, text, html)
+    db.log("settings", f"Test email to {to}: {'sent' if ok else 'failed'}", None, session["admin"])
+    flash(f"Mock RSVP confirmation sent to {to}. Check the inbox (and spam)." if ok else f"Test email failed: {detail}")
+    return redirect(url_for("admin_settings"))
 
 
 # ------------------------------------------------------------------ registry

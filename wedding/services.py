@@ -191,10 +191,14 @@ def _send_resend(to, subject, text, html):
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             log.info("Email sent to %s via Resend: %s (%s)", to, subject, json.loads(r.read()).get("id", ""))
+            return True, ""
     except urllib.error.HTTPError as e:
-        log.warning("Resend email to %s failed: %s %s", to, e.code, e.read().decode(errors="replace")[:300])
+        detail = e.read().decode(errors="replace")[:300]
+        log.warning("Resend email to %s failed: %s %s", to, e.code, detail)
+        return False, f"{e.code} {detail}"
     except Exception as e:
         log.warning("Resend email to %s failed: %s", to, e)
+        return False, str(e)
 
 
 def _send_now(to, subject, text, html):
@@ -218,8 +222,17 @@ def _send_now(to, subject, text, html):
         s.send_message(msg)
         s.quit()
         log.info("Email sent to %s: %s", to, subject)
+        return True, ""
     except Exception as e:
         log.warning("Email to %s failed: %s", to, e)
+        return False, str(e)
+
+
+def send_email_now(to, subject, text, html=""):
+    """Send right away and report (ok, detail). For the dashboard's test button."""
+    if not EMAIL_LIVE:
+        return False, "Email isn't connected (test mode)."
+    return _send_now(to, subject, text, html)
 
 
 def send_email(to, subject, text, html=""):
