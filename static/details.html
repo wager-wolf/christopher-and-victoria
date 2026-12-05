@@ -158,7 +158,7 @@ nav .links a.navbtn:hover{color:#16231b;transform:translateY(-1px);box-shadow:0 
 .sched h3{margin:4px 0 2px;font:500 clamp(22px,2.6vw,26px)/1.2 "Cormorant Garamond",serif;color:var(--ink)}
 .sched .rng{margin:0 0 6px;font:500 12px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
 .sched .nt{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
-.dress{text-align:center;margin:0 0 56px}
+.dress{text-align:center;margin:30px 0 56px}
 .dress .dc{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:6px;padding:26px clamp(40px,7vw,72px) 26px;border-radius:14px;
   background:radial-gradient(120% 90% at 50% 0%,rgba(232,201,132,.28),transparent 60%),radial-gradient(90% 120% at 50% 120%,rgba(120,60,70,.35),transparent 60%),linear-gradient(160deg,#21402f 0%,#16291f 55%,#2a1f26 100%);
   border:1px solid #d9b46a;outline:1px solid rgba(217,180,106,.55);outline-offset:6px;
@@ -170,7 +170,8 @@ nav .links a.navbtn:hover{color:#16231b;transform:translateY(-1px);box-shadow:0 
 .dress .dc b{font:italic 500 clamp(30px,4.6vw,42px)/1.1 "Cormorant Garamond",serif;color:#f4e2b4;text-shadow:0 1px 12px rgba(232,201,132,.35)}
 .dress .dc .rule{display:flex;align-items:center;gap:10px;color:#d9b46a;font-size:11px;margin-top:4px}
 .dress .dc .rule::before,.dress .dc .rule::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,#d9b46a,transparent)}
-.map{margin:30px auto 56px;border-radius:28px;overflow:hidden;border:2px solid #d9b46a;outline:1px solid rgba(217,180,106,.5);outline-offset:6px;box-shadow:0 16px 40px rgba(0,0,0,.3);aspect-ratio:16/10;max-height:440px;background:var(--band);-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}
+.map{width:100vw;max-width:none;margin:clamp(48px,7vw,72px) 0 calc(-1 * clamp(48px,7vw,96px)) calc(50% - 50vw);height:clamp(220px,30vh,320px);aspect-ratio:auto!important;max-height:none;border-radius:0;border:0;border-top:2px solid #d9b46a;border-bottom:2px solid #d9b46a;outline:0;box-shadow:0 -10px 30px rgba(0,0,0,.25);overflow:hidden;background:var(--band)}
+.map iframe{display:block;width:100%;height:100%;border:0}
 .map iframe{display:block;width:100%;height:100%;border:0}
 .map:empty{display:none}
 @media(max-width:600px){}
@@ -372,6 +373,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .sched li{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .sched li.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.sched li{opacity:1;transform:none}}
+.venue-pics{position:relative;display:flex;justify-content:center;align-items:flex-start;max-width:720px;margin:36px auto 10px;padding-bottom:40px}
+.venue-pics figure{margin:0;position:relative;width:min(46%,320px);aspect-ratio:3/4.2;border-radius:999px 999px 16px 16px;overflow:hidden;border:2px solid #d9b46a;outline:1px solid rgba(217,180,106,.5);outline-offset:6px;box-shadow:0 20px 44px rgba(0,0,0,.4);background:#132119}
+.venue-pics figure:first-child{transform:rotate(-3deg);z-index:1;margin-right:-4%}
+.venue-pics figure:last-child{transform:rotate(3deg) translateY(40px);z-index:2}
+.venue-pics img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s ease}
+.venue-pics figure:hover{z-index:3}
+.venue-pics figure:hover img{transform:scale(1.06)}
+.venue-pics figure{transition:transform .5s ease}
+.venue-pics figure:first-child:hover{transform:rotate(-1deg) scale(1.02)}
+.venue-pics figure:last-child:hover{transform:rotate(1deg) translateY(36px) scale(1.02)}
+.venue-pics figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 10px 16px;text-align:center;font:400 clamp(20px,2.8vw,30px)/1 var(--script);color:#f6e7c1;background:linear-gradient(180deg,transparent,rgba(10,20,14,.82));text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.venue-pics figcaption small{display:block;margin-top:6px;font:500 10.5px Jost,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e2c27d}
+.venue-pics .vp-sprig{position:absolute;z-index:4;left:50%;bottom:-4px;transform:translateX(-50%);width:150px;height:46px;overflow:visible}
+@media(max-width:480px){.venue-pics{padding-bottom:28px}.venue-pics figure{border-width:1.5px;outline-offset:4px}.venue-pics figure:last-child{transform:rotate(3deg) translateY(28px)}.venue-pics figcaption{font-size:19px;padding:30px 4px 10px}.venue-pics figcaption small{font-size:9px;letter-spacing:.16em}}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -473,10 +488,15 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
     <p class="v-name">Pomme at Radnor</p>
     <p class="v-date" id="dayLede"></p>
     <p class="v-addr">175 King of Prussia Rd, Radnor, PA 19087</p>
+    <div class="venue-pics">
+      <figure><img src="/static/photos/pomme-garden.jpg" alt="Pomme's garden ceremony site with a white arbor and wooden chairs beneath tall trees" loading="lazy"><figcaption>The ceremony<small>5:30 pm · the garden</small></figcaption></figure>
+      <figure><img src="/static/photos/pomme-reception.jpg" alt="Pomme's reception room with greenery, string lights and candlelit tables" loading="lazy"><figcaption>The reception<small>7:00 pm · indoors</small></figcaption></figure>
+      <svg class="vp-sprig" viewBox="0 0 150 46" aria-hidden="true"><path d="M8 30Q75 14 142 30" fill="none" stroke="#c9a45e" stroke-width="1.2"/><use href="#leafA" transform="translate(40 24) rotate(-40) scale(.8)"/><use href="#leafB" transform="translate(50 22) rotate(30) scale(.8)"/><use href="#leafA" transform="translate(100 22) rotate(-30) scale(.8)"/><use href="#leafB" transform="translate(110 24) rotate(40) scale(.8)"/><g filter="url(#soft)"><use href="#blossom" transform="translate(58 22) scale(.7)"/><use href="#blossom" transform="translate(92 22) scale(.7)"/><use href="#rose-blush" transform="translate(75 20) scale(.95)"/></g></svg>
+    </div>
   </div>
-  <div class="map" id="map"></div>
   <p class="dress" id="dress"></p>
   <ul class="sched" id="sched"></ul>
+  <div class="map" id="map"></div>
 </div></section>
 
 <section class="band" id="photos"><div class="wrap center">
