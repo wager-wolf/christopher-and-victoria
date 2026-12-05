@@ -354,6 +354,24 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .hero-go .wreath .sun{animation:sunIn 1.6s ease both}
 @keyframes sunIn{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.wreath .sun .halo,.wreath .sun .rays{animation:none}}
+/* timeline: stand-out pass */
+.sched::before{width:2px;left:30.5px;background:linear-gradient(180deg,transparent,#e2c27d 6%,#c79f55 50%,#e2c27d 94%,transparent);opacity:1;box-shadow:0 0 10px rgba(226,194,125,.45)}
+.sched .ico{color:#f3d98f;background:radial-gradient(circle at 50% 30%,light-dark(#fffaf0,#2c4a37),light-dark(#f1e2c0,#15261c));border:1.5px solid #d9b46a;box-shadow:0 0 0 5px light-dark(#f8f4ea,#111a15),0 0 0 6px rgba(217,180,106,.35),0 0 22px rgba(232,201,132,.35),0 8px 22px rgba(0,0,0,.3)}
+.sched .ico svg{stroke-width:1.6}
+.sched .ev{position:relative;overflow:hidden;padding:18px 22px 20px;border:1px solid rgba(217,180,106,.45);background:radial-gradient(120% 140% at 0% 0%,rgba(232,201,132,.14),transparent 55%),linear-gradient(160deg,light-dark(#fffdf6,#1f3528),light-dark(#f6eedb,#15241b) 70%,light-dark(#f3e9d4,#211c22));box-shadow:0 14px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,240,200,.12)}
+.sched .ev::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(180deg,#f0d898,#c79f55)}
+.sched .ev::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,240,200,.10) 50%,transparent 60%);transform:translateX(-100%);transition:transform .9s ease}
+.sched li:hover .ev{border-color:#d9b46a;background:radial-gradient(120% 140% at 0% 0%,rgba(232,201,132,.2),transparent 55%),linear-gradient(160deg,light-dark(#fffdf6,#24402f),light-dark(#f6eedb,#172a1f) 70%,light-dark(#f3e9d4,#241e25));transform:translateY(-2px)}
+.sched li:hover .ev::after{transform:translateX(100%)}
+.sched .ev{transition:border-color .3s,background .3s,transform .3s}
+.sched .t{font-size:clamp(36px,4.6vw,46px);color:#f0d394;text-shadow:0 0 16px rgba(232,201,132,.3)}
+.sched .t small{color:#e2c27d;font-size:13px}
+.sched h3{font-size:clamp(24px,2.9vw,29px);font-weight:600;color:light-dark(#1f3829,#fbf3dd)}
+.sched .rng{color:light-dark(#8a6a2c,#d9c08a);letter-spacing:.2em}
+.sched .nt{color:light-dark(#4d5e52,#d8d2c0);font-size:15.5px}
+.sched li{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.sched li.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.sched li{opacity:1;transform:none}}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -671,6 +689,12 @@ const ICONS = {
   glasses: '<path d="M5 3h5l-.5 6a2 2 0 0 1-4 0zM14 3h5l-.5 6a2 2 0 0 1-4 0zM7.5 11v8M16.5 11v8M5 19h5M14 19h5"/><path d="M11.2 5.5l1.6-1M11.4 8l1.4.3"/>',
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'
 };
+requestAnimationFrame(() => {
+  const lis = document.querySelectorAll("#sched li");
+  if (!("IntersectionObserver" in window)) { lis.forEach(l => l.classList.add("in")); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .25 });
+  lis.forEach((l, i) => { l.style.transitionDelay = (i * 0.12) + "s"; io.observe(l); });
+});
 $("#sched").innerHTML = C.events.map(e => `<li>
   <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[e.icon] || ICONS.music}</svg></span>
   <div class="ev"><div class="t">${esc(e.time)}<small>${esc(e.ampm || "")}</small></div>
