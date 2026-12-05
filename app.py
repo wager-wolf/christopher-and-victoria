@@ -277,18 +277,84 @@ def _html(title, lines, footer=""):
 <p style="color:#5a6b5f;font-size:14px;margin-top:22px">{footer}</p></div></div>"""
 
 
+def _guest_html(coming, people, note=""):
+    """Guest confirmation email in the site's emerald & gold theme."""
+    E, G, INK, SOFT, CREAM = "#1f3a2e", "#b08a46", "#2c3a2f", "#6c6a5a", "#fffdf7"
+    serif = "Georgia,'Times New Roman',serif"
+    bodoni = "'Bodoni Moda','Bodoni 72',Didot,'Didot LT STD',Georgia,serif"
+    sans = "'Helvetica Neue',Helvetica,Arial,sans-serif"
+    title = "We can\u2019t wait to celebrate with you!" if coming else "You\u2019ll be missed!"
+    rows = ""
+    for p in people:
+        if p["status"] not in ("yes", "no"):
+            continue
+        right = (escape(meal_name(p["meal"])) or "Attending") if p["status"] == "yes" else "Not attending"
+        rows += (f'<tr><td style="padding:10px 12px 10px 0;border-bottom:1px solid #efe5cf;font:17px/1.3 {serif};color:{INK};white-space:nowrap">{escape(full_name(p))}</td>'
+                 f'<td align="right" style="padding:10px 0;border-bottom:1px solid #efe5cf;font:italic 16px/1.3 {serif};color:{SOFT}">{right}</td></tr>')
+    venue = ""
+    if coming:
+        venue = f"""
+<tr><td align="center" style="padding:6px 32px 0">
+  <div style="font:400 30px/1 {bodoni};letter-spacing:.5em;margin-right:-.5em;color:{E}">POMME</div>
+  <div style="margin-top:10px;font:600 11px/1 {sans};letter-spacing:.34em;margin-right:-.34em;color:{G}">RADNOR</div>
+  <div style="margin-top:20px;font:18px/1.4 {serif};color:{INK}">{escape(SITE["date_text"])}</div>
+  <div style="margin-top:4px;font:15px/1.5 {serif};color:{SOFT}">Guests arrive 5:00 pm &middot; Ceremony 5:30 pm</div>
+  <div style="margin-top:2px;font:14px/1.5 {serif};color:{SOFT}">175 King of&#8204; Prussia Rd &middot; Radnor, PA</div>
+</td></tr>"""
+    hotel = ""
+    if coming:
+        hotel = f"""
+<tr><td align="center" style="padding:26px 32px 0">
+  <a href="{escape(HOTEL_URL)}" style="display:inline-block;background:{E};color:{CREAM};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.18em;padding:15px 26px;border-radius:999px">BOOK THE RADNOR HOTEL</a>
+  <div style="margin-top:10px;font:italic 14px/1.5 {serif};color:{SOFT}">Our room block has a discounted rate, and a shuttle runs back to the hotel after the reception.</div>
+</td></tr>"""
+    note_row = f'<tr><td style="padding:8px 0 0;font:italic 14px/1.5 {serif};color:{SOFT}" colspan="2">{escape(note)}</td></tr>' if note else ""
+    photo = abs_url("/static/photos/email-couple.jpg")
+    rsvp = abs_url("/rsvp")
+    return f"""<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"></head>
+<body style="margin:0;padding:0;background:#f4efe3">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">{escape(title)} Your RSVP for June 11, 2027 at Pomme.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe3"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:{CREAM};border:1px solid #e2d4b7;border-radius:16px;overflow:hidden">
+<tr><td align="center" style="background:{E};padding:26px 24px 22px">
+  <div style="font:600 10.5px/1 {sans};letter-spacing:.38em;margin-right:-.38em;color:#d9b46a">HAPPILY EVER BOLINGER</div>
+  <div style="margin-top:12px;font:italic 26px/1.2 {serif};color:{CREAM}">Christopher &amp; Victoria</div>
+</td></tr>
+<tr><td style="padding:0;line-height:0"><img src="{photo}" width="520" alt="Chris and Tori" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
+<tr><td align="center" style="padding:30px 32px 6px">
+  <div style="font:400 27px/1.25 {serif};color:{E}">{escape(title)}</div>
+  <div style="margin:16px auto 0;font:14px/1 {serif};color:#d9b46a;letter-spacing:.5em">&#10022;</div>
+</td></tr>{venue}
+<tr><td style="padding:28px 32px 0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf6ea;border:1px solid #ebdcb9;border-radius:12px"><tr><td style="padding:16px 20px 8px">
+    <div style="font:600 10.5px/1 {sans};letter-spacing:.28em;color:{G};padding-bottom:4px">YOUR RSVP</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}{note_row}</table>
+  </td></tr></table>
+</td></tr>{hotel}
+<tr><td align="center" style="padding:26px 32px 30px;font:14px/1.6 {serif};color:{SOFT}">
+  Need to change something? <a href="{rsvp}" style="color:{E};font-weight:bold">Update your RSVP</a><br>before {escape(deadline_text())}.
+</td></tr>
+<tr><td align="center" style="background:#f6efdf;border-top:1px solid #e9dcbc;padding:16px 24px;font:12px/1.5 {sans};letter-spacing:.06em;color:{SOFT}">
+  <a href="{abs_url('/')}" style="color:{G};text-decoration:none">happilyeverbolinger.com</a>
+</td></tr>
+</table></td></tr></table></body></html>"""
+
+
 def invitation_email(inv, people):
     """(subject, text, html) for the guest's RSVP confirmation."""
     coming = any(p["status"] == "yes" for p in people)
     title = "We can't wait to celebrate with you!" if coming else "You'll be missed!"
     lines = ([SITE["date_text"], "Pomme, 175 King of Prussia Rd, Radnor, PA", "5:00 pm guest arrival · 5:30 pm ceremony", ""]
              if coming else ["Thank you for letting us know.", ""]) + ["Your RSVP:"] + _people_lines(people)
-    extra = [l for l in [inv.get("dietary_note", "")] if l]
+    note = inv.get("dietary_note", "") or ""
+    if note:
+        lines.append(note)
     if coming:
         lines += ["", f"Room block at The Radnor Hotel: {HOTEL_URL}"]
     change = f"Need to change something? Search your name again at {abs_url('/rsvp')} before {deadline_text()}."
     return ("Your RSVP for Christopher & Victoria's wedding",
-            title + "\n\n" + "\n".join(lines + extra) + "\n\n" + change, _html(title, lines + extra, escape(change)))
+            title + "\n\n" + "\n".join(lines) + "\n\n" + change, _guest_html(coming, people, note))
 
 
 def email_invitation(inv, people):
