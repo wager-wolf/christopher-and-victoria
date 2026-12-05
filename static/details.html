@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 
 <script>
 /* ============================================================
@@ -20,7 +20,7 @@ const CONFIG = {
   names: { one: "Christopher", two: "Victoria", last1: "Bolinger", last2: "Perko", full: "Christopher Bolinger & Victoria Perko" },
   dateISO: "2027-06-11T17:30:00",  // ceremony start, local time
   dateText: "Friday, June 11, 2027",
-  place: "Pomme · Radnor, Pennsylvania",
+  place: "Pomme · Radnor",
   heroPhoto: "/static/photos/hero.jpg",     // header background photo
   rsvpBy: "May 1, 2027",
 
@@ -446,6 +446,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .h-stars{display:inline-flex;gap:1px;font-size:15px;line-height:1}
 .h-stars i{font-style:normal;background:linear-gradient(90deg,#f2c14e var(--f),rgba(242,193,78,.25) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(max-width:480px){.hf-pic{margin:-22px -18px 16px}.h-others li{grid-template-columns:1fr}.ho-pic{aspect-ratio:16/8;min-height:0;border-right:0;border-bottom:1px solid var(--line)}}
+/* hero venue: POMME / RADNOR wordmark */
+.where .pm-word{display:flex;flex-direction:column;align-items:center;color:#fffdf7;text-shadow:0 2px 18px rgba(8,16,11,.85),0 1px 3px rgba(0,0,0,.6)}
+.where .pm-big{font:400 clamp(40px,6.4vw,74px)/1 "Bodoni Moda","Didot","Bodoni 72",serif;font-optical-sizing:auto;letter-spacing:.62em;margin-right:-.62em}
+.where .pm-sub{margin-top:clamp(10px,1.6vw,18px);font:500 clamp(14px,1.7vw,20px)/1 Jost,sans-serif;letter-spacing:.32em;margin-right:-.32em}
+@media(max-width:480px){.where .pm-big{font-size:40px;letter-spacing:.5em;margin-right:-.5em}.where .pm-sub{font-size:13px}}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -679,7 +684,7 @@ $("#dress").innerHTML = C.dressCode ? `<span class="dc"><small>Dress code</small
     <g filter="url(#soft)">${u("rose-cream", 88, 44, 20, .78)}${u("rose-mauve", 104, 22, -10, .5)}${u("rose-blush", 120, 38, 0, 1.05)}
     ${u("blossom", 70, 48, 10, .75)}${u("blossom", 140, 16, 30, .6)}${u("blossom", 104, 60, 0, .6)}${u("blossom", 82, 24, 0, .55)}${u("bud-blush", 144, 52, 70, .75)}</g>
   </svg>`;
-  $("#where").innerHTML = `<span class="wt">${esc(C.place).replace(" · ", " <i>·</i> ")}</span>`;
+  $("#where").innerHTML = `<span class="pm-word" aria-label="Pomme Radnor"><span class="pm-big" aria-hidden="true">POMME</span><span class="pm-sub" aria-hidden="true">RADNOR</span></span>`;
 }
 
 const U = (id, x, y, rot = 0, s = 1) => `<use href="#${id}" transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) rotate(${(+rot).toFixed(0)}) scale(${(+s).toFixed(2)})"/>`;
