@@ -33,10 +33,10 @@ const CONFIG = {
   ],
 
   events: [
-    { time: "5:00", ampm: "pm", title: "Guests arrive", range: "5:00 – 5:30 pm", note: "Please allow time for parking and finding your seat.", icon: "arch" },
-    { time: "5:30", ampm: "pm", title: "Wedding ceremony", range: "5:30 – 6:00 pm", note: "Beneath the trees in Pomme's garden.", icon: "rings" },
-    { time: "6:00", ampm: "pm", title: "Cocktail hour", range: "6:00 – 7:00 pm", note: "Drinks and hors d'oeuvres to start the celebration.", icon: "glasses" },
-    { time: "7:00", ampm: "pm", title: "Reception", range: "7:00 – 11:00 pm", note: "Dinner, toasts, and dancing into the night.", icon: "music" }
+    { time: "5:00", ampm: "pm", title: "Guests arrive", img: "/static/photos/pomme-fountain.jpg", alt: "The fountain in Pomme's garden", range: "5:00 – 5:30 pm", note: "Please allow time for parking and finding your seat.", icon: "arch" },
+    { time: "5:30", ampm: "pm", title: "Wedding ceremony", img: "/static/photos/pomme-garden.jpg", alt: "Pomme's ceremony garden with a white arbor", range: "5:30 – 6:00 pm", note: "Beneath the trees in Pomme's garden.", icon: "rings" },
+    { time: "6:00", ampm: "pm", title: "Cocktail hour", img: "/static/photos/pomme-cocktails.jpg", alt: "Grilled shrimp hors d\'oeuvres on lemon slices", range: "6:00 – 7:00 pm", note: "Drinks and hors d'oeuvres to start the celebration.", icon: "glasses" },
+    { time: "7:00", ampm: "pm", title: "Reception", img: "/static/photos/pomme-reception.jpg", alt: "Pomme's candlelit reception room", range: "7:00 – 11:00 pm", note: "Dinner, toasts, and dancing into the night.", icon: "music" }
   ],
   mapQuery: "Pomme, 175 King of Prussia Rd, Radnor, PA 19087",  // pinned on the map
   dressCode: "Formal attire",
@@ -387,6 +387,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .venue-pics figcaption small{display:block;margin-top:6px;font:500 10.5px Jost,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e2c27d}
 .venue-pics .vp-sprig{position:absolute;z-index:4;left:50%;bottom:-4px;transform:translateX(-50%);width:150px;height:46px;overflow:visible}
 @media(max-width:480px){.venue-pics{padding-bottom:28px}.venue-pics figure{border-width:1.5px;outline-offset:4px}.venue-pics figure:last-child{transform:rotate(3deg) translateY(28px)}.venue-pics figcaption{font-size:19px;padding:30px 4px 10px}.venue-pics figcaption small{font-size:9px;letter-spacing:.16em}}
+/* timeline photos */
+.sched{max-width:820px}
+.sched li{grid-template-columns:64px minmax(0,1fr) clamp(150px,22vw,200px)}
+.sched .ev{align-self:center}
+.ev-pic{margin:0;position:relative;aspect-ratio:3/4;border-radius:999px 999px 14px 14px;overflow:hidden;border:2px solid #d9b46a;outline:1px solid rgba(217,180,106,.45);outline-offset:5px;box-shadow:0 16px 36px rgba(0,0,0,.38);transform:rotate(2deg);transition:transform .5s ease}
+.sched li:nth-child(even) .ev-pic{transform:rotate(-2deg)}
+.ev-pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s ease}
+.sched li:hover .ev-pic{transform:rotate(0) scale(1.03)}
+.sched li:hover .ev-pic img{transform:scale(1.07)}
+@media(max-width:700px){
+  .sched li{grid-template-columns:48px minmax(0,1fr);grid-template-areas:"ico pic" "ico ev";row-gap:12px}
+  .sched .ico{grid-area:ico}.sched .ev{grid-area:ev}
+  .ev-pic{grid-area:pic;aspect-ratio:16/10;border-radius:120px 120px 12px 12px;transform:none!important;outline-offset:3px}
+}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -488,11 +502,6 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
     <p class="v-name">Pomme at Radnor</p>
     <p class="v-date" id="dayLede"></p>
     <p class="v-addr">175 King of Prussia Rd, Radnor, PA 19087</p>
-    <div class="venue-pics">
-      <figure><img src="/static/photos/pomme-garden.jpg" alt="Pomme's garden ceremony site with a white arbor and wooden chairs beneath tall trees" loading="lazy"><figcaption>The ceremony<small>5:30 pm · the garden</small></figcaption></figure>
-      <figure><img src="/static/photos/pomme-reception.jpg" alt="Pomme's reception room with greenery, string lights and candlelit tables" loading="lazy"><figcaption>The reception<small>7:00 pm · indoors</small></figcaption></figure>
-      <svg class="vp-sprig" viewBox="0 0 150 46" aria-hidden="true"><path d="M8 30Q75 14 142 30" fill="none" stroke="#c9a45e" stroke-width="1.2"/><use href="#leafA" transform="translate(40 24) rotate(-40) scale(.8)"/><use href="#leafB" transform="translate(50 22) rotate(30) scale(.8)"/><use href="#leafA" transform="translate(100 22) rotate(-30) scale(.8)"/><use href="#leafB" transform="translate(110 24) rotate(40) scale(.8)"/><g filter="url(#soft)"><use href="#blossom" transform="translate(58 22) scale(.7)"/><use href="#blossom" transform="translate(92 22) scale(.7)"/><use href="#rose-blush" transform="translate(75 20) scale(.95)"/></g></svg>
-    </div>
   </div>
   <p class="dress" id="dress"></p>
   <ul class="sched" id="sched"></ul>
@@ -718,7 +727,7 @@ requestAnimationFrame(() => {
 $("#sched").innerHTML = C.events.map(e => `<li>
   <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[e.icon] || ICONS.music}</svg></span>
   <div class="ev"><div class="t">${esc(e.time)}<small>${esc(e.ampm || "")}</small></div>
-  <h3>${esc(e.title)}</h3>${e.range ? `<p class="rng">${esc(e.range)}</p>` : ""}${e.note ? `<p class="nt">${esc(e.note)}</p>` : ""}</div></li>`).join("");
+  <h3>${esc(e.title)}</h3>${e.range ? `<p class="rng">${esc(e.range)}</p>` : ""}${e.note ? `<p class="nt">${esc(e.note)}</p>` : ""}</div>${e.img ? `<figure class="ev-pic"><img src="${esc(e.img)}" alt="${esc(e.alt || "")}" loading="lazy"></figure>` : ""}</li>`).join("");
 if (C.mapQuery) $("#map").innerHTML = `<iframe title="Map to ${esc(C.mapQuery)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(C.mapQuery)}&amp;z=15&amp;output=embed"></iframe>`;
 
 if ($("#rsvpLede")) $("#rsvpLede").textContent = `Kindly reply by ${C.rsvpBy}.`;
