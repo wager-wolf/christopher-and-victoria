@@ -283,7 +283,7 @@ def _guest_html(coming, people, note=""):
     serif = "Georgia,'Times New Roman',serif"
     bodoni = "'Bodoni Moda','Bodoni 72',Didot,'Didot LT STD',Georgia,serif"
     sans = "'Helvetica Neue',Helvetica,Arial,sans-serif"
-    title = "We can\u2019t wait to celebrate with you!" if coming else "You\u2019ll be missed!"
+    title = "Can\u2019t Wait to See You!" if coming else "We\u2019ll miss you, but thank you for letting us know."
     rows = ""
     for p in people:
         if p["status"] not in ("yes", "no"):
@@ -317,10 +317,10 @@ def _guest_html(coming, people, note=""):
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{escape(title)} Your RSVP for June 11, 2027 at Pomme.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe3"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:{CREAM};border:1px solid #e2d4b7;border-radius:16px;overflow:hidden">
+<tr><td align="center" style="padding:30px 28px 22px;font:400 {'28px' if coming else '23px'}/1.25 {serif};color:{E}">{escape(title)}</td></tr>
 <tr><td style="padding:0;line-height:0"><img src="{photo}" width="520" alt="Chris and Tori" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
-<tr><td align="center" style="padding:30px 32px 6px">
-  <div style="font:400 27px/1.25 {serif};color:{E}">{escape(title)}</div>
-  <div style="margin:16px auto 0;font:14px/1 {serif};color:#d9b46a;letter-spacing:.5em">&#10022;</div>
+<tr><td align="center" style="padding:6px 32px 0">
+  <div style="margin:22px auto 0;font:14px/1 {serif};color:#d9b46a;letter-spacing:.5em">&#10022;</div>
 </td></tr>{venue}
 <tr><td style="padding:28px 32px 0">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf6ea;border:1px solid #ebdcb9;border-radius:12px"><tr><td style="padding:16px 20px 8px">
@@ -340,9 +340,9 @@ def _guest_html(coming, people, note=""):
 def invitation_email(inv, people):
     """(subject, text, html) for the guest's RSVP confirmation."""
     coming = any(p["status"] == "yes" for p in people)
-    title = "We can't wait to celebrate with you!" if coming else "You'll be missed!"
+    title = "Can't wait to see you!" if coming else "We'll miss you, but thank you for letting us know."
     lines = ([SITE["date_text"], "Pomme, 175 King of Prussia Rd, Radnor, PA", "5:00 pm guest arrival · 5:30 pm ceremony", ""]
-             if coming else ["Thank you for letting us know.", ""]) + ["Your RSVP:"] + _people_lines(people)
+             if coming else [""]) + ["Your RSVP:"] + _people_lines(people)
     note = inv.get("dietary_note", "") or ""
     if note:
         lines.append(note)
@@ -913,11 +913,14 @@ def admin_test_email():
     m = [x["name"] for x in meals()]
     mock = [{"first_name": "Chris", "last_name": "Bolinger", "status": "yes", "meal": m[0] if m else ""},
             {"first_name": "Tori", "last_name": "Perko", "status": "yes", "meal": m[1] if len(m) > 1 else (m[0] if m else "")}]
-    subject, text, html = invitation_email({"email": to, "dietary_note": ""}, mock)
-    subject = "[TEST] " + subject
-    ok, detail = sv.send_email_now(to, subject, text, html)
+    results = []
+    for label, people in (("attending", mock), ("not attending", [dict(p, status="no") for p in mock])):
+        subject, text, html = invitation_email({"email": to, "dietary_note": ""}, people)
+        results.append(sv.send_email_now(to, f"[TEST {label}] " + subject, text, html))
+    ok = all(r[0] for r in results)
+    detail = "; ".join(r[1] for r in results if not r[0])
     db.log("settings", f"Test email to {to}: {'sent' if ok else 'failed'}", None, session["admin"])
-    flash(f"Mock RSVP confirmation sent to {to}. Check the inbox (and spam)." if ok else f"Test email failed: {detail}")
+    flash(f"Mock RSVP confirmations (yes and no) sent to {to}. Check the inbox (and spam)." if ok else f"Test email failed: {detail}")
     return redirect(url_for("admin_settings"))
 
 
