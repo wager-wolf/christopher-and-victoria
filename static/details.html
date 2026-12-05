@@ -52,9 +52,9 @@ const CONFIG = {
     { name: "The Radnor Hotel", featured: true, address: "591 E Lancaster Ave, Wayne, PA 19087", phone: "610-688-5800",
       detail: "Just a few minutes from Pomme. We've reserved a block of rooms for the nights of June 10 and 11, and the hotel is offering our guests a discounted group rate. Please book by May 10, 2027.",
       link: "https://www.reseze.net/servlet/SendPage?hotelid=1823&skipfirstpage=true&page=67656", linkText: "Book your room" },
-    { name: "The Brandywine, Radnor", note: "A Tribute Portfolio Hotel", address: "165 King of Prussia Rd, Radnor, PA 19087", phone: "484-584-0445", dist: "Next door to Pomme" },
-    { name: "The Inn at Villanova University", address: "601 County Line Rd, Wayne, PA 19087", phone: "610-519-8000", dist: "About 1 mile from Pomme" },
-    { name: "City Express by Marriott King of Prussia", address: "131 S Gulph Rd, King of Prussia, PA 19406", phone: "610-265-4500", dist: "About 3 miles from Pomme" }
+    { name: "The Brandywine, Radnor", note: "A Tribute Portfolio Hotel", address: "165 King of Prussia Rd, Radnor, PA 19087", phone: "484-584-0445", dist: "Next door to Pomme", site: "https://www.marriott.com/PHLTR" },
+    { name: "The Inn at Villanova University", address: "601 County Line Rd, Wayne, PA 19087", phone: "610-519-8000", dist: "About 1 mile from Pomme", site: "https://theinnatvillanova.com/" },
+    { name: "City Express by Marriott King of Prussia", address: "131 S Gulph Rd, King of Prussia, PA 19406", phone: "610-265-4500", dist: "About 3 miles from Pomme", site: "https://www.marriott.com/PHLKX" }
   ],
   registry: [
     { name: "Our registry", link: "/registry" }
@@ -418,6 +418,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .h-sub{text-align:center;color:var(--soft);font-size:14.5px;margin:6px 0 16px}
 .h-others ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .h-others a{text-decoration:underline}
+.h-others a.h-site{display:inline-flex;margin-top:10px;padding:8px 16px;border-radius:999px;border:1px solid #d9b46a;color:light-dark(#8a6a2c,#f0d898);font:600 12.5px Jost,sans-serif;letter-spacing:.06em;text-decoration:none;transition:background .2s}
+.h-others a.h-site:hover{background:rgba(217,180,106,.14)}
 .h-others li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.03))}
 .h-num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid #d9b46a;color:#d9b46a;font:500 18px "Cormorant Garamond",serif}
 .h-others h5{margin:0;font:500 21px/1.2 "Cormorant Garamond",serif;color:var(--ink)}
@@ -788,7 +790,7 @@ $("#travelList").innerHTML = feat.map(t => `<div class="hotel featured">
  + (others.length ? `<div class="h-others"><h4>Other nearby hotels</h4><p class="h-sub">Listed from closest to farthest. These aren't part of our room block, so book directly.</p><ol>${others.map((t, i) => `<li>
   <span class="h-num">${i + 1}</span>
   <div><h5>${esc(t.name)}${t.note ? ` <small>${esc(t.note)}</small>` : ""}</h5><p class="h-dist">${esc(t.dist || "")}</p>
-  <p class="addr">${esc(t.address)} · <a href="${telHref(t.phone)}" class="nw">${esc(t.phone)}</a> · <a href="${mapsQ(t)}" target="_blank" rel="noopener">Map</a></p></div></li>`).join("")}</ol></div>` : "");
+  <p class="addr">${esc(t.address)} · <a href="${telHref(t.phone)}" class="nw">${esc(t.phone)}</a> · <a href="${mapsQ(t)}" target="_blank" rel="noopener">Map</a></p>${t.site ? `<a class="h-site" href="${esc(safeUrl(t.site))}" target="_blank" rel="noopener">Book on hotel website ↗</a>` : ""}</div></li>`).join("")}</ol></div>` : "");
 $("#regList").innerHTML = C.registry.map(t => `<a href="${esc(safeUrl(t.link))}"><h3>${esc(t.name)}</h3><p>See gifts and claim one →</p></a>`).join("");
 
 /* galleries + lightbox */
