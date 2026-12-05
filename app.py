@@ -317,10 +317,6 @@ def _guest_html(coming, people, note=""):
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{escape(title)} Your RSVP for June 11, 2027 at Pomme.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe3"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:{CREAM};border:1px solid #e2d4b7;border-radius:16px;overflow:hidden">
-<tr><td align="center" style="background:{E};padding:26px 24px 22px">
-  <div style="font:600 10.5px/1 {sans};letter-spacing:.38em;margin-right:-.38em;color:#d9b46a">HAPPILY EVER BOLINGER</div>
-  <div style="margin-top:12px;font:italic 26px/1.2 {serif};color:{CREAM}">Christopher &amp; Victoria</div>
-</td></tr>
 <tr><td style="padding:0;line-height:0"><img src="{photo}" width="520" alt="Chris and Tori" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
 <tr><td align="center" style="padding:30px 32px 6px">
   <div style="font:400 27px/1.25 {serif};color:{E}">{escape(title)}</div>
