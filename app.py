@@ -319,8 +319,8 @@ def _guest_html(coming, people, note=""):
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{escape(title)} {escape(sub)} Your RSVP for June 11, 2027 at Pomme.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe3"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:{CREAM};border:1px solid #e2d4b7;border-radius:16px;overflow:hidden">
-<tr><td align="center" style="padding:24px 24px 0;line-height:0"><img src="{head}" width="440" alt="{escape(title)}" style="display:block;width:100%;max-width:440px;height:auto;border:0;margin:0 auto;font:italic 30px Georgia,serif;color:{E}"></td></tr>
-<tr><td align="center" style="padding:2px 28px 22px;font:italic 19px/1.4 {serif};color:{G}">{escape(sub)}</td></tr>
+<tr><td align="center" style="padding:22px 16px 0;line-height:0"><img src="{head}" width="488" alt="{escape(title)}" style="display:block;width:100%;max-width:488px;height:auto;border:0;margin:0 auto;font:italic 30px Georgia,serif;color:{E}"></td></tr>
+<tr><td align="center" style="padding:0 28px 24px;font:italic 22px/1.4 {serif};color:{G};letter-spacing:.02em">{escape(sub)}</td></tr>
 <tr><td style="padding:0;line-height:0"><img src="{photo}" width="520" alt="Chris and Tori" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
 <tr><td align="center" style="padding:6px 32px 0">
   <div style="margin:22px auto 0;font:14px/1 {serif};color:#d9b46a;letter-spacing:.5em">&#10022;</div>
