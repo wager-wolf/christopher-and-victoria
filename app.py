@@ -283,7 +283,9 @@ def _guest_html(coming, people, note=""):
     serif = "Georgia,'Times New Roman',serif"
     bodoni = "'Bodoni Moda','Bodoni 72',Didot,'Didot LT STD',Georgia,serif"
     sans = "'Helvetica Neue',Helvetica,Arial,sans-serif"
-    title = "Can\u2019t Wait to See You!" if coming else "We\u2019ll miss you, but thank you for letting us know."
+    title = "We Can\u2019t Wait" if coming else "You Will Be Missed"
+    sub = "to see you there!" if coming else "Thank you for letting us know!"
+    head = abs_url(f"/static/photos/email-head-{'yes' if coming else 'no'}.png")
     rows = ""
     for p in people:
         if p["status"] not in ("yes", "no"):
@@ -314,10 +316,11 @@ def _guest_html(coming, people, note=""):
     return f"""<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"></head>
 <body style="margin:0;padding:0;background:#f4efe3">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">{escape(title)} Your RSVP for June 11, 2027 at Pomme.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">{escape(title)} {escape(sub)} Your RSVP for June 11, 2027 at Pomme.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe3"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:{CREAM};border:1px solid #e2d4b7;border-radius:16px;overflow:hidden">
-<tr><td align="center" style="padding:30px 28px 22px;font:400 {'28px' if coming else '23px'}/1.25 {serif};color:{E}">{escape(title)}</td></tr>
+<tr><td align="center" style="padding:24px 24px 0;line-height:0"><img src="{head}" width="440" alt="{escape(title)}" style="display:block;width:100%;max-width:440px;height:auto;border:0;margin:0 auto;font:italic 30px Georgia,serif;color:{E}"></td></tr>
+<tr><td align="center" style="padding:2px 28px 22px;font:italic 19px/1.4 {serif};color:{G}">{escape(sub)}</td></tr>
 <tr><td style="padding:0;line-height:0"><img src="{photo}" width="520" alt="Chris and Tori" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
 <tr><td align="center" style="padding:6px 32px 0">
   <div style="margin:22px auto 0;font:14px/1 {serif};color:#d9b46a;letter-spacing:.5em">&#10022;</div>
@@ -340,7 +343,7 @@ def _guest_html(coming, people, note=""):
 def invitation_email(inv, people):
     """(subject, text, html) for the guest's RSVP confirmation."""
     coming = any(p["status"] == "yes" for p in people)
-    title = "Can't wait to see you!" if coming else "We'll miss you, but thank you for letting us know."
+    title = "We can't wait to see you there!" if coming else "You will be missed. Thank you for letting us know!"
     lines = ([SITE["date_text"], "Pomme, 175 King of Prussia Rd, Radnor, PA", "5:00 pm guest arrival · 5:30 pm ceremony", ""]
              if coming else [""]) + ["Your RSVP:"] + _people_lines(people)
     note = inv.get("dietary_note", "") or ""
