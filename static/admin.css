@@ -201,3 +201,4 @@ tr.first td{border-top:2px solid var(--line)}
 .acap{display:flex;gap:6px;padding:8px 8px 0}.acap input{flex:1;min-width:0;font-size:14px;padding:6px 8px}
 .atools{display:flex;gap:6px;flex-wrap:wrap;padding:8px}
 .btn.sm{padding:5px 10px;font-size:13px;min-height:0}.btn.danger{color:#a3473a}
+.reg-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}

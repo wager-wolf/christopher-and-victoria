@@ -81,7 +81,10 @@
       {% for c in gifts[:6] %}
         <a class="drow" href="{{ url_for('admin_guest', gid=c.guest_id) }}"><span><b>{{ c.title }}</b><small>{{ c.who }}</small></span></a>
       {% else %}<p class="muted">{{ 'No gifts claimed yet.' if gift_total else 'Your registry is empty.' }}</p>{% endfor %}
-      <a class="more" href="{{ url_for('admin_registry') }}">{{ 'Manage registry →' if gift_total else 'Add your first gift →' }}</a>
+      <div class="reg-btns">
+        <a class="btn small" href="{{ url_for('admin_registry') }}">{{ '+ Add or manage gifts' if gift_total else '+ Add your first gift' }}</a>
+        <a class="btn small ghost" href="/registry" target="_blank" rel="noopener">View guest registry ↗</a>
+      </div>
     </section>
 
     <section class="card mini">
