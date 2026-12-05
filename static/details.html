@@ -49,7 +49,7 @@ const CONFIG = {
 
   menu: [{"section": "Butlered hors d'oeuvres", "items": [{"name": "Crisp popcorn shrimp, red endive spear, sweet chili glaze", "tags": ["Dairy free", "Contains shellfish"]}, {"name": "Philly cheesesteak egg roll, spicy ketchup", "tags": []}, {"name": "Spiced maple glazed fried chicken & waffles, sausage gravy", "tags": []}, {"name": "Arancini, saffron, parmesan, tomato aioli", "tags": ["Vegetarian"]}, {"name": "Vegetable spring roll, soy dipping sauce", "tags": ["Vegetarian", "Dairy free"]}, {"name": "Crispy plantain chip, avocado mousse, salsa pico", "tags": ["Vegan", "Gluten free"]}]}, {"section": "Stationary hors d'oeuvres", "items": [{"name": "Antipasti", "tags": []}]}, {"section": "Starter", "items": [{"name": "Baby romaine, grilled radicchio, Caesar, parmesan crostini, boquerón", "tags": []}]}, {"section": "Entrées", "note": "Choose one when you RSVP", "items": [{"name": "Glazed short rib, braising vegetable purée, roasted baby carrots, pomegranate gremolata", "tags": ["Gluten free", "Dairy free"]}, {"name": "Brick roasted chicken breast, whipped potato mousseline, summer squash, morel jus", "tags": ["Gluten free"]}]}, {"section": "Desserts", "items": [{"name": "Cheesecake", "tags": []}, {"name": "Tropical fruit, rum cake, coconut cream, mango coulis", "tags": ["Contains nuts"]}, {"name": "Cinnamon sugar donut", "tags": []}]}],
   travel: [
-    { name: "The Radnor Hotel", featured: true, rating: "4.3", reviews: "1,148", img: "", address: "591 E Lancaster Ave, Wayne, PA 19087", phone: "610-688-5800",
+    { name: "The Radnor Hotel", featured: true, rating: "4.3", reviews: "1,148", img: "/static/photos/hotels/radnor.jpg", address: "591 E Lancaster Ave, Wayne, PA 19087", phone: "610-688-5800",
       detail: "Just a few minutes from Pomme. We've reserved a block of rooms for the nights of June 10 and 11, and the hotel is offering our guests a discounted group rate. Please book by May 10, 2027.",
       link: "https://www.reseze.net/servlet/SendPage?hotelid=1823&skipfirstpage=true&page=67656", linkText: "Book your room" },
     { name: "The Brandywine, Radnor", rating: "4.2", reviews: "40", img: "", note: "A Tribute Portfolio Hotel", address: "165 King of Prussia Rd, Radnor, PA 19087", phone: "484-584-0445", dist: "Next door to Pomme", site: "https://www.marriott.com/PHLTR" },
@@ -430,7 +430,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 @media(max-width:480px){.hotel.featured{padding:22px 18px}.h-others li{grid-template-columns:32px minmax(0,1fr);padding:14px}.h-num{width:30px;height:30px;font-size:16px}}
 /* hotel photos + ratings */
 .hotel.featured{overflow:hidden}
-.hf-pic{margin:-28px -28px 20px;aspect-ratio:16/7;overflow:hidden;border-bottom:1.5px solid #d9b46a}
+.hf-pic{margin:-28px -28px 20px;aspect-ratio:16/7;background:#0d1712;overflow:hidden;border-bottom:1.5px solid #d9b46a}
 .hf-pic img,.ho-pic img{width:100%;height:100%;object-fit:cover;display:block}
 .h-others li{position:relative;grid-template-columns:clamp(110px,24%,170px) minmax(0,1fr);padding:0;overflow:hidden;gap:0}
 .h-others li.nopic{grid-template-columns:52px minmax(0,1fr)}
