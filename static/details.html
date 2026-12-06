@@ -109,23 +109,23 @@ a{color:inherit}
 #travel::before{background:url(/static/photos/pomme-veranda.jpg) center 40%/cover no-repeat;opacity:.16;filter:none;mix-blend-mode:normal}
 #photos{min-height:min(50vw,720px);display:grid;align-content:center}
 #photos::before{background:url(/static/photos/pomme-bridge.jpg) center 60%/cover no-repeat;opacity:.16;-webkit-mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent)}
-.band.moss{color-scheme:dark}.band.deep{color-scheme:light}
+.band.moss,.band.deep{color-scheme:dark}
 #faq h2{text-align:center}
-.band.deep h2{color:#1f3a2e;text-shadow:none}
+.band.deep h2{color:#f1dca6;text-shadow:0 0 22px rgba(232,201,132,.3)}
 .band.moss h2{color:#fbf6ea;text-shadow:0 2px 14px rgba(8,16,11,.45)}
 .faq{max-width:720px;margin:10px auto 0}
-.faq details{border-bottom:1px solid rgba(156,122,60,.3);padding:18px 4px}
-.faq details:first-child{border-top:1px solid rgba(156,122,60,.3)}
-.faq summary{font:500 clamp(20px,2.4vw,24px)/1.3 "Cormorant Garamond",serif;color:#1f3a2e}
-.faq summary:hover{color:#8a6a2c}
+.faq details{border-bottom:1px solid rgba(217,180,106,.22);padding:18px 4px}
+.faq details:first-child{border-top:1px solid rgba(217,180,106,.22)}
+.faq summary{font:500 clamp(20px,2.4vw,24px)/1.3 "Cormorant Garamond",serif;color:#f4ead2}
+.faq summary:hover{color:#f1dca6}
 .faq summary::-webkit-details-marker{display:none}
-.faq details p{font-size:16px;line-height:1.65;color:#4a5248;max-width:62ch}
+.faq details p{font-size:16px;line-height:1.65;color:#cfd4c6;max-width:62ch}
 /* solid sections blend into the photo sections */
-#details{background:linear-gradient(180deg,#efe2c2 0,rgba(239,226,194,0) clamp(120px,16%,220px)),linear-gradient(0deg,#efe2c2 0,rgba(239,226,194,0) clamp(120px,16%,220px)),radial-gradient(120% 90% at 50% 0%,var(--moss2),var(--moss) 70%)}
-#travel{background:linear-gradient(180deg,#efe2c2 0,rgba(239,226,194,0) clamp(120px,16%,220px)),linear-gradient(0deg,#efe2c2 0,rgba(239,226,194,0) clamp(120px,16%,220px)),radial-gradient(120% 90% at 50% 0%,var(--moss2),var(--moss) 70%)}
-#photos{background:linear-gradient(180deg,#efe2c2 0,rgba(239,226,194,0) clamp(120px,16%,220px)),linear-gradient(0deg,#0c1611 0,rgba(12,22,17,0) clamp(80px,10%,160px)),radial-gradient(120% 90% at 50% 0%,var(--moss2),var(--moss) 70%)}
+#details{background:linear-gradient(180deg,#111d16 0,rgba(17,29,22,0) clamp(120px,16%,220px)),linear-gradient(0deg,#111d16 0,rgba(17,29,22,0) clamp(120px,16%,220px)),radial-gradient(120% 90% at 50% 0%,var(--moss2),var(--moss) 70%)}
+#travel{background:linear-gradient(180deg,#111d16 0,rgba(17,29,22,0) clamp(120px,16%,220px)),linear-gradient(0deg,#111d16 0,rgba(17,29,22,0) clamp(120px,16%,220px)),radial-gradient(120% 90% at 50% 0%,var(--moss2),var(--moss) 70%)}
+#photos{background:linear-gradient(180deg,#111d16 0,rgba(17,29,22,0) clamp(120px,16%,220px)),linear-gradient(0deg,#0c1611 0,rgba(12,22,17,0) clamp(80px,10%,160px)),radial-gradient(120% 90% at 50% 0%,var(--moss2),var(--moss) 70%)}
 
-.band.deep{background:radial-gradient(120% 80% at 50% 0%,#f8efd9,#efe2c2 75%);color:#1f3a2e;--ink:#1f3a2e;--soft:#5d6656;--line:rgba(31,58,46,.16);--card:#fffaf0;--gold:#9c7a3c}
+.band.deep{background:#111d16;color:var(--mossInk);--ink:var(--mossInk);--soft:#c9cfbf;--line:rgba(243,236,220,.16);--card:rgba(255,255,255,.04)}
 #story::before,#story::after,#registry::before,#registry::after,#faq::before,#faq::after{display:none}
 @media(prefers-color-scheme:light){.band:not(.moss)::before{opacity:.04}}
 
@@ -307,7 +307,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .pb-img{position:absolute;inset:0;z-index:-1;background:url("/static/photos/engagement/lift-wide-bw.jpg") center 30%/cover no-repeat}
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){.pb-img{background-attachment:fixed}}
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){.band::before{background-attachment:fixed!important;filter:none!important}}
-.photo-break::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#24402f 0%,rgba(36,64,47,.62) 28%,rgba(36,64,47,.5) 50%,rgba(36,64,47,.62) 72%,#efe2c2 100%)}
+.photo-break::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#24402f 0%,rgba(36,64,47,.62) 28%,rgba(36,64,47,.5) 50%,rgba(36,64,47,.62) 72%,#111d16 100%)}
 .pb-txt{text-align:center;padding:0 18px;color:#f4e2b4}
 .pb-tag{margin:0;font:400 clamp(40px,7vw,78px)/1.05 var(--script);text-shadow:0 2px 16px rgba(0,0,0,.55)}
 .pb-sub{margin:8px 0 0;font:500 13px Jost,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#e8dcc0}
@@ -356,7 +356,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 #intro.gated:not(.go) .ix-photo{opacity:.85;filter:brightness(.42) saturate(.9) blur(1.5px);transform:scale(1.02)}
 #intro.gated .ix-gate{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff6dd;transition:opacity .6s ease,transform .8s ease}
 #intro.go .ix-gate{opacity:0;transform:scale(1.06);pointer-events:none}
-.ix-g-names{margin:0 0 22px;font:400 clamp(54px,11vw,104px)/1 var(--script);color:#f6dfa4;text-shadow:0 4px 30px rgba(0,0,0,.6);animation:gateIn 1.2s ease both}
+.ix-g-names{margin:0 0 22px;padding:0 16px;font:400 clamp(44px,9vw,96px)/1.1 var(--script);color:#f6dfa4;text-shadow:0 4px 30px rgba(0,0,0,.6);animation:gateIn 1.2s ease both}
 .ix-g-date{margin:0 0 18px;font:500 clamp(11px,1.6vw,14px) Jost,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#efe6cf;animation:gateIn 1.2s ease .2s both}
 .ix-open{position:relative;cursor:pointer;min-height:56px;padding:0 44px;border-radius:999px;border:1.5px solid #f6e3b0;background:linear-gradient(180deg,#f0d698,#c99a4b);color:#16261d;font:600 15px Jost,sans-serif;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;box-shadow:0 0 0 5px rgba(240,214,152,.2),0 14px 34px rgba(0,0,0,.45);animation:gateIn 1.2s ease .4s both}
 .ix-open:hover{filter:brightness(1.06)}
@@ -607,7 +607,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
     <p class="w3">Christopher <span>&amp;</span> Victoria</p>
   </div>
   <div class="ix-gate">
-    <p class="ix-g-names">Chris &amp; Tori</p>
+    <p class="ix-g-names">Christopher &amp; Victoria</p>
     <button class="ix-open" type="button">Tap to open</button>
     <p class="ix-g-note">&#9835; best with sound on</p>
   </div>
