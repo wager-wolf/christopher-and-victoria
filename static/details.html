@@ -604,7 +604,6 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
         <div class="when" id="when"></div>
       </div>
     </div>
-    <div class="where" id="where"></div>
     <div class="count" id="count" aria-label="Countdown to the wedding"></div>
     <a class="btn" href="/rsvp">RSVP</a>
   </div>
@@ -839,7 +838,6 @@ $("#dress").innerHTML = C.dressCode ? `<span class="dc"><small>Dress Code</small
     <g filter="url(#soft)">${u("rose-cream", 88, 44, 20, .78)}${u("rose-mauve", 104, 22, -10, .5)}${u("rose-blush", 120, 38, 0, 1.05)}
     ${u("blossom", 70, 48, 10, .75)}${u("blossom", 140, 16, 30, .6)}${u("blossom", 104, 60, 0, .6)}${u("blossom", 82, 24, 0, .55)}${u("bud-blush", 144, 52, 70, .75)}</g>
   </svg>`;
-  $("#where").innerHTML = `<span class="pm-word" aria-label="Pomme Radnor"><span class="pm-big" aria-hidden="true">POMME</span><span class="pm-sub" aria-hidden="true">RADNOR</span></span>`;
 }
 
 const U = (id, x, y, rot = 0, s = 1) => `<use href="#${id}" transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) rotate(${(+rot).toFixed(0)}) scale(${(+s).toFixed(2)})"/>`;
