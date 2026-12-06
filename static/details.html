@@ -368,7 +368,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .intro-on body{overflow:hidden}
 @keyframes ixFailsafe{to{opacity:0;visibility:hidden}}
 #intro .ix-cam{position:absolute;inset:0;transform-origin:var(--vx) var(--vy);will-change:transform}
-#intro .ix-photo{width:100%;height:100%;object-fit:cover;object-position:47% 50%;display:block;opacity:0;filter:brightness(.7);transition:opacity .7s ease}
+#intro .ix-photo{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block;opacity:0;filter:brightness(.7);transition:opacity .7s ease}
 #intro.go .ix-photo{opacity:1}
 #intro.go .ix-cam{animation:ixWalk 10s cubic-bezier(.4,0,.6,1) forwards}
 @keyframes ixWalk{0%{transform:scale(1.02)}100%{transform:scale(1.55)}}
@@ -601,7 +601,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
 </defs></svg>
 
 <div id="intro" aria-hidden="true">
-  <div class="ix-cam"><div class="ix-step"><img class="ix-photo" src="/static/photos/intro-path.jpg" alt="" fetchpriority="high" decoding="async"></div></div>
+  <div class="ix-cam"><div class="ix-step"><img class="ix-photo" src="/static/photos/intro-aisle.jpg" alt="" fetchpriority="high" decoding="async"></div></div>
   <div class="ix-rays"></div>
   <div class="ix-mist a"></div><div class="ix-mist b"></div>
   <div class="ix-motes"></div>
