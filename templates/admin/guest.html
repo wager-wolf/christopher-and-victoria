@@ -14,6 +14,7 @@
     <div><label for="phone">Mobile phone</label><input id="phone" name="phone" type="tel" value="{{ form.phone_display or form.phone }}" placeholder="(610) 555-0123">{% if errors.phone %}<p class="err">{{ errors.phone }}</p>{% endif %}<p class="hint">Used to text their verification code.</p></div>
     <div><label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email }}">{% if errors.email %}<p class="err">{{ errors.email }}</p>{% endif %}</div>
   </div>
+  {% if g %}
   <label for="invitation">Invitation</label>
   <select id="invitation" name="invitation">
     <option value="">— None —</option>
@@ -21,6 +22,9 @@
     <option value="new">+ New invitation…</option>
   </select>
   <input id="new_invitation" name="new_invitation" placeholder="New invitation name, e.g. The Smiths" hidden>
+  {% else %}
+  <input type="hidden" name="invitation" value="">
+  {% endif %}
   <div class="second">
     <button type="button" class="addsec" id="addSecond"{% if form.add_second %} hidden{% endif %}>+ Add a second person to this invitation <small>(partner or plus-one)</small></button>
     <div id="secondBox" class="secbox"{% if not form.add_second %} hidden{% endif %}>
@@ -91,7 +95,7 @@
 {
 document.querySelectorAll("time[data-iso]").forEach(t => { const d = new Date(t.dataset.iso); if (!isNaN(d)) t.textContent = d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); });
 const inv = document.getElementById("invitation"), ni = document.getElementById("new_invitation");
-const s1 = () => { ni.hidden = inv.value !== "new"; if (!ni.hidden) ni.focus(); }; inv.addEventListener("change", s1);
+if (inv && ni) { const s1 = () => { ni.hidden = inv.value !== "new"; if (!ni.hidden) ni.focus(); }; inv.addEventListener("change", s1); }
 const yes = document.getElementById("yesOnly");
 const s2 = () => { yes.hidden = (document.querySelector("input[name=status]:checked") || {}).value !== "yes"; };
 document.querySelectorAll("input[name=status]").forEach(r => r.addEventListener("change", s2)); s2();
