@@ -330,3 +330,8 @@ body.landing .hero>div:not(.bg){width:100%}
 .h-map{border-radius:10px;overflow:hidden;border:1px solid #e2d4b7;aspect-ratio:16/10;background:#eee}
 .h-map iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:480px){.h-facts li{grid-template-columns:1fr;gap:2px}}
+
+/* RSVP: vegan question */
+.page .veg-ask{display:flex;align-items:center;gap:10px;margin:12px 0 0!important;padding:10px 14px;border:1px dashed #b9cdb4;border-radius:8px;background:#f5f9f2;cursor:pointer;font-size:15px;color:#2e4a35}
+.page .veg-ask input{width:20px!important;height:20px;min-height:0!important;padding:0!important;margin:0;accent-color:#2c4636;flex:none}
+.veg-meals{margin-top:10px}

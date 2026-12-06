@@ -32,11 +32,21 @@
             {% if opts %}
             <div class="pmeal">
               <span class="lbl">Entrée for {{ p.first_name }}</span>
+              {% set veg = opts|selectattr('silent')|list %}
+              {% set veg_on = p.vegan or (meal and meal in veg|map(attribute='id')|list) %}
               <div class="meals">
-                {% for m in opts %}
+                {% for m in opts if not m.silent %}
                 <label class="meal"><input type="radio" name="meal_{{ p.id }}" value="{{ m.id }}" {{ 'checked' if meal == m.id }}><span><b>{{ m.name }}</b>{% if m.desc %}<em>{{ m.desc }}</em>{% endif %}{{ tags(m.tags) }}</span></label>
                 {% endfor %}
               </div>
+              {% if veg %}
+              <label class="veg-ask"><input type="checkbox" data-veg {{ 'checked' if veg_on }}> <span>🌱 Would {{ p.first_name }} like the vegan option?</span></label>
+              <div class="meals veg-meals"{% if not veg_on %} hidden{% endif %}>
+                {% for m in veg %}
+                <label class="meal"><input type="radio" name="meal_{{ p.id }}" value="{{ m.id }}" {{ 'checked' if meal == m.id }}><span><b>{{ m.name }}</b>{% if m.desc %}<em>{{ m.desc }}</em>{% endif %}{{ tags(m.tags) }}</span></label>
+                {% endfor %}
+              </div>
+              {% endif %}
             </div>
             {% endif %}
           </div>
@@ -72,6 +82,16 @@ document.querySelectorAll("[data-person]").forEach(card => {
   const box = card.querySelector("input[type=checkbox]");
   const sync = () => card.classList.toggle("on", box.checked);
   box.addEventListener("change", sync); sync();
+  const veg = card.querySelector("[data-veg]");
+  if (veg) {
+    const list = card.querySelector(".veg-meals");
+    veg.addEventListener("change", () => {
+      list.hidden = !veg.checked;
+      const radios = list.querySelectorAll("input[type=radio]");
+      if (veg.checked) { if (radios.length === 1) radios[0].checked = true; }
+      else radios.forEach(r => { r.checked = false; });
+    });
+  }
 });
 }
 </script>

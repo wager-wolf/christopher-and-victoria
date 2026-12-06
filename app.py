@@ -531,7 +531,7 @@ def rsvp():
         for p in people:
             coming = f.get(f"attend_{p['id']}") == "1"
             meal = f.get(f"meal_{p['id']}", "") if coming else ""
-            valid = [m["id"] for m in guest_meals(p["meal"], p.get("vegan"))]
+            valid = [m["id"] for m in guest_meals(p["meal"], True)]
             if coming and valid and meal not in valid:
                 errors.append(f"Please choose an entrée for {p['first_name']}.")
             picks[p["id"]] = (coming, meal)
@@ -557,7 +557,7 @@ def rsvp():
     else:
         picks = {p["id"]: (p["status"] == "yes", p["meal"]) for p in people}
     return render_template("rsvp.html", inv=inv, people=people, picks=picks, errors=errors, shared=shared,
-                           meals_for=lambda p: guest_meals(p["meal"], p.get("vegan")), menu=MENU, deadline=deadline_text(),
+                           meals_for=lambda p: guest_meals(p["meal"], True), menu=MENU, deadline=deadline_text(),
                            names=first_names(people), need_confirm=need_confirm)
 
 
