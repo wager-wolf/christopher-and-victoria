@@ -432,3 +432,24 @@ body.guided .stage:not(.regstage) .bg img,body.guided .stage:not(.regstage) .bg:
 .letter .lead{text-align:center;font-size:16px;line-height:1.6;max-width:44ch;margin:0 auto 20px}
 .letter .small,.letter .helpline{text-align:center}
 .letter .chapter{text-align:center!important}
+
+/* invitation: the letter reads like a handwritten letter on stationery */
+.scene.open .letter{text-align:left;padding:clamp(40px,6vw,64px) clamp(30px,7vw,72px) clamp(40px,6vw,60px)!important;
+  background:radial-gradient(130% 90% at 50% 0%,#fffdf6,#f8efdc 70%,#f2e6cc)}
+.letter .chapter{text-align:center!important;font:500 12px Jost,sans-serif!important;letter-spacing:.3em!important;color:#a07a3a;margin:0 0 6px!important}
+.letter .chapter::after{content:"";display:block;width:120px;height:1px;margin:14px auto 26px;background:linear-gradient(90deg,transparent,#c9a85c,transparent)}
+.letter .salute{text-align:left!important;margin:0 0 14px!important;max-width:none!important}
+.letter .tale{text-align:left!important;max-width:none!important;margin:0 0 14px!important;text-indent:2em;text-wrap:pretty!important}
+.letter .ask{text-align:left!important;font:italic 500 clamp(22px,2.6vw,26px) "Cormorant Garamond",serif!important;margin:0 0 26px!important;text-indent:2em}
+.letter .sign{text-align:right!important;margin:0!important;line-height:1.3}
+.letter .sign span{display:inline-block;margin-top:4px}
+
+/* separate card for the contact details */
+.contact{margin-top:22px;text-align:center;transition:opacity .5s ease,transform .5s ease}
+.scene:not(.open)~.contact{opacity:0;transform:translateY(10px);pointer-events:none}
+.contact h2{margin:0 0 6px;font:500 13px Jost,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#a07a3a}
+.contact .ct-sub{margin:0 auto 22px;max-width:40ch;font-size:15px;color:var(--soft);line-height:1.55}
+.contact #s1,.contact #s2{text-align:left;max-width:440px;margin:0 auto}
+.contact .req{font:500 11px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a0574a;margin-left:6px}
+.contact .small,.contact .helpline,.contact .lead{text-align:center}
+.contact .helpline{margin-top:18px}

@@ -10,7 +10,7 @@
     <div class="scene" id="scene" aria-label="Your invitation">
       <div class="envelope" aria-hidden="true">
         <div class="env-back"></div>
-        <div class="env-front"><span class="env-to">{{ inv.label }}</span></div>
+        <div class="env-front"></div>
         <div class="env-flap"></div>
         <div class="seal"><span>C&amp;V</span></div>
       </div>
@@ -22,34 +22,37 @@
         <p class="tale">Join us for an evening celebrating the beginning of our forever: {{ site.date_text }}, beneath the trees at Pomme in Radnor.</p>
         <p class="ask">Will you join us?</p>
         <p class="sign">With love,<br><span>{{ site.one }} &amp; {{ site.two }}</span></p>
-        <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-
-        <div id="s1">
-          {% if inv.phone %}
-          <p class="lead center">We'll text the number on file for this invitation:</p>
-          <p class="phone">{{ masked }}</p>
-          {% else %}
-          <label for="phone">Mobile number</label>
-          <input id="phone" class="phonein" type="tel" inputmode="tel" autocomplete="tel" placeholder="(610) 555-0123">
-          {% endif %}
-          <label for="email" class="mt">Email</label>
-          <input id="email" class="emailin" type="email" autocomplete="email" placeholder="you@example.com" value="{{ inv.email }}">
-          <button class="btn wide" id="send" type="button">Text me my code</button>
-          <p class="err" id="err1" role="alert"></p>
-          <p class="small">Not {{ inv.label }}? <a href="/rsvp">Search again</a>.</p>
-        </div>
-        <form id="s2" hidden>
-          <p class="lead">We texted a code to <b id="sentTo">{{ masked }}</b>. Enter it below.</p>
-          <label class="sr" for="code">6-digit code</label>
-          <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••">
-          <p class="devcode" id="devcode" hidden></p>
-          <button class="btn wide" id="check" type="submit">Open my RSVP</button>
-          <p class="err" id="err2" role="alert"></p>
-          <p class="small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span>{% if not inv.phone %} · <a href="">Use a different number</a>{% endif %}</p>
-        </form>
-        <p class="helpline">{{ help_text }}</p>
       </article>
     </div>
+
+    <section class="page contact" aria-labelledby="ctTitle">
+      <h2 id="ctTitle">Confirm it&rsquo;s you</h2>
+      <p class="ct-sub">We&rsquo;ll text a six-digit code to open your RSVP and email your confirmation.</p>
+        <div id="s1">
+        {% if inv.phone %}
+        <p class="lead center">We'll text the number on file for this invitation:</p>
+        <p class="phone">{{ masked }}</p>
+        {% else %}
+        <label for="phone">Mobile number <span class="req">required</span></label>
+        <input id="phone" class="phonein" type="tel" required inputmode="tel" autocomplete="tel" placeholder="(610) 555-0123">
+        {% endif %}
+        <label for="email" class="mt">Email <span class="req">required</span></label>
+        <input id="email" class="emailin" type="email" required autocomplete="email" placeholder="you@example.com" value="{{ inv.email }}">
+        <button class="btn wide" id="send" type="button">Text me my code</button>
+        <p class="err" id="err1" role="alert"></p>
+        <p class="small">Not {{ inv.label }}? <a href="/rsvp">Search again</a>.</p>
+      </div>
+      <form id="s2" hidden>
+        <p class="lead">We texted a code to <b id="sentTo">{{ masked }}</b>. Enter it below.</p>
+        <label class="sr" for="code">6-digit code</label>
+        <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••">
+        <p class="devcode" id="devcode" hidden></p>
+        <button class="btn wide" id="check" type="submit">Open my RSVP</button>
+        <p class="err" id="err2" role="alert"></p>
+        <p class="small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span>{% if not inv.phone %} · <a href="">Use a different number</a>{% endif %}</p>
+      </form>
+      <p class="helpline">{{ help_text }}</p>
+    </section>
     <button type="button" class="skip" id="skip">Skip animation</button>
   </div>
 </main>
@@ -94,8 +97,10 @@ const cooldown = () => {
   cool = setInterval(() => { n--; $("#wait").textContent = n > 0 ? `(in ${n}s)` : ""; if (n <= 0) { clearInterval(cool); $("#resend").disabled = false; } }, 1000);
 };
 const send = async (btn, errEl) => {
-  btn.disabled = true; errEl.textContent = "";
   const ph = document.getElementById("phone"), em = document.getElementById("email");
+  if (ph && ph.value.replace(/\D/g, "").length < 10) { errEl.textContent = "Please enter your mobile number."; ph.focus(); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim())) { errEl.textContent = "Please enter your email address."; em.focus(); return; }
+  btn.disabled = true; errEl.textContent = "";
   const d = await post(`/invitation/${iid}/send`, Object.assign({ email: em.value }, ph ? { phone: ph.value } : {}));
   btn.disabled = false;
   if (!d.ok) { errEl.textContent = d.error; return; }
