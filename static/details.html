@@ -498,6 +498,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .count span{font-size:12px}
 .count::before{font-size:22px;top:-14px;padding:4px 14px}
 @media(max-width:480px){.count{padding:20px 20px 10px;min-width:104px}.count b{font-size:30px}.count span{font-size:10px}.count::before{font-size:18px}}
+.reg-copy{max-width:440px;text-align:left}
+.reg-big{text-wrap:balance;margin:0 0 10px;font:italic 500 clamp(30px,3.6vw,40px)/1.15 "Cormorant Garamond",serif;color:#f0d9a4}
+.reg-sub{margin:0 0 22px;font-size:clamp(17px,1.7vw,19px);line-height:1.6;color:rgba(246,238,220,.9)}
+.reg-steps{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:12px;counter-reset:rs}
+.reg-steps li{display:grid;grid-template-columns:34px 1fr;column-gap:14px;align-items:center;counter-increment:rs}
+.reg-steps li::before{content:counter(rs);grid-row:span 2;width:34px;height:34px;border-radius:50%;border:1px solid #d9b46a;display:grid;place-items:center;font:500 17px "Cormorant Garamond",serif;color:#f0d9a4}
+.reg-steps b{font:500 12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e6cf9c}
+.reg-steps span{font-size:15px;color:rgba(246,238,220,.82)}
+.reg-copy .reg-cta{text-align:left;margin-top:0}
+@media(max-width:600px){.reg-copy{text-align:center}.reg-steps{text-align:left;max-width:320px;margin-left:auto;margin-right:auto}.reg-copy .reg-cta{text-align:center}}
 /* travel: featured room block + others */
 #travelList{display:block;max-width:760px;margin:0 auto}
 .hotel.featured .btn.book{padding:13px 28px}
@@ -686,9 +696,17 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
   <div class="reg-intro">
     <figure class="pola solo"><img src="/static/photos/engagement/prize.jpg" alt="Chris kissing Tori in front of a wall of stuffed giraffes" loading="lazy" draggable="false"></figure>
-    <p class="lede">Your presence is the best gift. If you'd like to give something more, we're registered here.</p>
+    <div class="reg-copy">
+      <p class="reg-big">Your presence is the best gift.</p>
+      <p class="reg-sub">If you&rsquo;d like to give something more, we&rsquo;ve put together a small list of things to help us build our home together.</p>
+      <ol class="reg-steps">
+        <li><b>Browse</b><span>See everything on our list in one place.</span></li>
+        <li><b>Claim</b><span>Mark a gift as yours so no one doubles up.</span></li>
+        <li><b>Shop</b><span>Buy it straight from the store&rsquo;s link.</span></li>
+      </ol>
+      <div class="reg-cta"><a class="btn book" href="/registry">See What's On Our List</a></div>
+    </div>
   </div>
-  <div class="reg-cta"><a class="btn book" href="/registry">See What's On Our List</a></div>
 </div></section>
 
 <section class="band moss" id="travel" data-opt="travel"><div class="wrap">
