@@ -532,6 +532,10 @@ footer .names{font-size:52px;color:var(--ink);display:block;margin-bottom:6px}
 .ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3c2;box-shadow:0 0 6px 2px rgba(255,226,140,.9),0 0 18px 6px rgba(255,214,110,.35);opacity:0;pointer-events:none;z-index:0}
 @media(prefers-reduced-motion:no-preference){.ff{animation:fly var(--d) ease-in-out var(--w) infinite}}
 @media(prefers-reduced-motion:reduce){.ff{opacity:.6}}
+.ff-layer{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;--sy:0}
+.ff-layer .ff{transform:scale(var(--k))}
+.ff-layer .ff:nth-child(3n){filter:blur(.6px)}
+.intro-on .ff-layer{display:none}
 @keyframes fly{0%,100%{opacity:0;transform:translate(0,0)}20%{opacity:1}50%{opacity:.35;transform:translate(var(--x),var(--y))}75%{opacity:1}}
 form,.thanks{position:relative}
 .corner{position:absolute;width:110px;height:110px;pointer-events:none}
@@ -614,7 +618,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div class="pb-txt"><p class="pb-tag">Happily Ever Bolinger</p></div>
 </section>
 
-<section class="band moss story ffz" id="story"><div class="wrap">
+<section class="band moss story" id="story"><div class="wrap">
   <h2>Our Story</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
   <div class="pola-row" aria-label="Engagement photos">
@@ -636,7 +640,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div class="map" id="map"></div>
 </div></section>
 
-<section class="band moss ffz" id="travel" data-opt="travel"><div class="wrap">
+<section class="band moss" id="travel" data-opt="travel"><div class="wrap">
   <h2>Travel &amp; Stay</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg><p class="lede">Staying the night? We have a room block close to Pomme.</p>
   <div class="travel-list" id="travelList"></div>
@@ -897,7 +901,26 @@ const corner = (() => { let c = `<path d="M10 10C30 12 48 22 64 40M10 10C12 30 2
   [[26, 12, 20], [44, 22, 32], [12, 26, 70], [22, 44, 58]].forEach(([x, y, r], i) => c += leaf(x, y, r + (i % 2 ? 0 : 180), .7, i % 2 ? "var(--leaf)" : "var(--leaf2)"));
   return c + rose(14, 14, .9) + bloom(30, 30, .6); })();
 document.querySelectorAll(".corner").forEach(s => s.innerHTML = corner);
-/* fireflies */
+/* fireflies: a layer that stays with the viewer and drifts as the page scrolls */
+(() => {
+  const layer = document.createElement("div"); layer.className = "ff-layer"; layer.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 22; i++) {
+    const f = document.createElement("i"); f.className = "ff";
+    const depth = (.4 + Math.random() * .9).toFixed(2);
+    f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;--d:${(7 + Math.random() * 9).toFixed(1)}s;--w:${(-Math.random() * 12).toFixed(1)}s;--x:${(Math.random() * 90 - 45).toFixed(0)}px;--y:${(Math.random() * 70 - 45).toFixed(0)}px;--k:${depth}`;
+    f._b = Math.random(); f._k = +depth;
+    layer.appendChild(f);
+  }
+  document.body.appendChild(layer);
+  const flies = [...layer.children], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const place = () => {
+    const H = innerHeight + 80, sy = still ? 0 : scrollY;
+    flies.forEach(f => { const y = ((f._b * H - sy * .22 * f._k) % H + H) % H - 40; f.style.top = y.toFixed(1) + "px"; });
+  };
+  place(); addEventListener("resize", place);
+  let ticking = false;
+  addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { place(); ticking = false; }); }, { passive: true });
+})();
 document.querySelectorAll(".ffz").forEach(sec => {
   const n = sec.id === "top" ? 26 : 14;
   for (let i = 0; i < n; i++) {
