@@ -1,21 +1,19 @@
 {% extends "admin/base.html" %}
 {% block title %}Registry{% endblock %}
 {% block content %}
-<div class="grid2 wide-left">
-<section>
-  <form class="card form" method="post">
-    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <h1>{{ 'Edit gift' if draft and draft.id else 'Add a gift' }}</h1>
-    {% if not draft %}
-      <p>Paste a link from Amazon, Target, Crate &amp; Barrel or any store. We'll pull in the photo, name and price.</p>
-      <label for="url">Product link</label>
-      <input id="url" name="url" type="url" placeholder="https://www.amazon.com/…" required>
-      <div class="formactions"><button class="btn" name="action" value="fetch">Get preview</button></div>
-      <div class="bmk">
-        <p><b>Adding from Amazon?</b> Amazon blocks websites from reading its pages, so use this button instead. Drag it to your browser's bookmarks bar once, then open any product on Amazon (or another store) and click it. The gift's photo, name and price fill in here automatically.</p>
-        <a class="bmk-btn" href="javascript:(()=>{const q=s=>document.querySelector(s);const m=n=>(q('meta[property=\'og:'+n+'\']')||{}).content||'';const t=((q('#productTitle')||{}).innerText||m('title')||document.title).trim();const i=q('#landingImage');const img=i?(i.getAttribute('data-old-hires')||i.src):m('image');const p=((q('#corePrice_feature_div .a-offscreen')||q('#apex_desktop .a-offscreen')||q('.a-price .a-offscreen')||{}).textContent||m('price:amount')||'').trim();const u=(q('link[rel=canonical]')||{}).href||location.href;window.open('https://happilyeverbolinger.com/admin/registry?'+new URLSearchParams({url:u,title:t,image:img,price:p}),'_blank')})()" onclick="alert('Drag this button to your bookmarks bar, then click it while you are on a product page.');return false;">＋ Add to registry</a>
-      </div>
-    {% else %}
+{% set claimed = items|selectattr('claims')|list|length %}
+<header class="dash-head">
+  <div>
+    <h1>Registry</h1>
+    <p class="muted">{{ items|length }} {{ 'gift' if items|length == 1 else 'gifts' }} · {{ claimed }} claimed · guests claim gifts at <a href="/registry" target="_blank" rel="noopener">/registry</a> with a text code, and a claimed gift disappears for everyone else.</p>
+  </div>
+  <div class="quick"><a class="btn ghost" href="/registry" target="_blank" rel="noopener">View guest registry ↗</a></div>
+</header>
+
+{% if draft %}
+<form class="card form gedit" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <h2>{{ 'Edit gift' if draft.id else 'Add this gift' }}</h2>
       {% if draft.id %}<input type="hidden" name="id" value="{{ draft.id }}">{% endif %}
       <div class="gift-edit">
         <div class="gimg">{% if draft.image %}<img src="{{ draft.image }}" alt="">{% else %}<span>No photo</span>{% endif %}</div>
@@ -32,46 +30,49 @@
       <label for="link">Product link</label><input id="link" name="url" value="{{ draft.url }}">
       <label for="note">Note for guests (optional)</label><input id="note" name="note" value="{{ draft.note }}" placeholder="e.g. In the color sage, please!">
       <div class="formactions"><button class="btn" name="action" value="save">Save to registry</button><a class="btn ghost" href="{{ url_for('admin_registry') }}">Cancel</a></div>
-    {% endif %}
+</form>
+{% else %}
+<section class="card addbar">
+  <form method="post" class="addrow2">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="url" class="sr">Product link</label>
+    <input id="url" name="url" type="url" placeholder="Paste a product link (Target, Crate &amp; Barrel, any store)…" required>
+    <button class="btn" name="action" value="fetch">Add gift</button>
   </form>
-</section>
-<aside class="card">
-  <h2>How it works</h2>
-  <p>Guests see your gifts at <a href="/registry" target="_blank" rel="noopener">/registry</a>. To claim one, they find their name and confirm with a text code, so you always know who it's from.</p>
-  <p>Once a gift is claimed, it disappears for everyone else. Only the guest who claimed it can still see it, with a link to buy it.</p>
-  <p class="muted">Want more than one of something (like 8 place settings)? Set "How many you want" and it stays up until all are claimed.</p>
-</aside>
-</div>
-
-<section class="card">
-  <h2>Your registry ({{ items|length }})</h2>
-  {% if not items %}<p class="muted">No gifts yet. Paste your first link above.</p>{% endif %}
-  <div class="glist">
-  {% for it in items %}
-    <div class="gitem">
-      <div class="gimg">{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy">{% else %}<span>No photo</span>{% endif %}</div>
-      <div class="ginfo">
-        <b>{{ it.title }}</b>
-        <small>{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}{% if it.url %} · <a href="{{ it.url }}" target="_blank" rel="noopener">View</a>{% endif %}</small>
-        {% if it.note %}<small><i>{{ it.note }}</i></small>{% endif %}
-        <div class="claims">
-          {% if it.claims %}
-            {% for c in it.claims %}
-              <form method="post" class="claim"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="claim_id" value="{{ c.id }}">
-                <span class="pill yes">Claimed by {{ c.who }}</span>
-                <button class="linkbtn2" name="action" value="unclaim" data-msg="Remove the claim from {{ c.who }} so others can claim this gift?" onclick="return confirm(this.dataset.msg)">undo</button>
-              </form>
-            {% endfor %}
-          {% endif %}
-          <span class="pill {{ 'pending' if it.left else 'no' }}">{{ it.left }} of {{ it.qty }} still available</span>
-        </div>
-      </div>
-      <form method="post" class="gactions"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ it.id }}">
-        <button class="btn small ghost" name="action" value="edit">Edit</button>
-        <button class="btn small ghost" name="action" value="delete" data-msg="Remove {{ it.title[:40] }} from the registry?" onclick="return confirm(this.dataset.msg)">Remove</button>
-      </form>
+  <details class="bmk2">
+    <summary>Adding from <b>Amazon</b>? Use the <span class="bmk-mini">＋ Add to registry</span> bookmark button</summary>
+    <div class="bmk2-body">
+      <p>Amazon blocks websites from reading its pages, so pasted Amazon links can't fill in the photo or price. Instead, drag this button to your bookmarks bar once (Cmd + Shift + B shows the bar). Then open any product on Amazon or another store and click it: the photo, name and price fill in here.</p>
+      <a class="bmk-btn" href="javascript:(()=>{const q=s=>document.querySelector(s);const m=n=>(q('meta[property=\'og:'+n+'\']')||{}).content||'';const t=((q('#productTitle')||{}).innerText||m('title')||document.title).trim();const i=q('#landingImage');const img=i?(i.getAttribute('data-old-hires')||i.src):m('image');const p=((q('#corePrice_feature_div .a-offscreen')||q('#apex_desktop .a-offscreen')||q('.a-price .a-offscreen')||{}).textContent||m('price:amount')||'').trim();const u=(q('link[rel=canonical]')||{}).href||location.href;window.open('https://happilyeverbolinger.com/admin/registry?'+new URLSearchParams({url:u,title:t,image:img,price:p}),'_blank')})()" onclick="alert('Drag this button to your bookmarks bar, then click it while you are on a product page.');return false;">＋ Add to registry</a>
     </div>
+  </details>
+</section>
+{% endif %}
+
+<section class="ggrid">
+  {% for it in items %}
+  <article class="gcard{{ ' gone' if not it.left }}">
+    <div class="gpic">{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy">{% else %}<span>No photo</span>{% endif %}
+      <span class="gav pill {{ 'pending' if it.left else 'yes' }}">{{ ('%d of %d left'|format(it.left, it.qty)) if it.qty > 1 else ('Available' if it.left else 'Claimed') }}</span></div>
+    <div class="gbody">
+      <b class="gtitle" title="{{ it.title }}">{{ it.title }}</b>
+      <small class="gmeta">{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}</small>
+      {% if it.note %}<small class="gnote">{{ it.note }}</small>{% endif %}
+      {% for c in it.claims %}
+        <form method="post" class="claim"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="claim_id" value="{{ c.id }}">
+          <span>🎁 {{ c.who }}</span>
+          <button class="linkbtn2" name="action" value="unclaim" data-msg="Remove the claim from {{ c.who }} so others can claim this gift?" onclick="return confirm(this.dataset.msg)">undo</button>
+        </form>
+      {% endfor %}
+    </div>
+    <form method="post" class="gfoot"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ it.id }}">
+      <button class="glink" name="action" value="edit">Edit</button>
+      {% if it.url %}<a class="glink" href="{{ it.url }}" target="_blank" rel="noopener">View ↗</a>{% endif %}
+      <button class="glink del" name="action" value="delete" data-msg="Remove {{ it.title[:40] }} from the registry?" onclick="return confirm(this.dataset.msg)">Remove</button>
+    </form>
+  </article>
+  {% else %}
+  <p class="muted">No gifts yet. Paste your first link above.</p>
   {% endfor %}
-  </div>
 </section>
 {% endblock %}

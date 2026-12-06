@@ -1,19 +1,22 @@
 {% extends "admin/base.html" %}
 {% block title %}{{ (g.first_name ~ ' ' ~ g.last_name) if g else 'Add guest' }}{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('admin_home') }}">← All guests</a></p>
-<div class="grid2 wide-left">
+<div class="{{ '' if g else 'solo-form' }}"><a class="back" href="{{ url_for('admin_home') }}">← All guests</a></div>
+<div class="{{ 'grid2 wide-left' if g else 'solo-form' }}">
 <form class="card form" method="post">
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-  <h1>{{ (g.first_name ~ ' ' ~ g.last_name) if g else 'Add or register a guest' }}</h1>
-  <div class="row2">
-    <div><label for="first_name">First name *</label><input id="first_name" name="first_name" value="{{ form.first_name }}" required>{% if errors.first_name %}<p class="err">{{ errors.first_name }}</p>{% endif %}</div>
-    <div><label for="last_name">Last name</label><input id="last_name" name="last_name" value="{{ form.last_name }}"></div>
-  </div>
-  <div class="row2">
-    <div><label for="phone">Mobile phone</label><input id="phone" name="phone" type="tel" value="{{ form.phone_display or form.phone }}" placeholder="(610) 555-0123">{% if errors.phone %}<p class="err">{{ errors.phone }}</p>{% endif %}<p class="hint">Used to text their verification code.</p></div>
-    <div><label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email }}">{% if errors.email %}<p class="err">{{ errors.email }}</p>{% endif %}</div>
-  </div>
+  <h1>{{ (g.first_name ~ ' ' ~ g.last_name) if g else 'Add a guest' }}</h1>
+
+  <section class="fsec">
+    <h3>Guest</h3>
+    <div class="row2">
+      <div><label for="first_name">First name *</label><input id="first_name" name="first_name" value="{{ form.first_name }}" required autocomplete="off">{% if errors.first_name %}<p class="err">{{ errors.first_name }}</p>{% endif %}</div>
+      <div><label for="last_name">Last name</label><input id="last_name" name="last_name" value="{{ form.last_name }}" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div><label for="phone">Mobile phone <small>optional</small></label><input id="phone" name="phone" type="tel" value="{{ form.phone_display or form.phone }}" placeholder="(610) 555-0123" autocomplete="off">{% if errors.phone %}<p class="err">{{ errors.phone }}</p>{% endif %}</div>
+      <div><label for="email">Email <small>optional</small></label><input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="off">{% if errors.email %}<p class="err">{{ errors.email }}</p>{% endif %}</div>
+    </div>
   {% if g %}
   <label for="invitation">Invitation</label>
   <select id="invitation" name="invitation">
@@ -26,10 +29,10 @@
   <input type="hidden" name="invitation" value="">
   {% endif %}
   <div class="second">
-    <button type="button" class="addsec" id="addSecond"{% if form.add_second %} hidden{% endif %}>+ Add a second person to this invitation <small>(partner or plus-one)</small></button>
+    <button type="button" class="addsec" id="addSecond"{% if form.add_second %} hidden{% endif %}>+ Add a partner or plus-one</button>
     <div id="secondBox" class="secbox"{% if not form.add_second %} hidden{% endif %}>
       <input type="hidden" name="add_second" id="add_second" value="{{ '1' if form.add_second else '' }}">
-      <div class="sechead"><b>Second person</b><button type="button" class="secx" id="removeSecond" aria-label="Remove second person">✕</button></div>
+      <div class="sechead"><b>Partner or plus-one</b><button type="button" class="secx" id="removeSecond" aria-label="Remove second person">✕</button></div>
       <div class="seg small">
         <label><input type="radio" name="second_kind" value="partner" {{ 'checked' if form.second_kind != 'plus' }}><span>Partner / spouse</span></label>
         <label><input type="radio" name="second_kind" value="plus" {{ 'checked' if form.second_kind == 'plus' }}><span>Plus-one</span></label>
@@ -39,7 +42,7 @@
         <div><label for="second_last">Last name</label><input id="second_last" name="second_last" value="{{ form.second_last or '' }}"></div>
       </div>
       <p class="hint" id="plusHint">Don't know their plus-one's name yet? Leave it blank and they'll show as “Guest of” plus this guest's first name.</p>
-      <label class="check"><input type="checkbox" name="second_same" value="1" {{ 'checked' if form.second_same != '0' }}> Same RSVP as above (attending / declined / waiting)</label>
+      <label class="check"><input type="checkbox" name="second_same" value="1" {{ 'checked' if form.second_same != '0' }}> Give them the same RSVP</label>
     </div>
   </div>
   {% if addr %}<div class="invinfo">
@@ -48,26 +51,35 @@
     {% if addr.hotel %}<p><span>Radnor Hotel</span>{{ 'Yes, booking a room' if addr.hotel == 'yes' else 'Not staying' }}</p>{% endif %}
   </div>{% endif %}
 
-  <fieldset><legend>RSVP</legend>
+  </section>
+
+  <section class="fsec">
+    <h3>RSVP</h3>
     <div class="seg">
       {% for v, l in [('pending','Waiting'),('yes','Attending'),('no','Declined')] %}
       <label><input type="radio" name="status" value="{{ v }}" {{ 'checked' if form.status == v }}><span>{{ l }}</span></label>
       {% endfor %}
     </div>
     {% if errors.status %}<p class="err">{{ errors.status }}</p>{% endif %}
-  </fieldset>
-  <label class="check vegan-check"><input type="checkbox" name="vegan" value="1" {{ 'checked' if form.vegan }}> <span>🌱 Offer the vegan entrée to this guest <small>Only guests you mark will see it on their RSVP.</small></span></label>
-  <div id="yesOnly">
-    <label for="meal">Meal</label>
-    <select id="meal" name="meal"><option value="">{{ 'Not chosen yet' if meals else 'No meal options set yet' }}</option>
-      {% for m in meals %}<option value="{{ m.id }}" {{ 'selected' if form.meal == m.id }}>{{ m.name }}{{ ' (silent option)' if m.silent }}</option>{% endfor %}</select>
-    <p class="hint">The silent option is only offered here. Guests never see it.</p>
-    <label for="dietary">Dietary needs</label><input id="dietary" name="dietary" value="{{ form.dietary }}">
-    <label for="song">Song request</label><input id="song" name="song" value="{{ form.song }}">
-  </div>
-  <label for="note">Note</label><textarea id="note" name="note">{{ form.note }}</textarea>
-  <label class="check"><input type="checkbox" name="notify_guest" value="1" checked> Email the guest a confirmation when their RSVP is set</label>
-  <div class="formactions"><button class="btn">Save</button><a class="btn ghost" href="{{ url_for('admin_home') }}">Cancel</a></div>
+    <div id="yesOnly" class="yesbox">
+      <div class="row2">
+        <div><label for="meal">Entrée</label>
+          <select id="meal" name="meal"><option value="">{{ 'Not chosen yet' if meals else 'No meal options set yet' }}</option>
+          {% for m in meals %}<option value="{{ m.id }}" {{ 'selected' if form.meal == m.id }}>{{ m.name }}{{ ' (vegan)' if m.silent }}</option>{% endfor %}</select></div>
+        <div><label for="dietary">Dietary needs</label><input id="dietary" name="dietary" value="{{ form.dietary }}" placeholder="e.g. nut allergy"></div>
+      </div>
+      <label for="song">Song request</label><input id="song" name="song" value="{{ form.song }}">
+    </div>
+    <label class="toggle"><input type="checkbox" name="vegan" value="1" {{ 'checked' if form.vegan }}><span class="sw" aria-hidden="true"></span><span>🌱 Vegan guest <small>Their RSVP opens with the vegan entrée ready.</small></span></label>
+  </section>
+
+  <section class="fsec">
+    <h3>Notes</h3>
+    <textarea id="note" name="note" rows="3" placeholder="Anything to remember about this guest (only you two see this)" aria-label="Note">{{ form.note }}</textarea>
+    <label class="toggle"><input type="checkbox" name="notify_guest" value="1" checked><span class="sw" aria-hidden="true"></span><span>Email them a confirmation <small>Sent when you mark them Attending or Declined.</small></span></label>
+  </section>
+
+  <div class="formactions"><button class="btn">{{ 'Save changes' if g else 'Add guest' }}</button><a class="btn ghost" href="{{ url_for('admin_home') }}">Cancel</a></div>
 </form>
 {% if g %}
 <aside>
