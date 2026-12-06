@@ -512,3 +512,6 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 #rsvpForm .yn label:last-child input:checked+span{background:#8a5b4e;border-color:#8a5b4e}
 #rsvpForm .yn input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:480px){#rsvpForm .yn{width:100%}#rsvpForm .yn label{flex:1}#rsvpForm .yn span{width:100%;justify-content:center}}
+#rsvpForm .btn.wide:disabled{opacity:.45;cursor:not-allowed;filter:none}
+#rsvpForm .todo{margin:10px auto 0;text-align:center;font-size:13.5px;color:#8a5b4e;max-width:46ch}
+#rsvpForm .todo:empty{display:none}
