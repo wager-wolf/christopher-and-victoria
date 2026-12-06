@@ -296,7 +296,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .v-date{margin-bottom:12px!important;display:flex;align-items:center;justify-content:center;gap:14px;font:500 13px Jost,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
 .v-date::before,.v-date::after{content:"";width:48px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 .v-name{font:400 clamp(48px,7vw,72px)/1.1 var(--script);color:light-dark(#8a6a2c,#f1dca6);margin:0 0 14px!important;text-shadow:light-dark(none,0 0 22px rgba(232,201,132,.35))}
-.v-addr{font:500 clamp(17px,2.2vw,21px) Jost,sans-serif;color:var(--ink);letter-spacing:.02em}
+.v-addr{font:500 clamp(17px,2.2vw,21px) Jost,sans-serif;color:var(--ink);letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.v-link{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold) 70%,transparent);text-decoration-thickness:1px;text-underline-offset:5px;transition:color .15s}
+.v-link:hover{color:var(--gold)}
+.v-copy{position:relative;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);background:transparent;color:var(--gold);cursor:pointer;padding:0;transition:background .15s}
+.v-copy:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.v-copy svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.v-copied{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translate(-50%,4px);white-space:nowrap;font:500 12px Jost,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:999px;background:var(--gold);color:#16231b;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.v-copy.done .v-copied{opacity:1;transform:translate(-50%,0)}
+.v-word{display:flex;flex-direction:column;align-items:center;margin:0 0 18px!important;color:light-dark(#1f3829,#fffdf7)}
+.v-word .vw-big{font:400 clamp(40px,6.4vw,74px)/1 "Bodoni Moda","Didot","Bodoni 72",serif;font-optical-sizing:auto;letter-spacing:.62em;margin-right:-.62em;text-shadow:light-dark(none,0 2px 18px rgba(8,16,11,.6))}
+.v-word .vw-sub{margin-top:clamp(10px,1.6vw,18px);font:500 clamp(14px,1.7vw,20px)/1 Jost,sans-serif;letter-spacing:.32em;margin-right:-.32em}
+@media(max-width:480px){.v-word .vw-big{font-size:40px;letter-spacing:.5em;margin-right:-.5em}.v-word .vw-sub{font-size:13px}}
 /* ---------- cinematic intro ---------- */
 #intro{display:none}
 .intro-on #intro{display:block;position:fixed;inset:0;z-index:1000;overflow:hidden;overflow:clip;background:#0b1510;animation:ixFailsafe .6s 10s forwards;--vx:47%;--vy:50%}
@@ -618,9 +629,9 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
 
 <section class="band" id="details"><div class="wrap">
   <div class="venue">
-    <p class="v-name">Pomme at Radnor</p>
+    <p class="v-word" aria-label="Pomme, Radnor"><span class="vw-big" aria-hidden="true">POMME</span><span class="vw-sub" aria-hidden="true">RADNOR</span></p>
     <p class="v-date" id="dayLede"></p>
-    <p class="v-addr">175 King of Prussia Rd, Radnor, PA 19087</p>
+    <p class="v-addr"><a class="v-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Pomme%2C%20175%20King%20of%20Prussia%20Rd%2C%20Radnor%2C%20PA%2019087" target="_blank" rel="noopener">175 King of Prussia Rd, Radnor, PA 19087</a><button type="button" class="v-copy" id="copyAddr" aria-label="Copy address" title="Copy address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="v-copied" role="status"></span></button></p>
   </div>
   <ul class="sched" id="sched"></ul>
   <p class="dress" id="dress"></p>
@@ -807,6 +818,16 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
   }
 })();
 
+(() => {
+  const b = document.getElementById("copyAddr"); if (!b) return;
+  const addr = "175 King of Prussia Rd, Radnor, PA 19087", tip = b.querySelector(".v-copied");
+  const done = ok => { tip.textContent = ok ? "Address copied" : "Press and hold to copy"; b.classList.add("done"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("done"), 1800); };
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(addr); done(true); }
+    catch (e) { const t = document.createElement("textarea"); t.value = addr; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} t.remove(); done(ok); }
+  });
+})();
 document.addEventListener("contextmenu", e => { if (e.target.closest(".pola,.photo-break")) e.preventDefault(); });
 $("#dress").innerHTML = C.dressCode ? `<span class="dc"><small>Dress Code</small><b>${esc(C.dressCode)}</b><span class="rule">✦</span></span>` : "";
 {
