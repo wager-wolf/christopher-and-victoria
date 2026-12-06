@@ -652,7 +652,6 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   </div>
   <ul class="sched" id="sched"></ul>
   <p class="dress" id="dress"></p>
-  <div class="map" id="map"></div>
 </div></section>
 
 <section class="band moss" id="travel" data-opt="travel"><div class="wrap">
@@ -952,7 +951,6 @@ $("#sched").innerHTML = C.events.map(e => `<li>
   <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[e.icon] || ICONS.music}</svg></span>
   <div class="ev"><div class="ev-txt"><div class="t">${esc(e.time)}<small>${esc(e.ampm || "")}</small></div>
   <h3>${esc(e.title)}</h3>${e.range ? `<p class="rng">${esc(e.range)}</p>` : ""}${e.note ? `<p class="nt">${esc(e.note)}</p>` : ""}</div>${e.img ? `<figure class="ev-pic"><img src="${esc(e.img)}" alt="${esc(e.alt || "")}" loading="lazy"></figure>` : ""}</div></li>`).join("");
-if (C.mapQuery) $("#map").innerHTML = `<iframe title="Map to ${esc(C.mapQuery)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(C.mapQuery)}&amp;z=15&amp;output=embed"></iframe>`;
 
 if ($("#rsvpLede")) $("#rsvpLede").textContent = `Kindly reply by ${C.rsvpBy}.`;
 if (C.draft) document.body.insertAdjacentHTML("beforeend", `<div class="ribbon">Draft — sample details</div>`);
