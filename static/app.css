@@ -342,5 +342,11 @@ body.landing .hero>div:not(.bg){width:100%}
 .regstage .bg img,.regstage .bg::after{display:none}
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){.regstage .bg{background-attachment:fixed}}
 .welcome .w1{margin:clamp(18px,3vw,36px) 0 clamp(14px,2.2vw,26px)!important}
-#findTitle{font:400 clamp(26px,4.4vw,44px)/1.15 "Bodoni Moda","Didot","Bodoni 72",serif!important;font-optical-sizing:auto;letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase;color:#1f3a2e;padding-top:6px}
-@media(max-width:480px){#findTitle{letter-spacing:.2em;margin-right:-.2em}}
+#findTitle{font:400 clamp(22px,3vw,32px)/1.15 "Bodoni Moda","Didot","Bodoni 72",serif!important;font-optical-sizing:auto;letter-spacing:.22em;margin-right:-.22em;white-space:nowrap;text-transform:uppercase;color:#1f3a2e;padding-top:6px}
+@media(max-width:480px){#findTitle{font-size:21px!important;letter-spacing:.14em;margin-right:-.14em}}
+
+/* RSVP landing: moss green with a faint Pomme lawn photo, like the homepage photo sections */
+body.landing .hero{background:radial-gradient(120% 90% at 50% 0%,#2c4a37,#1f3428 70%)}
+body.landing .hero .bg{background:url(/static/photos/pomme-lawn.jpg) center 55%/cover no-repeat;opacity:.18}
+body.landing .hero .bg img,body.landing .hero .bg::after{display:none}
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){body.landing .hero .bg{background-attachment:fixed}}
