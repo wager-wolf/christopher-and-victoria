@@ -537,3 +537,6 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 .contact label{font:500 12px Jost,sans-serif!important;letter-spacing:.18em;text-transform:uppercase;color:rgba(243,236,220,.88)!important;margin-bottom:8px}
 .contact .req{font:500 14px Jost,sans-serif!important;color:#e6cf9c!important;margin-left:2px;letter-spacing:0}
 .contact.page{margin-top:clamp(40px,6vw,72px)!important;padding-top:clamp(28px,4vw,48px)!important}
+.contact form{background:none!important;border:0!important;border-radius:0!important;padding:0!important;display:block}
+.contact #s2 .lead{margin-bottom:18px}.contact #s2 .lead b{color:#f0d9a4}
+.contact #s2 .btn{margin-top:18px}.contact .link{background:none;border:0;padding:0;font:inherit;color:#f3ecdc;text-decoration:underline;cursor:pointer}.contact .link:disabled{opacity:.55;cursor:default;text-decoration:none}
