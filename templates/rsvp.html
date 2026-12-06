@@ -63,8 +63,7 @@
         <p class="hint">Labels come from Pomme's menu. Dishes without a label may still contain common allergens like dairy, gluten, eggs or nuts. Please tell us about any allergy and we'll confirm with the kitchen.</p>
       </details>
 
-      <div class="field mt"><label for="dietary">Allergies or dietary needs</label><input id="dietary" name="dietary" value="{{ shared.dietary }}" maxlength="500" placeholder="Vegetarian, vegan, allergies… for anyone on your invitation"></div>
-      <div class="field"><label for="song">A song that will get you on the dance floor</label><input id="song" name="song" value="{{ shared.song }}" maxlength="200"></div>
+      <div class="field mt"><label for="song">A song that will get you on the dance floor</label><input id="song" name="song" value="{{ shared.song }}" maxlength="200"></div>
       <div class="field"><label for="note">A note for the couple</label><textarea id="note" name="note" maxlength="1000">{{ shared.note }}</textarea></div>
       <button class="btn wide" type="submit">Send our reply</button>
       {% if deadline %}<p class="small center">You can change your reply until {{ deadline }}.</p>{% endif %}
