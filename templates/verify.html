@@ -6,13 +6,7 @@
   {% include "_stage.html" %}
   <div class="panel">
 
-    <div class="scene" id="scene" aria-label="Your invitation">
-      <div class="envelope" aria-hidden="true">
-        <div class="env-back"></div>
-        <div class="env-front"></div>
-        <div class="env-flap"></div>
-        <div class="seal"><span>C&amp;V</span></div>
-      </div>
+    <div class="scene open" id="scene" aria-label="Your invitation">
 
       <article class="page letter" id="letter">
         <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
@@ -51,41 +45,12 @@
       </form>
       <p class="helpline">{{ help_text }}</p>
     </section>
-    <button type="button" class="skip" id="skip">Skip animation</button>
   </div>
 </main>
 {% endblock %}
 {% block scripts %}
 <script>
 {
-/* ---- the envelope: seal breaks, flap opens, letter rises and unfolds ---- */
-const scene = document.getElementById("scene"), letter = document.getElementById("letter"), skip = document.getElementById("skip");
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let timers = [];
-const finish = () => {
-  if (scene.classList.contains("open")) return;
-  timers.forEach(clearTimeout);
-  const from = letter.getBoundingClientRect();
-  scene.classList.add("open");
-  skip.hidden = true;
-  const to = letter.getBoundingClientRect();
-  if (!reduce && letter.animate) {
-    letter.animate([
-      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, transformOrigin: "0 0" },
-      { transform: "none", transformOrigin: "0 0" }
-    ], { duration: 650, easing: "cubic-bezier(.3,.7,.2,1)" });
-  }
-  const b = document.getElementById("send") || letter.querySelector("a");
-  if (b) setTimeout(() => b.focus({ preventScroll: true }), reduce ? 0 : 700);
-};
-if (reduce) finish();
-else {
-  [["s1", 500], ["s2", 1100], ["s3", 1900]].forEach(([c, t]) => timers.push(setTimeout(() => scene.classList.add(c), t)));
-  timers.push(setTimeout(finish, 3000));
-  scene.addEventListener("click", finish);
-  skip.addEventListener("click", finish);
-}
-
 /* ---- text code ---- */
 const $ = s => document.querySelector(s), csrf = document.querySelector("meta[name=csrf]").content, iid = {{ inv.id }};
 const post = (url, data) => fetch(url, { method: "POST", headers: { "X-CSRF": csrf }, body: new URLSearchParams(data) }).then(r => r.json()).catch(() => ({ ok: false, error: "Connection problem. Please try again." }));
