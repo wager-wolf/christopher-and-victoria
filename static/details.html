@@ -294,14 +294,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 #intro .ix-cam{position:absolute;inset:0;transform-origin:var(--vx) var(--vy);will-change:transform}
 #intro .ix-photo{width:100%;height:100%;object-fit:cover;object-position:47% 50%;display:block;opacity:0;filter:brightness(.7);transition:opacity .7s ease}
 #intro.go .ix-photo{opacity:1}
-#intro.go .ix-cam{animation:ixWalk 2.4s ease-in-out forwards}
-@keyframes ixWalk{0%{transform:scale(1.02)}9%{transform:scale(1.07)}17.5%{transform:scale(1.18)}26%{transform:scale(1.24)}35%{transform:scale(1.4)}44%{transform:scale(1.48)}52.5%{transform:scale(1.7)}61%{transform:scale(1.8)}70%{transform:scale(2.1)}80%{transform:scale(2.3)}100%{transform:scale(3.2)}}
+#intro.go .ix-cam{animation:ixWalk 2.4s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes ixWalk{0%{transform:scale(1.02)}100%{transform:scale(1.55)}}
 @keyframes ixLight{0%{filter:brightness(.7) saturate(1.05) blur(0)}55%{filter:brightness(1) saturate(1.15) blur(0)}80%{filter:brightness(1.25) saturate(1.1) hue-rotate(-8deg) blur(1px)}100%{filter:brightness(1.7) saturate(.85) hue-rotate(-14deg) blur(6px)}}
 #intro .ix-step{position:absolute;inset:-3%}
 #intro .ix-step .ix-photo{width:100%;height:100%}
-#intro.go .ix-step{animation:ixBob .42s cubic-bezier(.45,0,.55,1) 6 alternate,ixRoll .84s ease-in-out 3 alternate}
-#intro.go .ix-step .ix-photo{animation:ixLight 2.4s ease-in forwards,ixSway .84s ease-in-out 3 alternate}
-@keyframes ixBob{from{translate:0 -7px}to{translate:0 6px}}
+#intro.go .ix-step{animation:ixBob .48s ease-in-out 5 alternate}
+#intro.go .ix-step .ix-photo{animation:ixLight 2.4s ease-in forwards}
+@keyframes ixBob{from{translate:0 -3px}to{translate:0 3px}}
 @keyframes ixRoll{from{rotate:-.6deg}to{rotate:.6deg}}
 @keyframes ixSway{from{translate:-.7% 0}to{translate:.7% 0}}
 #intro .ix-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 70% at var(--vx) var(--vy),transparent 40%,rgba(5,14,8,.7) 100%)}
