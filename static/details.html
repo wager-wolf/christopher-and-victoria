@@ -70,7 +70,7 @@ const CONFIG = {
     { q: "Can I change my RSVP?", a: "Yes. Search your name again on the RSVP page before the deadline and update your answers." },
     { q: "Is there a vegan option?", a: "Yes. When you RSVP, check the vegan option for anyone who'd like it. Let us know about any allergies in the dietary notes." },
     { q: "Can I bring a guest?", a: "Your invitation lists everyone who's included. If you have questions, please reach out to us directly." },
-    { q: "Are kids welcome?", a: "Everyone who is invited, including children, is named on your invitation. When you RSVP, you'll see each person included in your group." }
+    { q: "Are kids welcome?", a: "Everyone who is invited, including children, is named on your invitation. When you RSVP, you'll see each person included in your party." }
   ],
   contactEmail: ""                 // optional, shown in the footer
 };
@@ -482,6 +482,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
   .ev-pic::before{background:linear-gradient(0deg,rgba(21,36,27,.7),rgba(21,36,27,0) 40%)}
   .sched .ev-txt{padding:14px 16px 16px}
 }
+/* timeline: no motion (no fade-in, hover lift, shine sweep or photo zoom) */
+.sched li,.sched li.in{opacity:1!important;transform:none!important;transition:none!important}
+.sched .ev,.sched li:hover .ev{transform:none!important;transition:none!important}
+.sched li:hover .ev{border-color:rgba(217,180,106,.45);background:radial-gradient(120% 140% at 0% 0%,rgba(232,201,132,.14),transparent 55%),linear-gradient(160deg,light-dark(#fffdf6,#1f3528),light-dark(#f6eedb,#15241b) 70%,light-dark(#f3e9d4,#211c22))}
+.sched .ev::after{display:none}
+.ev-pic img,.sched li:hover .ev-pic img{transform:none!important;transition:none!important}
+.reg-cta{text-align:center;margin-top:clamp(24px,3vw,36px)}
+.reg-cta .btn.book{display:inline-flex;padding:15px 34px;border-radius:999px;border:0;background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b;font:600 16px Jost,sans-serif;letter-spacing:.04em;box-shadow:0 8px 22px rgba(199,159,85,.35);text-decoration:none}
+.reg-cta .btn.book:hover{box-shadow:0 10px 26px rgba(199,159,85,.5)}
 /* travel: featured room block + others */
 #travelList{display:block;max-width:760px;margin:0 auto}
 .hotel.featured .btn.book{padding:13px 28px}
@@ -672,7 +681,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
     <figure class="pola solo"><img src="/static/photos/engagement/prize.jpg" alt="Chris kissing Tori in front of a wall of stuffed giraffes" loading="lazy" draggable="false"></figure>
     <p class="lede">Your presence is the best gift. If you'd like to give something more, we're registered here.</p>
   </div>
-  <div class="cards" id="regList"></div>
+  <div class="reg-cta"><a class="btn book" href="/registry">See What's On Our List</a></div>
 </div></section>
 
 <section class="band moss" id="travel" data-opt="travel"><div class="wrap">
@@ -967,7 +976,7 @@ $("#travelList").innerHTML = feat.map(t => `<div class="hotel featured">${pic(t,
   ${pic(t, "ho-pic")}<span class="h-num">${i + 1}</span>
   <div><h5>${esc(t.name)}${t.note ? ` <small>${esc(t.note)}</small>` : ""}</h5><p class="h-dist">${esc(t.dist || "")}${t.walk ? ` <span class="h-walk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M10.5 21l1.6-6.2 2.4 2.2V21h2v-5.2l-2.3-2.2.7-3.1A6.5 6.5 0 0 0 19 13v-2a4.6 4.6 0 0 1-3.9-2.3l-1-1.6a2 2 0 0 0-1.7-1c-.3 0-.5 0-.8.1L7 8.3V13h2V9.6l1.8-.7L9 17.6 4.7 16.7l-.4 2 6.2 1.3z"/></svg>${esc(t.walk)}</span>` : ""}</p>${rate(t)}
   <p class="addr">${esc(t.address)} · <a href="${telHref(t.phone)}" class="nw">${esc(t.phone)}</a> · <a href="${mapsQ(t)}" target="_blank" rel="noopener">Map</a></p>${t.site ? `<a class="h-site" href="${esc(safeUrl(t.site))}" target="_blank" rel="noopener">Book on hotel website ↗</a>` : ""}</div></li>`).join("")}</ol></div>` : "");
-$("#regList").innerHTML = C.registry.map(t => `<a href="${esc(safeUrl(t.link))}"><h3>${esc(t.name)}</h3><p>See gifts and claim one →</p></a>`).join("");
+if ($("#regList")) $("#regList").innerHTML = C.registry.map(t => `<a href="${esc(safeUrl(t.link))}"><h3>${esc(t.name)}</h3><p>See gifts and claim one →</p></a>`).join("");
 
 /* galleries + lightbox */
 const leafIcon = `<svg viewBox="0 0 70 70" aria-hidden="true"><rect x="8" y="14" width="54" height="42" rx="3" fill="none" stroke="currentColor"/><circle cx="24" cy="28" r="5" fill="none" stroke="currentColor"/><path d="M12 52l16-14 10 8 10-12 12 18" fill="none" stroke="currentColor"/></svg>`;
