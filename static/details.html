@@ -101,9 +101,10 @@ a{color:inherit}
 #details::before{background:url(/static/photos/pines-silhouette.webp) center top/cover no-repeat;opacity:.16;filter:none}
 #travel::before{background:url(/static/photos/path-silhouette.webp) center 55%/cover no-repeat;opacity:.18;filter:none;mix-blend-mode:normal}
 #photos::before{background:url(/static/photos/fountain-silhouette.png) center bottom/min(980px,92vw) auto no-repeat;opacity:.32;filter:none;-webkit-mask-image:none;mask-image:none}
-#story{background:var(--moss)!important}
+.band.moss,.band.deep{color-scheme:dark}
+.band.deep{background:#111d16;color:var(--mossInk);--ink:var(--mossInk);--soft:#c9cfbf;--line:rgba(243,236,220,.16);--card:rgba(255,255,255,.04)}
 #story::before,#story::after,#registry::before,#registry::after{display:none}
-@media(prefers-color-scheme:light){#details::before,#travel::before{filter:brightness(.3) sepia(.6) hue-rotate(40deg);opacity:.1!important}#photos::before{filter:brightness(.3) sepia(.6) hue-rotate(40deg);opacity:.12!important}.band:not(.moss)::before{opacity:.04}}
+@media(prefers-color-scheme:light){.band:not(.moss)::before{opacity:.04}}
 
 .wrap{max-width:760px;margin:0 auto}
 .lede{text-align:center;color:var(--soft);margin:0 auto 36px;max-width:56ch}
@@ -618,7 +619,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div class="pb-txt"><p class="pb-tag">Happily Ever Bolinger</p></div>
 </section>
 
-<section class="band moss story" id="story"><div class="wrap">
+<section class="band deep story" id="story"><div class="wrap">
   <h2>Our Story</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
   <div class="pola-row" aria-label="Engagement photos">
@@ -629,7 +630,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div id="storyText" style="margin-top:8px"></div>
 </div></section>
 
-<section class="band" id="details"><div class="wrap">
+<section class="band moss" id="details"><div class="wrap">
   <div class="venue">
     <p class="v-word" aria-label="Pomme, Radnor"><span class="vw-big" aria-hidden="true">POMME</span><span class="vw-sub" aria-hidden="true">RADNOR</span></p>
     <p class="v-date" id="dayLede"></p>
@@ -646,7 +647,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div class="travel-list" id="travelList"></div>
 </div></section>
 
-<section class="band" id="registry" data-opt="registry"><div class="wrap">
+<section class="band deep" id="registry" data-opt="registry"><div class="wrap">
   <h2>Registry</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
   <div class="reg-intro">
@@ -656,7 +657,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div class="cards" id="regList"></div>
 </div></section>
 
-<section class="band" id="photos"><div class="wrap center">
+<section class="band moss" id="photos"><div class="wrap center">
   <h2>Wedding Photos</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
   <div class="announce">
