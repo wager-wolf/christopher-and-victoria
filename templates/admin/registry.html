@@ -11,6 +11,10 @@
       <label for="url">Product link</label>
       <input id="url" name="url" type="url" placeholder="https://www.amazon.com/…" required>
       <div class="formactions"><button class="btn" name="action" value="fetch">Get preview</button></div>
+      <div class="bmk">
+        <p><b>Adding from Amazon?</b> Amazon blocks websites from reading its pages, so use this button instead. Drag it to your browser's bookmarks bar once, then open any product on Amazon (or another store) and click it. The gift's photo, name and price fill in here automatically.</p>
+        <a class="bmk-btn" href="javascript:(()=>{const q=s=>document.querySelector(s);const m=n=>(q('meta[property=\'og:'+n+'\']')||{}).content||'';const t=((q('#productTitle')||{}).innerText||m('title')||document.title).trim();const i=q('#landingImage');const img=i?(i.getAttribute('data-old-hires')||i.src):m('image');const p=((q('#corePrice_feature_div .a-offscreen')||q('#apex_desktop .a-offscreen')||q('.a-price .a-offscreen')||{}).textContent||m('price:amount')||'').trim();const u=(q('link[rel=canonical]')||{}).href||location.href;window.open('https://happilyeverbolinger.com/admin/registry?'+new URLSearchParams({url:u,title:t,image:img,price:p}),'_blank')})()" onclick="alert('Drag this button to your bookmarks bar, then click it while you are on a product page.');return false;">＋ Add to registry</a>
+      </div>
     {% else %}
       {% if draft.id %}<input type="hidden" name="id" value="{{ draft.id }}">{% endif %}
       <div class="gift-edit">

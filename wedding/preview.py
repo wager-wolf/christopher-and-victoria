@@ -90,10 +90,26 @@ def _money(v):
         return ""
 
 
+def _amazon_fallback(url):
+    """Amazon blocks most server requests; recover a clean link and a readable name from the URL itself."""
+    p = urllib.parse.urlparse(url)
+    m = re.search(r"/(?:dp|gp/product)/([A-Z0-9]{10})", p.path)
+    asin = m.group(1) if m else ""
+    slug = ""
+    m = re.match(r"^/([^/]+)/(?:dp|gp/product)/", p.path)
+    if m and m.group(1) not in ("dp", "gp"):
+        slug = urllib.parse.unquote(m.group(1)).replace("-", " ").strip()
+    clean = f"https://www.amazon.com/dp/{asin}" if asin else url
+    return clean, slug
+
+
 def fetch(url):
-    """Return {title, image, price, store, url, ok}. Never raises."""
+    """Return {title, image, price, store, url, ok, blocked}. Never raises."""
     url = (url or "").strip()
-    out = {"url": url, "title": "", "image": "", "price": "", "store": store_name(url), "ok": False}
+    out = {"url": url, "title": "", "image": "", "price": "", "store": store_name(url), "ok": False, "blocked": False}
+    if out["store"] == "Amazon":
+        clean, slug = _amazon_fallback(url)
+        out.update(url=clean, title=slug)
     if not _public_host(url):
         return out
     try:
@@ -105,6 +121,10 @@ def fetch(url):
                 return out
             page = r.read(2_000_000).decode(r.headers.get_content_charset() or "utf-8", errors="replace")
     except Exception:
+        out["blocked"] = out["store"] == "Amazon"
+        return out
+    if out["store"] == "Amazon" and ('id="productTitle"' not in page or "captcha" in page.lower()):
+        out["blocked"] = True  # robot check page, not the product
         return out
     out["url"] = final or url
     out["store"] = store_name(out["url"])

@@ -1141,6 +1141,15 @@ def registry_release(iid):
 @admin_required
 def admin_registry():
     draft = None
+    a = request.args
+    if request.method == "GET" and a.get("url") and a.get("title"):
+        # sent by the "Add to registry" bookmark button from a store page
+        img = a.get("image", "").strip()
+        draft = {"url": a.get("url", "").strip()[:2000], "title": a.get("title", "").strip()[:200],
+                 "image": img if img.startswith("https://") else "", "price": preview._money(a.get("price", "")),
+                 "store": preview.store_name(a.get("url", "")), "ok": True}
+        if draft["store"] == "Amazon":
+            draft["url"] = preview._amazon_fallback(draft["url"])[0]
     if request.method == "POST":
         f = request.form
         action = f.get("action", "")
@@ -1149,7 +1158,9 @@ def admin_registry():
             if not re.match(r"^https?://", url):
                 url = "https://" + url if url else ""
             draft = preview.fetch(url) if url else None
-            if draft and not draft["ok"]:
+            if draft and draft.get("blocked"):
+                flash("Amazon doesn't let websites read its product pages. Use the “Add to registry” bookmark button on the Amazon page instead, or fill in the details below.")
+            elif draft and not draft["ok"]:
                 flash("That store didn't share a preview, so fill in the details below by hand.")
         elif action == "save":
             iid = f.get("id", type=int)
