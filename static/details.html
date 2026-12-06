@@ -822,7 +822,7 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
 })();
 
 document.addEventListener("contextmenu", e => { if (e.target.closest(".pola,.photo-break")) e.preventDefault(); });
-$("#dress").innerHTML = C.dressCode ? `<span class="dc"><small>Dress Code</small><b>${esc(C.dressCode)}</b><span class="rule">✦</span></span>` : "";
+$("#dress").innerHTML = C.dressCode ? `<span class="dc"><small>Dress Code</small><b>${esc(C.dressCode)}</b></span>` : "";
 {
   const u = (id, x, y, r = 0, k = 1) => `<use href="#${id}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})"/>`;
   const sprig = cls => `<svg class="${cls}" viewBox="0 0 150 70" aria-hidden="true">
