@@ -515,3 +515,16 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 #rsvpForm .btn.wide:disabled{opacity:.45;cursor:not-allowed;filter:none}
 #rsvpForm .todo{margin:10px auto 0;text-align:center;font-size:13.5px;color:#8a5b4e;max-width:46ch}
 #rsvpForm .todo:empty{display:none}
+/* contact section: no card, sits right on the green background */
+.contact.page{background:none!important;border:0!important;box-shadow:none!important;padding-top:18px!important}
+.contact.page::before{display:none}
+.contact h2{color:#e6cf9c}
+.contact .ct-sub,.contact .small,.contact .lead{color:rgba(243,236,220,.82)!important}
+.contact label{color:#f3ecdc!important}
+.contact .req{color:#e8b4a6!important}
+.contact .small a,.contact .small .link{color:#f3ecdc!important}
+.contact .err{color:#ffc2b3!important}
+.contact .helpline{color:rgba(243,236,220,.78)!important;border-top-color:rgba(230,207,156,.35)!important}
+.contact .btn{background:linear-gradient(180deg,#e9cf92,#c79f55)!important;border-color:#c79f55!important;color:#16231b!important}
+.contact .phone,.contact #sentTo{color:#f3ecdc}
+.contact .devcode{color:#e6cf9c}
