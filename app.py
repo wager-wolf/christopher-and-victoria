@@ -577,7 +577,7 @@ def rsvp():
     if request.method == "POST":
         f = request.form
         shared = {"dietary": f.get("dietary", "").strip()[:500] if "dietary" in f else shared["dietary"], "song": f.get("song", "").strip()[:200],
-                  "note": f.get("note", "").strip()[:1000]}
+                  "note": f.get("note", "").strip()[:1000] if "note" in f else shared["note"]}
         if not rsvp_open():
             errors.append(f"RSVPs closed on {deadline_text()}. Please contact us to make changes.")
         for p in people:
