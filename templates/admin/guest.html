@@ -52,6 +52,7 @@
     </div>
     {% if errors.status %}<p class="err">{{ errors.status }}</p>{% endif %}
   </fieldset>
+  <label class="check vegan-check"><input type="checkbox" name="vegan" value="1" {{ 'checked' if form.vegan }}> <span>🌱 Offer the vegan entrée to this guest <small>Only guests you mark will see it on their RSVP.</small></span></label>
   <div id="yesOnly">
     <label for="meal">Meal</label>
     <select id="meal" name="meal"><option value="">{{ 'Not chosen yet' if meals else 'No meal options set yet' }}</option>

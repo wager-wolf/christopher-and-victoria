@@ -5,7 +5,7 @@
 <div class="list-head">
   <div>
     <h1>Edit guest list</h1>
-    <p class="muted">{{ groups|length }} invitations · {{ total }} guests. Click any name to edit it. Hover a card to add or remove people; a <b>Save</b> button appears once you change something.</p>
+    <p class="muted">{{ groups|length }} invitations · {{ total }} guests. Click any name to edit it. Hover a card to add or remove people or tap 🌱 to offer someone the vegan entrée; a <b>Save</b> button appears once you change something.</p>
   </div>
   <div class="list-tools">
     <input id="lq" type="search" placeholder="Find a name…" aria-label="Find a name">
@@ -47,6 +47,7 @@
         <input type="hidden" name="gid" value="{{ p.id }}">
         <input name="first" value="{{ p.first_name }}" placeholder="First" aria-label="First name">
         <input name="last" value="{{ p.last_name }}" placeholder="Last" aria-label="Last name">
+        <label class="vg" title="Offer the vegan entrée to {{ p.first_name }}"><input type="checkbox" name="vegan" value="{{ p.id }}" {{ 'checked' if p.vegan }}><span>🌱</span></label>
         <span class="st {{ p.status }}" title="{{ {'yes':'Attending','no':'Declined','pending':'Waiting'}[p.status] }}"></span>
         <label class="rm" title="Remove {{ p.first_name }}"><input type="checkbox" name="remove" value="{{ p.id }}"><span>✕</span></label>
       </div>
@@ -55,7 +56,7 @@
         <input type="hidden" name="gid" value="">
         <input name="first" placeholder="+ Add person" aria-label="New person's first name">
         <input name="last" placeholder="Last" aria-label="New person's last name">
-        <span></span><span></span>
+        <span></span><span></span><span></span>
       </div>
     </div>
     <details class="contact">

@@ -161,6 +161,7 @@ MIGRATIONS = [
     "ALTER TABLE invitations ADD COLUMN responded_at TEXT",
     "ALTER TABLE invitations ADD COLUMN hotel TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE registry_claims ADD COLUMN invitation_id BIGINT",
+    "ALTER TABLE guests ADD COLUMN vegan INTEGER NOT NULL DEFAULT 0",
 ]
 
 

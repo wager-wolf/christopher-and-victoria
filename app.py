@@ -180,9 +180,9 @@ def meals():
         return []
 
 
-def guest_meals(current=""):
-    """Dishes guests can choose. Silent options stay hidden unless already assigned to this guest."""
-    return [m for m in meals() if not m.get("silent") or m["id"] == current]
+def guest_meals(current="", vegan=False):
+    """Dishes guests can choose. Silent options stay hidden unless already assigned, or the guest is marked vegan."""
+    return [m for m in meals() if not m.get("silent") or m["id"] == current or (vegan and "Vegan" in m.get("tags", []))]
 
 
 def meal_name(mid):
@@ -531,7 +531,7 @@ def rsvp():
         for p in people:
             coming = f.get(f"attend_{p['id']}") == "1"
             meal = f.get(f"meal_{p['id']}", "") if coming else ""
-            valid = [m["id"] for m in guest_meals(p["meal"])]
+            valid = [m["id"] for m in guest_meals(p["meal"], p.get("vegan"))]
             if coming and valid and meal not in valid:
                 errors.append(f"Please choose an entrée for {p['first_name']}.")
             picks[p["id"]] = (coming, meal)
@@ -557,7 +557,7 @@ def rsvp():
     else:
         picks = {p["id"]: (p["status"] == "yes", p["meal"]) for p in people}
     return render_template("rsvp.html", inv=inv, people=people, picks=picks, errors=errors, shared=shared,
-                           meals_for=lambda p: guest_meals(p["meal"]), menu=MENU, deadline=deadline_text(),
+                           meals_for=lambda p: guest_meals(p["meal"], p.get("vegan")), menu=MENU, deadline=deadline_text(),
                            names=first_names(people), need_confirm=need_confirm)
 
 
@@ -690,6 +690,7 @@ def admin_list_save(iid=None):
     firsts, lasts, ids = f.getlist("first"), f.getlist("last"), f.getlist("gid")
     rows = [(i.strip(), a.strip(), b.strip()) for i, a, b in zip(ids, firsts, lasts)]
     remove = set(f.getlist("remove"))
+    vegan_ids = set(f.getlist("vegan"))
     keep = [r for r in rows if r[1] and r[0] not in remove]
     if iid is None:
         if not keep:
@@ -711,9 +712,12 @@ def admin_list_save(iid=None):
     for gid, first, last in keep:
         if gid.isdigit() and int(gid) in current:
             g = current[int(gid)]
-            if (g["first_name"], g["last_name"]) != (first, last):
-                db.execute("UPDATE guests SET first_name = ?, last_name = ?, updated_at = ? WHERE id = ?",
-                           (first, last, db.now_iso(), g["id"]))
+            vg = 1 if gid in vegan_ids else 0
+            if (g["first_name"], g["last_name"], g.get("vegan") or 0) != (first, last, vg):
+                db.execute("UPDATE guests SET first_name = ?, last_name = ?, vegan = ?, updated_at = ? WHERE id = ?",
+                           (first, last, vg, db.now_iso(), g["id"]))
+                if (g.get("vegan") or 0) != vg:
+                    db.log("admin_edit", "Vegan option " + ("offered" if vg else "removed"), g["id"], who)
         elif not gid:
             new_id = db.execute("INSERT INTO guests (invitation_id, first_name, last_name, status, updated_at, created_at) "
                                 "VALUES (?, ?, ?, 'pending', ?, ?) RETURNING id", (iid, first, last, db.now_iso(), db.now_iso()))
@@ -746,11 +750,12 @@ def admin_guest(gid=None):
     if gid and not g:
         abort(404)
     form = dict(g) if g else {"first_name": "", "last_name": "", "phone": "", "email": "", "status": "pending",
-                              "meal": "", "dietary": "", "song": "", "note": "", "invitation_id": None}
+                              "meal": "", "dietary": "", "song": "", "note": "", "invitation_id": None, "vegan": 0}
     errors = {}
     if request.method == "POST":
         f = request.form
         form.update({k: f.get(k, "").strip() for k in ("first_name", "last_name", "email", "status", "meal", "dietary", "song", "note")})
+        form["vegan"] = 1 if f.get("vegan") == "1" else 0
         raw_phone = f.get("phone", "").strip()
         form["phone"] = sv.normalize_phone(raw_phone)
         if not form["first_name"]:
@@ -796,12 +801,14 @@ def admin_guest(gid=None):
             if g:
                 db.execute("UPDATE guests SET invitation_id=?, first_name=?, last_name=?, phone=?, email=?, status=?, meal=?, "
                            "dietary=?, song=?, note=?, responded_at=?, responded_by=?, updated_at=? WHERE id=?", vals + (g["id"],))
+                db.execute("UPDATE guests SET vegan = ? WHERE id = ?", (form["vegan"], g["id"]))
                 gid = g["id"]
                 db.log("admin_edit", ("Marked " + {"yes": "attending", "no": "declined", "pending": "waiting"}[form["status"]]) if status_changed else "Details updated", gid, who)
             else:
                 gid = db.execute("INSERT INTO guests (invitation_id, first_name, last_name, phone, email, status, meal, dietary, song, "
                                  "note, responded_at, responded_by, updated_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id",
                                  vals + (db.now_iso(),))
+                db.execute("UPDATE guests SET vegan = ? WHERE id = ?", (form["vegan"], gid))
                 db.log("admin_add", "Added guest" + (f" · {'attending' if form['status'] == 'yes' else 'declined'}" if form["status"] != "pending" else ""), gid, who)
             saved = guest_by_id(gid)
             second_name = ""

@@ -246,7 +246,7 @@ tr.first td{border-top:2px solid var(--line)}
 .trash:hover{color:var(--no);background:#f6e7e3}
 .trash svg{width:16px;height:16px;fill:currentColor;display:block}
 .ppl{display:flex;flex-direction:column}
-.prow{display:grid;grid-template-columns:1fr 1fr 10px 24px;gap:4px;align-items:center;padding:1px 0}
+.prow{display:grid;grid-template-columns:1fr 1fr 24px 10px 24px;gap:4px;align-items:center;padding:1px 0}
 .prow.gone input{text-decoration:line-through;color:var(--no);opacity:.7}
 .addrow input::placeholder{color:#b8b09b}
 .inv:not(.newinv):not(:hover):not(:focus-within):not(.dirty) .addrow{display:none}
@@ -283,3 +283,11 @@ tr.first td{border-top:2px solid var(--line)}
 .newinv{margin:0 0 18px}
 .newinv .prow input{border-color:var(--line);background:#fff}
 .newinv .prow{gap:6px;padding:2px 0}
+
+/* vegan toggle */
+.vg{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:13px;filter:grayscale(1);opacity:0;transition:opacity .15s}
+.vg input{position:absolute;opacity:0;width:1px;height:1px}
+.prow:hover .vg,.vg:focus-within{opacity:.45}
+.vg:has(input:checked){opacity:1;filter:none;background:#e3efe2;box-shadow:inset 0 0 0 1px #9cc49a}
+.vegan-check small{display:block;color:var(--soft);font-size:12.5px}
+@media(max-width:600px){.vg{opacity:.45}}
