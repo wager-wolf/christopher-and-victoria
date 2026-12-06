@@ -7,20 +7,20 @@
   <div class="panel wide">
     <article class="page regpage">
       <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
-      <h1 class="script">Our registry</h1>
+      <h1 class="script">Our Registry</h1>
       <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
       <p class="tale center-tale">Your presence is the greatest gift. If you'd like to give something more, here are a few things that would help us build our home together.</p>
       {% with msgs = get_flashed_messages() %}{% for m in msgs %}<p class="flashmsg" role="status">{{ m }}</p>{% endfor %}{% endwith %}
 
       {% if mine %}
-      <h2 class="regh">Gifts you're bringing</h2>
+      <h2 class="regh">Gifts You're Bringing</h2>
       <div class="gifts">
         {% for it in mine %}{% include "_gift.html" %}{% endfor %}
       </div>
       {% endif %}
 
       {% set avail = open_items|rejectattr('mine')|list %}
-      {% if mine %}<h2 class="regh">Still on the list</h2>{% endif %}
+      {% if mine %}<h2 class="regh">Still On The List</h2>{% endif %}
       {% if avail %}
       <div class="gifts">
         {% for it in avail %}{% include "_gift.html" %}{% endfor %}

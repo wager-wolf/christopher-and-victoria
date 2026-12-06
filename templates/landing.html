@@ -10,7 +10,7 @@
     </div>
     <section class="finder page" aria-labelledby="findTitle">
       {% if open %}
-      <h2 id="findTitle" class="script">Find your name</h2>
+      <h2 id="findTitle" class="script">Find Your Name</h2>
       <p class="sub">Search your name as it appears on your invitation{% if deadline %}. Kindly reply by {{ deadline }}{% endif %}.</p>
       {% with msgs = get_flashed_messages() %}{% for m in msgs %}<p class="flashmsg" role="status">{{ m }}</p>{% endfor %}{% endwith %}
       <div class="searchbox">
@@ -21,7 +21,7 @@
       <ul class="results" id="results" aria-live="polite"></ul>
       <p class="hint" id="hint">Search any name on your invitation. One person replies for everyone on it.</p>
       {% else %}
-      <h2 id="findTitle">RSVPs are closed</h2>
+      <h2 id="findTitle">RSVPs Are Closed</h2>
       <p class="sub">Thank you to everyone who replied! If you need to make a change, please reach out to us directly.</p>
       {% endif %}
       <p class="folio">— 1 —</p>
