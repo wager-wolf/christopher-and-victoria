@@ -1137,7 +1137,7 @@ def admin_settings():
         flash("Settings saved.")
         return redirect(url_for("admin_settings"))
     text = "\n".join(" | ".join([m["name"], m.get("desc", ""), ", ".join(m.get("tags", []))] + (["silent"] if m.get("silent") else [])).rstrip(" |") for m in meals())
-    return render_template("admin/settings.html", meals_text=text, deadline=deadline(),
+    return render_template("admin/settings.html", meals_text=text, meal_list=meals(), deadline=deadline(),
                            sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, email_via=sv.EMAIL_VIA, admins=ADMINS)
 
 
