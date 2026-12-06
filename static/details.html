@@ -436,15 +436,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .an-rule::before,.an-rule::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,#b8924a,transparent)}
 .hotel .btn.book{display:inline-flex;margin-top:14px;padding:13px 28px;border-radius:999px;border:0;background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b;font-weight:600;letter-spacing:.04em;box-shadow:0 8px 22px rgba(199,159,85,.35);text-decoration:none}
 .hotel .btn.book:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(199,159,85,.5)}
-/* sunlight behind the header centerpiece */
-.wreath .sun{position:absolute;inset:-34%;z-index:-1;pointer-events:none}
-.wreath .sun .halo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,246,214,.75) 0%,rgba(255,236,190,.45) 26%,rgba(255,226,160,.18) 46%,rgba(255,220,150,0) 66%);mix-blend-mode:screen;animation:sunPulse 6s ease-in-out infinite alternate}
-.wreath .sun .rays{position:absolute;inset:-12%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,244,210,0) 0deg 7deg,rgba(255,244,210,.22) 9deg 11deg,rgba(255,244,210,0) 13deg 20deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 66%);mask:radial-gradient(circle,#000 22%,transparent 66%);mix-blend-mode:screen;opacity:.8;animation:sunSpin 90s linear infinite}
-@keyframes sunPulse{from{opacity:.8;transform:scale(.97)}to{opacity:1;transform:scale(1.04)}}
-@keyframes sunSpin{to{transform:rotate(360deg)}}
-.hero-go .wreath .sun{animation:sunIn 1.6s ease both}
-@keyframes sunIn{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.wreath .sun .halo,.wreath .sun .rays{animation:none}}
 /* timeline: stand-out pass */
 .sched::before{width:2px;left:30.5px;background:linear-gradient(180deg,transparent,#e2c27d 6%,#c79f55 50%,#e2c27d 94%,transparent);opacity:1;box-shadow:0 0 10px rgba(226,194,125,.45)}
 .sched .ico{color:#f3d98f;background:radial-gradient(circle at 50% 30%,light-dark(#fffaf0,#2c4a37),light-dark(#f1e2c0,#15261c));border:1.5px solid #d9b46a;box-shadow:0 0 0 5px light-dark(#f8f4ea,#111a15),0 0 0 6px rgba(217,180,106,.35),0 0 22px rgba(232,201,132,.35),0 8px 22px rgba(0,0,0,.3)}
@@ -629,7 +620,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div class="bg" id="heroBg"></div>
   <svg class="vine l" viewBox="0 0 300 300" aria-hidden="true"></svg><svg class="vine r" viewBox="0 0 300 300" aria-hidden="true"></svg>
   <div>
-    <div class="wreath"><div class="sun" aria-hidden="true"><i class="halo"></i><i class="rays"></i></div>
+    <div class="wreath">
       <div class="disc"></div>
       <svg viewBox="0 0 400 400" aria-hidden="true">
         <circle class="grow" cx="200" cy="200" r="168" fill="none" stroke="var(--gold)" stroke-width="1"/>
