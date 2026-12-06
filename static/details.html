@@ -457,12 +457,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .h-shuttle svg{flex:none;width:26px;height:26px;color:#d9b46a;margin-top:2px}
 .h-shuttle b{display:block;font:600 11.5px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:light-dark(#8a6a2c,#f0d898);margin-bottom:2px}
 /* floating countdown, top right */
-.count{position:fixed;z-index:30;top:calc(var(--navh,64px) + 12px);right:clamp(10px,2vw,22px);margin:0;gap:10px;padding:8px 14px 7px;border-radius:14px;background:color-mix(in srgb,#0f1c14 82%,transparent);border:1px solid rgba(217,180,106,.6);box-shadow:0 8px 22px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f6ecd2}
+.count{position:fixed;z-index:30;bottom:calc(clamp(14px,2.4vw,26px) + env(safe-area-inset-bottom,0px));right:clamp(12px,2.4vw,26px);top:auto;margin:0;gap:14px;padding:20px 20px 12px;border-radius:18px;background:#fff;border:1.5px solid #d9b46a;box-shadow:0 0 0 5px rgba(255,255,255,.55),0 14px 34px rgba(10,24,16,.32);color:#1f3a2e;backdrop-filter:none;-webkit-backdrop-filter:none}
 .count div{justify-items:center}
-.count b{font-size:22px;color:#f0d394}
-.count span{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#d8cfb6}
-.count::before{content:"Until I do";position:absolute;left:50%;top:-8px;transform:translateX(-50%);padding:0 7px;font:400 14px/1 var(--script);color:#f0d394;background:#13221a;border-radius:6px;white-space:nowrap}
-@media(max-width:480px){.count{gap:8px;padding:7px 10px 6px;right:8px}.count b{font-size:18px}.count span{font-size:8.5px}}
+.count b{font-size:30px;color:#1f3a2e;font-weight:600}
+.count span{font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#a8873a}
+.count::before{content:"Until I do";position:absolute;left:50%;top:-12px;transform:translateX(-50%);padding:3px 12px;font:400 19px/1 var(--script);color:#fff;background:#1f3a2e;border:1px solid #d9b46a;border-radius:999px;white-space:nowrap}
+@media(max-width:480px){.count{gap:10px;padding:16px 14px 9px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}.count b{font-size:22px}.count span{font-size:8.5px}.count::before{font-size:16px}}
 .mnote{margin:-4px 0 8px;font:italic 15px "Cormorant Garamond",serif;color:var(--soft)}
 .fineprint{font-size:14px;color:var(--soft);text-align:center;max-width:60ch;margin:6px auto 0}
 details{border-bottom:1px solid var(--line);padding:16px 0}
