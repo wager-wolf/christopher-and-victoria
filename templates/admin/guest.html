@@ -29,21 +29,18 @@
   <input type="hidden" name="invitation" value="">
   {% endif %}
   <div class="second">
-    <button type="button" class="addsec" id="addSecond"{% if form.add_second %} hidden{% endif %}>+ Add a partner or plus-one</button>
-    <div id="secondBox" class="secbox"{% if not form.add_second %} hidden{% endif %}>
-      <input type="hidden" name="add_second" id="add_second" value="{{ '1' if form.add_second else '' }}">
-      <div class="sechead"><b>Partner or plus-one</b><button type="button" class="secx" id="removeSecond" aria-label="Remove second person">✕</button></div>
-      <div class="seg small">
-        <label><input type="radio" name="second_kind" value="partner" {{ 'checked' if form.second_kind != 'plus' }}><span>Partner / spouse</span></label>
-        <label><input type="radio" name="second_kind" value="plus" {{ 'checked' if form.second_kind == 'plus' }}><span>Plus-one</span></label>
+    <div id="extraBox" class="secbox"{% if not form.extras %} hidden{% endif %}>
+      <div class="sechead"><b>Others in this party</b></div>
+      <div id="extraRows">
+        {% for e in form.extras or [] %}
+        <div class="row2 xrow"><div><label>First name</label><input name="extra_first" value="{{ e[0] }}"></div><div class="xlast"><label>Last name</label><input name="extra_last" value="{{ e[1] }}"><button type="button" class="secx xdel" aria-label="Remove this person">✕</button></div></div>
+        {% endfor %}
       </div>
-      <div class="row2">
-        <div><label for="second_first">First name</label><input id="second_first" name="second_first" value="{{ form.second_first or '' }}">{% if errors.second_first %}<p class="err">{{ errors.second_first }}</p>{% endif %}</div>
-        <div><label for="second_last">Last name</label><input id="second_last" name="second_last" value="{{ form.second_last or '' }}"></div>
-      </div>
-      <p class="hint" id="plusHint">Don't know their plus-one's name yet? Leave it blank and they'll show as “Guest of” plus this guest's first name.</p>
+      <p class="hint">Don't know a plus-one's name yet? Leave the first name blank and they'll show as “Guest of” plus this guest's first name.</p>
       <label class="check"><input type="checkbox" name="second_same" value="1" {{ 'checked' if form.second_same != '0' }}> Give them the same RSVP</label>
     </div>
+    <button type="button" class="addsec" id="addExtra">+ Add another person</button>
+    <template id="xrowTpl"><div class="row2 xrow"><div><label>First name</label><input name="extra_first"></div><div class="xlast"><label>Last name</label><input name="extra_last"><button type="button" class="secx xdel" aria-label="Remove this person">✕</button></div></div></template>
   </div>
   {% if addr %}<div class="invinfo">
     {% if addr.address %}<p><span>Mailing address</span>{{ addr.address }}, {{ addr.city }}, {{ addr.state }} {{ addr.zip }}</p>{% endif %}
@@ -95,14 +92,11 @@
 {% block scripts %}
 <script>
 (() => {
-  const btn = document.getElementById("addSecond"), box = document.getElementById("secondBox"), flag = document.getElementById("add_second"),
-        x = document.getElementById("removeSecond"), hint = document.getElementById("plusHint");
-  if (!btn) return;
-  const kind = () => (document.querySelector('input[name=second_kind]:checked') || {}).value;
-  const sync = () => { hint.hidden = kind() !== "plus"; };
-  btn.addEventListener("click", () => { box.hidden = false; btn.hidden = true; flag.value = "1"; sync(); document.getElementById("second_first").focus(); });
-  x.addEventListener("click", () => { box.hidden = true; btn.hidden = false; flag.value = ""; });
-  document.querySelectorAll('input[name=second_kind]').forEach(r => r.addEventListener("change", sync)); sync();
+  const add = document.getElementById("addExtra"), box = document.getElementById("extraBox"), rows = document.getElementById("extraRows"), tpl = document.getElementById("xrowTpl");
+  if (!add) return;
+  const sync = () => { box.hidden = !rows.children.length; };
+  add.addEventListener("click", () => { rows.append(tpl.content.cloneNode(true)); sync(); rows.lastElementChild.querySelector("input").focus(); });
+  rows.addEventListener("click", e => { const x = e.target.closest(".xdel"); if (x) { x.closest(".xrow").remove(); sync(); } });
 })();
 {
 document.querySelectorAll("time[data-iso]").forEach(t => { const d = new Date(t.dataset.iso); if (!isNaN(d)) t.textContent = d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); });

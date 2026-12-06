@@ -489,3 +489,8 @@ aside .card+.card{margin-top:0}
   .tabs a{flex:none;padding:12px 12px;margin:0}
   .acct{margin-left:auto}
 }
+.second #extraBox{margin-bottom:10px}
+.xrow{position:relative}
+.xlast{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:end}
+.xlast label{grid-column:1/-1}
+.xlast .xdel{margin-bottom:6px}

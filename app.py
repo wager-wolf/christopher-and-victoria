@@ -877,13 +877,9 @@ def admin_guest(gid=None):
             errors["email"] = "That email doesn't look right."
         inv_choice = f.get("invitation", "")
         new_label = f.get("new_invitation", "").strip()
-        form["add_second"] = f.get("add_second") == "1"
-        form["second_kind"] = "plus" if f.get("second_kind") == "plus" else "partner"
-        form["second_first"] = f.get("second_first", "").strip()
-        form["second_last"] = f.get("second_last", "").strip()
+        firsts, lasts = f.getlist("extra_first"), f.getlist("extra_last")
+        form["extras"] = [(fi.strip(), (lasts[i] if i < len(lasts) else "").strip()) for i, fi in enumerate(firsts)][:30]
         form["second_same"] = "1" if f.get("second_same") == "1" else "0"
-        if form["add_second"] and form["second_kind"] == "partner" and not form["second_first"]:
-            errors["second_first"] = "Add their first name (or choose Plus-one)."
         auto_label = False
         if not errors:
             if inv_choice == "new" or (not inv_choice and new_label):
@@ -920,27 +916,34 @@ def admin_guest(gid=None):
                 db.execute("UPDATE guests SET vegan = ? WHERE id = ?", (form["vegan"], gid))
                 db.log("admin_add", "Added guest" + (f" · {'attending' if form['status'] == 'yes' else 'declined'}" if form["status"] != "pending" else ""), gid, who)
             saved = guest_by_id(gid)
-            second_name = ""
-            if form["add_second"]:
-                sf, sl = form["second_first"], form["second_last"]
-                if not sf:
+            added = []
+            s_status = form["status"] if form["second_same"] == "1" else "pending"
+            s_at = db.now_iso() if s_status != "pending" else None
+            for sf, sl in form["extras"]:
+                plus = not sf
+                if plus:
                     sf, sl = "Guest", f"of {form['first_name']}"
-                s_status = form["status"] if form["second_same"] == "1" else "pending"
-                s_at = db.now_iso() if s_status != "pending" else None
                 sid = db.execute("INSERT INTO guests (invitation_id, first_name, last_name, status, responded_at, responded_by, updated_at, created_at) "
                                  "VALUES (?,?,?,?,?,?,?,?) RETURNING id",
                                  (inv_id, sf, sl, s_status, s_at, f"{who} (admin)" if s_at else "", db.now_iso(), db.now_iso()))
-                db.log("admin_add", "Added " + ("plus-one" if form["second_kind"] == "plus" else "partner") + f" of {full_name(saved)}", sid, who)
-                second_name = f"{sf} {sl}".strip()
-                if auto_label:
-                    a_first, a_last = form["first_name"], form["last_name"]
-                    if form["second_kind"] == "plus" and not form["second_first"]:
+                db.log("admin_add", f"Added to the party of {full_name(saved)}" + (" (plus-one)" if plus else ""), sid, who)
+                added.append((sf, sl, plus))
+            if added and auto_label:
+                a_first, a_last = form["first_name"], form["last_name"]
+                if len(added) == 1:
+                    sf, sl, plus = added[0]
+                    if plus:
                         lbl = f"{a_first} {a_last}".strip() + " & Guest"
                     elif sl and sl == a_last:
                         lbl = f"{a_first} & {sf} {sl}"
                     else:
                         lbl = f"{a_first} {a_last}".strip() + f" & {sf} {sl}".rstrip()
-                    db.execute("UPDATE invitations SET label = ? WHERE id = ?", (lbl, inv_id))
+                else:
+                    lbl = f"{a_first} {a_last}".strip() + f" & {len(added)} guests"
+                    if a_last and all(sl == a_last for _, sl, p_ in added if not p_):
+                        lbl = f"The {a_last} Family"
+                db.execute("UPDATE invitations SET label = ? WHERE id = ?", (lbl, inv_id))
+            second_name = ", ".join(f"{a} {b}".strip() for a, b, _ in added)
             if status_changed and form["status"] != "pending":
                 if f.get("notify_guest") == "1":
                     email_guest(saved)
