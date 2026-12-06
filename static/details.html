@@ -281,6 +281,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .photo-break{position:relative;min-height:clamp(220px,34vh,360px);display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .pb-img{position:absolute;inset:0;z-index:-1;background:url("/static/photos/engagement/lift-wide-bw.jpg") center 30%/cover no-repeat}
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){.pb-img{background-attachment:fixed}}
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){.band::before{background-attachment:fixed!important;filter:none!important}#registry::before{background-size:min(980px,80vw) auto!important;background-position:center 85%!important}}
 .photo-break::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 45% at 50% 50%,rgba(14,22,17,.45),rgba(14,22,17,.12) 70%,rgba(14,22,17,.25) 100%)}
 .pb-txt{text-align:center;padding:0 18px;color:#f4e2b4}
 .pb-tag{margin:0;font:400 clamp(40px,7vw,78px)/1.05 var(--script);text-shadow:0 2px 16px rgba(0,0,0,.55)}
@@ -636,6 +637,12 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div class="map" id="map"></div>
 </div></section>
 
+<section class="band moss ffz" id="travel" data-opt="travel"><div class="wrap">
+  <h2>Travel &amp; Stay</h2>
+  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg><p class="lede">Staying the night? We have a room block close to Pomme.</p>
+  <div class="travel-list" id="travelList"></div>
+</div></section>
+
 <section class="band" id="photos"><div class="wrap center">
   <h2>Wedding Photos</h2>
   <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
@@ -645,12 +652,6 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
     <p class="an-body">We'll be posting photos from our wedding day right here for you to view and download. Check back after June 11, 2027 to relive the celebration with us!</p>
     <span class="an-rule">✦</span>
   </div>
-</div></section>
-
-<section class="band moss ffz" id="travel" data-opt="travel"><div class="wrap">
-  <h2>Travel &amp; Stay</h2>
-  <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg><p class="lede">Staying the night? We have a room block close to Pomme.</p>
-  <div class="travel-list" id="travelList"></div>
 </div></section>
 
 <section class="band" id="registry" data-opt="registry"><div class="wrap">
