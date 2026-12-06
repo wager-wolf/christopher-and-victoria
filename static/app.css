@@ -540,3 +540,5 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 .contact form{background:none!important;border:0!important;border-radius:0!important;padding:0!important;display:block}
 .contact #s2 .lead{margin-bottom:18px}.contact #s2 .lead b{color:#f0d9a4}
 .contact #s2 .btn{margin-top:18px}.contact .link{background:none;border:0;padding:0;font:inherit;color:#f3ecdc;text-decoration:underline;cursor:pointer}.contact .link:disabled{opacity:.55;cursor:default;text-decoration:none}
+.contact.solo{margin-top:clamp(10px,2vw,24px)!important;padding-top:0!important}
+.contact .ct-for{margin:0 auto 10px;font:500 12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(240,217,164,.9);text-shadow:0 1px 8px rgba(0,0,0,.45)}

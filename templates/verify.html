@@ -6,20 +6,11 @@
   {% include "_stage.html" %}
   <div class="panel">
 
-    <div class="scene open" id="scene" aria-label="Your invitation">
 
-      <article class="page letter" id="letter">
-        <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
-        <p class="salute">Dear {{ names }},</p>
-        <p class="tale">Join us for an evening celebrating the beginning of our forever: {{ site.date_text }}, beneath the trees at Pomme in Radnor.</p>
-        <p class="ask">Will you join us?</p>
-        <p class="sign">With love,<br><span>{{ site.one }} &amp; {{ site.two }}</span></p>
-      </article>
-    </div>
-
-    <section class="page contact" aria-labelledby="ctTitle">
+    <section class="page contact solo" aria-labelledby="ctTitle">
       <h2 id="ctTitle">Confirm It&rsquo;s You</h2>
       <div class="ct-rule" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+      <p class="ct-for">For {{ names }}</p>
       <p class="ct-sub">We&rsquo;ll text you a six-digit code to open your RSVP, and email your confirmation.</p>
         <div id="s1">
         <label for="phone">Mobile number <span class="req" aria-label="required">*</span></label>
