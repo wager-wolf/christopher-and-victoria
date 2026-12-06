@@ -9,6 +9,7 @@
       <p class="w2">The Future <span class="nw">Mr.&nbsp;&amp;&nbsp;Mrs.&nbsp;Bolinger</span></p>
     </div>
     <div class="env">
+    <img class="env-back" src="/static/photos/envelope-back.webp" alt="" aria-hidden="true">
     <div class="env-slot">
     <section class="finder page" aria-labelledby="findTitle">
       {% if open %}
@@ -21,7 +22,7 @@
         <input id="q" type="search" placeholder="Your first and last name" autocomplete="name" autocapitalize="words" spellcheck="false">
       </div>
       <ul class="results" id="results" aria-live="polite"></ul>
-      <p class="hint" id="hint">Find your wedding party. Only one person from each party is to RSVP for all persons coming in party with their entrée choice.</p>
+      <p class="hint" id="hint">Only one person from each party is to RSVP for all persons coming in party with their entrée choice.</p>
       {% else %}
       <h2 id="findTitle">RSVPs Are Closed</h2>
       <p class="sub">Thank you to everyone who replied! If you need to make a change, please reach out to us directly.</p>

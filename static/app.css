@@ -391,3 +391,9 @@ body.landing .env-seal{animation-name:sealAway}
   body.landing .env-front,body.landing .env-seal{display:none}
   body.landing .env .finder.page{animation:none;padding-bottom:clamp(28px,5vw,44px)}
 }
+/* RSVP: the whole open envelope (flap, liner, pocket) */
+body.landing .env{width:min(640px,100%);margin-top:clamp(40px,6vw,72px)}
+body.landing img.env-back{position:absolute;left:0;right:0;top:auto;bottom:0;width:100%;height:auto;aspect-ratio:1600/1616;z-index:0;display:block;pointer-events:none;border-radius:0;box-shadow:none;background:none;filter:drop-shadow(0 18px 28px rgba(6,14,9,.5));animation:envAway .9s 2.1s cubic-bezier(.5,0,.75,0) both}
+body.landing .env-front{aspect-ratio:1600/1056}
+body.landing .env-seal{bottom:calc(26.4cqw - 8.1cqw)}
+body.landing .env .finder.page{width:calc(100% - 11cqw)}
