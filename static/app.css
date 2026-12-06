@@ -335,3 +335,9 @@ body.landing .hero>div:not(.bg){width:100%}
 .page .veg-ask{display:flex;align-items:center;gap:10px;margin:12px 0 0!important;padding:10px 14px;border:1px dashed #b9cdb4;border-radius:8px;background:#f5f9f2;cursor:pointer;font-size:15px;color:#2e4a35}
 .page .veg-ask input{width:20px!important;height:20px;min-height:0!important;padding:0!important;margin:0;accent-color:#2c4636;flex:none}
 .veg-meals{margin-top:10px}
+
+/* registry page: moss green with a faint Pomme swans photo, like the homepage photo sections */
+.regstage{background:radial-gradient(120% 90% at 50% 0%,#2c4a37,#1f3428 70%)}
+.regstage .bg{background:url(/static/photos/pomme-swans.jpg) center bottom/cover no-repeat;opacity:.16}
+.regstage .bg img,.regstage .bg::after{display:none}
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){.regstage .bg{background-attachment:fixed}}
