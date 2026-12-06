@@ -536,3 +536,4 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 .contact .ct-sub{font:italic 400 clamp(17px,1.9vw,19px)/1.55 "Cormorant Garamond",Georgia,serif!important;color:rgba(246,238,220,.9)!important;max-width:34ch!important;margin:0 auto 30px!important;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .contact label{font:500 12px Jost,sans-serif!important;letter-spacing:.18em;text-transform:uppercase;color:rgba(243,236,220,.88)!important;margin-bottom:8px}
 .contact .req{font:500 14px Jost,sans-serif!important;color:#e6cf9c!important;margin-left:2px;letter-spacing:0}
+.contact.page{margin-top:clamp(40px,6vw,72px)!important;padding-top:clamp(28px,4vw,48px)!important}
