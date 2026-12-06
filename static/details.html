@@ -592,7 +592,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   </div>
 </div></nav>
 
-<header class="hero ffz" id="top">
+<header class="hero" id="top">
   <div class="bg" id="heroBg"></div>
   <svg class="vine l" viewBox="0 0 300 300" aria-hidden="true"></svg><svg class="vine r" viewBox="0 0 300 300" aria-hidden="true"></svg>
   <div>
@@ -922,14 +922,6 @@ document.querySelectorAll(".corner").forEach(s => s.innerHTML = corner);
   let ticking = false;
   addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { place(); ticking = false; }); }, { passive: true });
 })();
-document.querySelectorAll(".ffz").forEach(sec => {
-  const n = sec.id === "top" ? 26 : 14;
-  for (let i = 0; i < n; i++) {
-    const f = document.createElement("i"); f.className = "ff";
-    f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--d:${(6 + Math.random() * 8).toFixed(1)}s;--w:${(-Math.random() * 10).toFixed(1)}s;--x:${(Math.random() * 80 - 40).toFixed(0)}px;--y:${(Math.random() * 60 - 40).toFixed(0)}px;transform:scale(${(.5 + Math.random() * .8).toFixed(2)})`;
-    sec.prepend(f);
-  }
-});
 
 /* text */
 if (C.heroPhoto) $("#heroBg").innerHTML = `<img src="${esc(C.heroPhoto)}" alt="">`;
