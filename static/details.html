@@ -533,10 +533,11 @@ footer .names{font-size:52px;color:var(--ink);display:block;margin-bottom:6px}
 .ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3c2;box-shadow:0 0 6px 2px rgba(255,226,140,.9),0 0 18px 6px rgba(255,214,110,.35);opacity:0;pointer-events:none;z-index:0}
 @media(prefers-reduced-motion:no-preference){.ff{animation:fly var(--d) ease-in-out var(--w) infinite}}
 @media(prefers-reduced-motion:reduce){.ff{opacity:.6}}
-.ff-layer{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;--sy:0}
+.ff-clip,.hero>div.ff-clip,.band>div.ff-clip{position:absolute;inset:0;z-index:0;pointer-events:none;clip-path:inset(0)}
+.ff-layer{position:fixed;inset:0;pointer-events:none}
 .ff-layer .ff{transform:scale(var(--k))}
 .ff-layer .ff:nth-child(3n){filter:blur(.6px)}
-.intro-on .ff-layer{display:none}
+.intro-on .ff-clip{display:none}
 @keyframes fly{0%,100%{opacity:0;transform:translate(0,0)}20%{opacity:1}50%{opacity:.35;transform:translate(var(--x),var(--y))}75%{opacity:1}}
 form,.thanks{position:relative}
 .corner{position:absolute;width:110px;height:110px;pointer-events:none}
@@ -902,22 +903,23 @@ const corner = (() => { let c = `<path d="M10 10C30 12 48 22 64 40M10 10C12 30 2
   [[26, 12, 20], [44, 22, 32], [12, 26, 70], [22, 44, 58]].forEach(([x, y, r], i) => c += leaf(x, y, r + (i % 2 ? 0 : 180), .7, i % 2 ? "var(--leaf)" : "var(--leaf2)"));
   return c + rose(14, 14, .9) + bloom(30, 30, .6); })();
 document.querySelectorAll(".corner").forEach(s => s.innerHTML = corner);
-/* fireflies: a layer that stays with the viewer and drifts as the page scrolls */
+/* fireflies: float with the viewer and drift as the page scrolls, behind each section's content */
 (() => {
-  const layer = document.createElement("div"); layer.className = "ff-layer"; layer.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 22; i++) {
-    const f = document.createElement("i"); f.className = "ff";
-    const depth = (.4 + Math.random() * .9).toFixed(2);
-    f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;--d:${(7 + Math.random() * 9).toFixed(1)}s;--w:${(-Math.random() * 12).toFixed(1)}s;--x:${(Math.random() * 90 - 45).toFixed(0)}px;--y:${(Math.random() * 70 - 45).toFixed(0)}px;--k:${depth}`;
-    f._b = Math.random(); f._k = +depth;
-    layer.appendChild(f);
-  }
-  document.body.appendChild(layer);
-  const flies = [...layer.children], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const seeds = Array.from({ length: 22 }, () => ({ l: (Math.random() * 100).toFixed(1), d: (7 + Math.random() * 9).toFixed(1), w: (-Math.random() * 12).toFixed(1),
+    x: (Math.random() * 90 - 45).toFixed(0), y: (Math.random() * 70 - 45).toFixed(0), k: .4 + Math.random() * .9, b: Math.random() }));
+  const sets = [];
+  document.querySelectorAll("#top, .band").forEach(sec => {
+    const clip = document.createElement("div"); clip.className = "ff-clip"; clip.setAttribute("aria-hidden", "true");
+    const layer = document.createElement("div"); layer.className = "ff-layer";
+    seeds.forEach(sd => { const f = document.createElement("i"); f.className = "ff";
+      f.style.cssText = `left:${sd.l}%;--d:${sd.d}s;--w:${sd.w}s;--x:${sd.x}px;--y:${sd.y}px;--k:${sd.k.toFixed(2)}`; layer.appendChild(f); });
+    clip.appendChild(layer); sec.prepend(clip); sets.push([...layer.children]);
+  });
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const place = () => {
-    const H = innerHeight + 80, sy = still ? 0 : scrollY, m = document.getElementById("map"), r = m && m.offsetHeight ? m.getBoundingClientRect() : null;
-    flies.forEach(f => { const y = ((f._b * H - sy * .22 * f._k) % H + H) % H - 40; f.style.top = y.toFixed(1) + "px";
-      f.style.visibility = r && y > r.top - 60 && y < r.bottom + 40 ? "hidden" : ""; });
+    const H = innerHeight + 80, sy = still ? 0 : scrollY;
+    const ys = seeds.map(sd => (((sd.b * H - sy * .22 * sd.k) % H + H) % H - 40).toFixed(1) + "px");
+    sets.forEach(fl => fl.forEach((f, i) => { f.style.top = ys[i]; }));
   };
   place(); addEventListener("resize", place);
   let ticking = false;
