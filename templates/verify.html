@@ -18,12 +18,13 @@
     </div>
 
     <section class="page contact" aria-labelledby="ctTitle">
-      <h2 id="ctTitle">Confirm it&rsquo;s you</h2>
-      <p class="ct-sub">We&rsquo;ll text a six-digit code to open your RSVP and email your confirmation.</p>
+      <h2 id="ctTitle">Confirm It&rsquo;s You</h2>
+      <div class="ct-rule" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+      <p class="ct-sub">We&rsquo;ll text you a six-digit code to open your RSVP, and email your confirmation.</p>
         <div id="s1">
-        <label for="phone">Mobile number <span class="req">required</span></label>
+        <label for="phone">Mobile number <span class="req" aria-label="required">*</span></label>
         <input id="phone" class="phonein" type="tel" required inputmode="tel" autocomplete="tel" placeholder="(610) 555-0123">
-        <label for="email" class="mt">Email <span class="req">required</span></label>
+        <label for="email" class="mt">Email <span class="req" aria-label="required">*</span></label>
         <input id="email" class="emailin" type="email" required autocomplete="email" placeholder="you@example.com" value="{{ inv.email }}">
         <button class="btn wide" id="send" type="button">Text me my code</button>
         <p class="err" id="err1" role="alert"></p>

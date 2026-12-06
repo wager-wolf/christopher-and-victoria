@@ -528,3 +528,11 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 .contact .btn{background:linear-gradient(180deg,#e9cf92,#c79f55)!important;border-color:#c79f55!important;color:#16231b!important}
 .contact .phone,.contact #sentTo{color:#f3ecdc}
 .contact .devcode{color:#e6cf9c}
+/* contact heading: nicer */
+.contact h2{font:italic 500 clamp(30px,4vw,38px)/1.15 "Cormorant Garamond",Georgia,serif!important;letter-spacing:.01em!important;text-transform:none!important;color:#f0d9a4!important;text-shadow:0 2px 14px rgba(0,0,0,.45);margin:0!important}
+.contact .ct-rule{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px auto 14px;color:#d9b46a;font-size:11px}
+.contact .ct-rule span{width:60px;height:1px;background:linear-gradient(90deg,transparent,#d9b46a)}
+.contact .ct-rule span:last-child{transform:scaleX(-1)}
+.contact .ct-sub{font:italic 400 clamp(17px,1.9vw,19px)/1.55 "Cormorant Garamond",Georgia,serif!important;color:rgba(246,238,220,.9)!important;max-width:34ch!important;margin:0 auto 30px!important;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.contact label{font:500 12px Jost,sans-serif!important;letter-spacing:.18em;text-transform:uppercase;color:rgba(243,236,220,.88)!important;margin-bottom:8px}
+.contact .req{font:500 14px Jost,sans-serif!important;color:#e6cf9c!important;margin-left:2px;letter-spacing:0}
