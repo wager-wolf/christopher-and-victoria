@@ -763,13 +763,23 @@ def admin_guest(gid=None):
             errors["email"] = "That email doesn't look right."
         inv_choice = f.get("invitation", "")
         new_label = f.get("new_invitation", "").strip()
+        form["add_second"] = f.get("add_second") == "1"
+        form["second_kind"] = "plus" if f.get("second_kind") == "plus" else "partner"
+        form["second_first"] = f.get("second_first", "").strip()
+        form["second_last"] = f.get("second_last", "").strip()
+        form["second_same"] = "1" if f.get("second_same") == "1" else "0"
+        if form["add_second"] and form["second_kind"] == "partner" and not form["second_first"]:
+            errors["second_first"] = "Add their first name (or choose Plus-one)."
+        auto_label = False
         if not errors:
             if inv_choice == "new" or (not inv_choice and new_label):
+                auto_label = not new_label
                 label = new_label or full_name(form)
                 inv_id = db.execute("INSERT INTO invitations (label, created_at) VALUES (?, ?) RETURNING id", (label, db.now_iso()))
             elif inv_choice.isdigit():
                 inv_id = int(inv_choice)
             else:
+                auto_label = True
                 inv_id = db.execute("INSERT INTO invitations (label, created_at) VALUES (?, ?) RETURNING id",
                                     (f"{form['first_name']} {form['last_name']}".strip(), db.now_iso()))
             if form["status"] != "yes":
@@ -794,11 +804,32 @@ def admin_guest(gid=None):
                                  vals + (db.now_iso(),))
                 db.log("admin_add", "Added guest" + (f" · {'attending' if form['status'] == 'yes' else 'declined'}" if form["status"] != "pending" else ""), gid, who)
             saved = guest_by_id(gid)
+            second_name = ""
+            if form["add_second"]:
+                sf, sl = form["second_first"], form["second_last"]
+                if not sf:
+                    sf, sl = "Guest", f"of {form['first_name']}"
+                s_status = form["status"] if form["second_same"] == "1" else "pending"
+                s_at = db.now_iso() if s_status != "pending" else None
+                sid = db.execute("INSERT INTO guests (invitation_id, first_name, last_name, status, responded_at, responded_by, updated_at, created_at) "
+                                 "VALUES (?,?,?,?,?,?,?,?) RETURNING id",
+                                 (inv_id, sf, sl, s_status, s_at, f"{who} (admin)" if s_at else "", db.now_iso(), db.now_iso()))
+                db.log("admin_add", "Added " + ("plus-one" if form["second_kind"] == "plus" else "partner") + f" of {full_name(saved)}", sid, who)
+                second_name = f"{sf} {sl}".strip()
+                if auto_label:
+                    a_first, a_last = form["first_name"], form["last_name"]
+                    if form["second_kind"] == "plus" and not form["second_first"]:
+                        lbl = f"{a_first} {a_last}".strip() + " & Guest"
+                    elif sl and sl == a_last:
+                        lbl = f"{a_first} & {sf} {sl}"
+                    else:
+                        lbl = f"{a_first} {a_last}".strip() + f" & {sf} {sl}".rstrip()
+                    db.execute("UPDATE invitations SET label = ? WHERE id = ?", (lbl, inv_id))
             if status_changed and form["status"] != "pending":
                 if f.get("notify_guest") == "1":
                     email_guest(saved)
                 email_admins(saved, f"{who} (admin)")
-            flash(f"Saved {full_name(saved)}.")
+            flash(f"Saved {full_name(saved)}" + (f" and {second_name}" if second_name else "") + ".")
             return redirect(url_for("admin_home") + f"#g{gid}")
     form["phone_display"] = sv.pretty_phone(form["phone"]) if form.get("phone") else ""
     hist = db.query("SELECT * FROM activity WHERE guest_id = ? ORDER BY id DESC LIMIT 20", (gid,)) if gid else []

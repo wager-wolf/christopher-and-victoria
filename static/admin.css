@@ -256,3 +256,14 @@ tr.first td{border-top:2px solid var(--line)}
 .linkdel:hover{color:var(--no)}
 .newinv{border-style:dashed;background:#fdfbf6}
 @media(max-width:600px){.inv-grid{grid-template-columns:1fr}.list-tools{width:100%}.list-tools input{flex:1;width:auto}}
+
+/* second person on an invitation */
+.second{margin:10px 0 4px}
+.addsec{background:none;border:1px dashed #c9b991;border-radius:8px;color:var(--green);font:500 14.5px Jost,sans-serif;padding:10px 14px;cursor:pointer;width:100%;text-align:left}
+.addsec small{color:var(--soft);font-weight:400}
+.addsec:hover{background:#fbf6ea;border-color:var(--gold)}
+.secbox{border:1px solid #ead7ae;background:#fdf9f0;border-radius:10px;padding:12px 14px 6px}
+.sechead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.secx{background:none;border:0;color:var(--soft);cursor:pointer;font-size:15px;padding:4px 8px;border-radius:50%}
+.secx:hover{background:#f6e7e3;color:var(--no)}
+.seg.small span{padding:6px 12px;font-size:13.5px}
