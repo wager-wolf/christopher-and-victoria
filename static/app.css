@@ -461,3 +461,7 @@ body.guided .stage:not(.regstage) .bg img,body.guided .stage:not(.regstage) .bg:
 .letter .sign{padding-top:14px;border-top:1px solid rgba(185,146,70,.3);margin-top:4px!important}
 /* RSVP flow: more room above the first card now the step bar is gone */
 body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
+/* contact card: lighter footer */
+.contact .helpline{background:none!important;border:0!important;border-top:1px solid rgba(185,146,70,.35)!important;border-radius:0!important;
+  max-width:440px;margin:22px auto 0!important;padding:16px 0 0!important;font:italic 500 16.5px/1.5 "Cormorant Garamond",Georgia,serif!important;color:#5c6358!important}
+.contact .small{font-size:13.5px;margin-top:14px}
