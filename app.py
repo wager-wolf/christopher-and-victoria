@@ -119,7 +119,7 @@ def static_version(endpoint, values):
 def inject():
     return {"site": SITE, "csrf_token": csrf_token, "admin": session.get("admin"),
             "help_text": db.get_setting("help_text", DEFAULT_HELP),
-            "draft": os.environ.get("DRAFT_BADGE", "1") == "1"}
+            "draft": os.environ.get("DRAFT_BADGE", "0") == "1"}
 
 
 def csrf_token():
