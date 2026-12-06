@@ -453,3 +453,9 @@ body.guided .stage:not(.regstage) .bg img,body.guided .stage:not(.regstage) .bg:
 .contact .req{font:500 11px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a0574a;margin-left:6px}
 .contact .small,.contact .helpline,.contact .lead{text-align:center}
 .contact .helpline{margin-top:18px}
+/* letter: tidy alignment */
+.scene.open .letter{padding:clamp(40px,6vw,60px) clamp(30px,7vw,68px) clamp(34px,5vw,48px)!important}
+.letter .salute{margin:0 0 16px!important}
+.letter .tale{text-indent:0!important;margin:0 0 18px!important;max-width:44ch!important}
+.letter .ask{text-indent:0!important;margin:0 0 22px!important}
+.letter .sign{padding-top:14px;border-top:1px solid rgba(185,146,70,.3);margin-top:4px!important}
