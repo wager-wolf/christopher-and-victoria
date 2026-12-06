@@ -263,6 +263,10 @@ def _people_lines(people):
         if p["status"] == "yes":
             dish = meal_name(p["meal"])
             lines.append(f"{full_name(p)}: attending" + (f" · {dish}" if dish else ""))
+            vm = _vegan_meal(p)
+            if vm:
+                lines.append(f"   Vegan entrée: {vm['name']}" + (f" — {vm['desc']}" if vm.get("desc") else "")
+                             + (f" ({', '.join(vm.get('tags', []))})" if vm.get("tags") else ""))
         elif p["status"] == "no":
             lines.append(f"{full_name(p)}: not attending")
     return lines
@@ -276,6 +280,12 @@ def _html(title, lines, footer=""):
 <h1 style="text-align:center;color:#1f3829;font-weight:400;font-size:26px;margin:0 0 20px">{escape(title)}</h1>
 <table style="width:100%;font-size:16px">{items}</table>
 <p style="color:#5a6b5f;font-size:14px;margin-top:22px">{footer}</p></div></div>"""
+
+
+def _vegan_meal(p):
+    """The dish record if this person picked a vegan (silent) entrée, else None."""
+    m = next((m for m in meals() if m["id"] == p.get("meal")), None)
+    return m if m and (m.get("silent") or "Vegan" in m.get("tags", [])) else None
 
 
 def _guest_html(coming, people, note=""):
@@ -292,8 +302,18 @@ def _guest_html(coming, people, note=""):
         if p["status"] not in ("yes", "no"):
             continue
         right = (escape(meal_name(p["meal"])) or "Attending") if p["status"] == "yes" else "Not attending"
-        rows += (f'<tr><td style="padding:10px 12px 10px 0;border-bottom:1px solid #efe5cf;font:17px/1.3 {serif};color:{INK};white-space:nowrap">{escape(full_name(p))}</td>'
-                 f'<td align="right" style="padding:10px 0;border-bottom:1px solid #efe5cf;font:italic 16px/1.3 {serif};color:{SOFT}">{right}</td></tr>')
+        vm = _vegan_meal(p) if p["status"] == "yes" else None
+        line = "border-bottom:1px solid #efe5cf;" if not vm else ""
+        rows += (f'<tr><td style="padding:10px 12px 10px 0;{line}font:17px/1.3 {serif};color:{INK};white-space:nowrap">{escape(full_name(p))}</td>'
+                 f'<td align="right" style="padding:10px 0;{line}font:italic 16px/1.3 {serif};color:{SOFT}">{right}</td></tr>')
+        if vm:
+            what = str(escape(vm.get("desc", "")))
+            tags = " &middot; ".join(str(escape(t)) for t in vm.get("tags", []))
+            rows += (f'<tr><td colspan="2" style="padding:0 0 12px;border-bottom:1px solid #efe5cf">'
+                     f'<div style="background:#eef5ec;border:1px solid #cfe1cb;border-radius:8px;padding:10px 12px;font:14px/1.5 {serif};color:#2e4a35">'
+                     f'&#127793; <b>Your vegan entr&eacute;e:</b> {str(escape(vm["name"]))}{(" &mdash; " + what) if what else ""}'
+                     f'{("<br><span style=\"font:600 10.5px/1.6 " + sans + ";letter-spacing:.14em;text-transform:uppercase;color:#5d8a5a\">" + tags + "</span>") if tags else ""}'
+                     f'</div></td></tr>')
     venue = ""
     if coming:
         venue = f"""
@@ -1039,9 +1059,11 @@ def admin_test_email():
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", to):
         flash("Enter a valid email address for the test.")
         return redirect(url_for("admin_settings"))
-    m = [x["name"] for x in meals()]
-    mock = [{"first_name": "Chris", "last_name": "Bolinger", "status": "yes", "meal": m[0] if m else ""},
-            {"first_name": "Tori", "last_name": "Perko", "status": "yes", "meal": m[1] if len(m) > 1 else (m[0] if m else "")}]
+    ms = meals()
+    reg = [x["id"] for x in ms if not x.get("silent")]
+    veg = next((x["id"] for x in ms if x.get("silent") or "Vegan" in x.get("tags", [])), "")
+    mock = [{"first_name": "Chris", "last_name": "Bolinger", "status": "yes", "meal": reg[0] if reg else ""},
+            {"first_name": "Tori", "last_name": "Perko", "status": "yes", "meal": veg or (reg[1] if len(reg) > 1 else "")}]
     results = []
     for label, people in (("attending", mock), ("not attending", [dict(p, status="no") for p in mock])):
         subject, text, html = invitation_email({"email": to, "dietary_note": ""}, people)
