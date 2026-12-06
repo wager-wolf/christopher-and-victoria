@@ -8,12 +8,11 @@
       <p class="w1">Join us for an evening celebrating</p>
       <p class="w2">The Future <span class="nw">Mr.&nbsp;&amp;&nbsp;Mrs.&nbsp;Bolinger</span></p>
     </div>
-    <div class="env">
-    <img class="env-back" src="/static/photos/envelope-back.webp" alt="" aria-hidden="true">
-    <div class="env-slot">
-    <section class="finder page" aria-labelledby="findTitle">
+    <section class="finder page fancy" aria-labelledby="findTitle">
+      <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
       {% if open %}
       <h2 id="findTitle" class="script">Search Your Name</h2>
+      <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
       {% if deadline %}<p class="sub">Kindly reply by {{ deadline }}.</p>{% endif %}
       {% with msgs = get_flashed_messages() %}{% for m in msgs %}<p class="flashmsg" role="status">{{ m }}</p>{% endfor %}{% endwith %}
       <div class="searchbox">
@@ -28,10 +27,6 @@
       <p class="sub">Thank you to everyone who replied! If you need to make a change, please reach out to us directly.</p>
       {% endif %}
     </section>
-    </div>
-    <img class="env-front" src="/static/photos/envelope-pocket.webp" alt="" aria-hidden="true">
-    <img class="env-seal" src="/static/photos/wax-seal.webp" alt="" aria-hidden="true">
-    </div>
   </div>
 </header>
 {% endblock %}
