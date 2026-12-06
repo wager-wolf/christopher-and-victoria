@@ -116,8 +116,8 @@ nav .links{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:center}
 nav .links a{text-decoration:none;font-size:14px;color:var(--soft);padding:8px 2px}
 nav .links a:hover{color:var(--ink)}
 nav .links{align-items:center}
-nav .links a.navbtn{padding:8px 18px;border-radius:999px;background:linear-gradient(180deg,#e2c27d,#c79f55);color:#16231b;font-weight:500;box-shadow:0 4px 14px rgba(199,159,85,.35);transition:transform .15s,box-shadow .15s}
-nav .links a.navbtn:hover{color:#16231b;transform:translateY(-1px);box-shadow:0 6px 18px rgba(199,159,85,.5)}
+nav .links a.navbtn{padding:6px 18px;border-radius:999px;background:transparent;color:var(--gold,#b08a46);font-weight:500;border:1px solid color-mix(in srgb,var(--gold,#b08a46) 60%,transparent);box-shadow:none;transition:background .15s,color .15s}
+nav .links a.navbtn:hover{color:var(--gold,#b08a46);background:color-mix(in srgb,var(--gold,#b08a46) 12%,transparent)}
 @media(max-width:700px){nav .mono{display:none}nav .links{gap:0 14px}}
 
 .hero{position:relative;isolation:isolate;overflow:hidden;min-height:min(92vh,860px);display:grid;place-items:center;padding:40px 18px 56px;text-align:center;background:var(--band)}
