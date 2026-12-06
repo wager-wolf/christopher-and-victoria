@@ -459,3 +459,5 @@ body.guided .stage:not(.regstage) .bg img,body.guided .stage:not(.regstage) .bg:
 .letter .tale{text-indent:0!important;margin:0 0 18px!important;max-width:44ch!important}
 .letter .ask{text-indent:0!important;margin:0 0 22px!important}
 .letter .sign{padding-top:14px;border-top:1px solid rgba(185,146,70,.3);margin-top:4px!important}
+/* RSVP flow: more room above the first card now the step bar is gone */
+body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
