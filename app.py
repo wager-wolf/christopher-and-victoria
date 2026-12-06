@@ -506,12 +506,9 @@ def invitation_send(iid):
     email = request.form.get("email", "").strip()
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         return jsonify(ok=False, error="Please enter a valid email so we can send your confirmation."), 400
-    if inv["phone"]:
-        phone = inv["phone"]  # a verified number on file always wins, so nobody can redirect someone else's code
-    else:
-        phone = sv.normalize_phone(request.form.get("phone", ""))
-        if not phone:
-            return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
+    phone = sv.normalize_phone(request.form.get("phone", ""))  # asked every time; saved once the code is confirmed
+    if not phone:
+        return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
     session["pending"] = {"iid": iid, "phone": phone, "email": email}
     if not (sv.allow(f"sms:inv{iid}", 5, 3600) and sv.allow(f"smsip:{client_ip()}", 15, 3600)):
         return jsonify(ok=False, error="Too many codes sent. Please wait a bit and try again."), 429
@@ -535,8 +532,9 @@ def invitation_check(iid):
     db.execute("UPDATE invitations SET phone = ?, email = ?, verified_at = ? WHERE id = ?",
                (pending["phone"], pending["email"], db.now_iso(), iid))
     db.execute("UPDATE guests SET verified_at = ? WHERE invitation_id = ?", (db.now_iso(), iid))
-    if not inv["phone"]:
-        db.log("phone_added", f"{inv['label']} · {sv.pretty_phone(pending['phone'])}", None, "guest")
+    if inv["phone"] != pending["phone"]:
+        db.log("phone_added", f"{inv['label']} · {sv.pretty_phone(pending['phone'])}"
+               + (f" (was {sv.pretty_phone(inv['phone'])})" if inv["phone"] else ""), None, "guest")
     db.log("verified", inv["label"], None, "guest")
     session.pop("pending", None)
     session["inv_id"] = iid

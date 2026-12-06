@@ -21,13 +21,8 @@
       <h2 id="ctTitle">Confirm it&rsquo;s you</h2>
       <p class="ct-sub">We&rsquo;ll text a six-digit code to open your RSVP and email your confirmation.</p>
         <div id="s1">
-        {% if inv.phone %}
-        <p class="lead center">We'll text the number on file for this invitation:</p>
-        <p class="phone">{{ masked }}</p>
-        {% else %}
         <label for="phone">Mobile number <span class="req">required</span></label>
         <input id="phone" class="phonein" type="tel" required inputmode="tel" autocomplete="tel" placeholder="(610) 555-0123">
-        {% endif %}
         <label for="email" class="mt">Email <span class="req">required</span></label>
         <input id="email" class="emailin" type="email" required autocomplete="email" placeholder="you@example.com" value="{{ inv.email }}">
         <button class="btn wide" id="send" type="button">Text me my code</button>
@@ -41,7 +36,7 @@
         <p class="devcode" id="devcode" hidden></p>
         <button class="btn wide" id="check" type="submit">Open my RSVP</button>
         <p class="err" id="err2" role="alert"></p>
-        <p class="small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span>{% if not inv.phone %} · <a href="">Use a different number</a>{% endif %}</p>
+        <p class="small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span> · <a href="">Use a different number</a></p>
       </form>
       <p class="helpline">{{ help_text }}</p>
     </section>
