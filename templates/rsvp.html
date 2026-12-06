@@ -6,11 +6,9 @@
 <main class="stage ffz">
   {% include "_stage.html" %}
   <div class="panel">
-    {% set step = 3 %}{% include "_steps.html" %}
     <form class="page" method="post" novalidate id="rsvpForm">
       <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-      <p class="chapter">Chapter Three</p>
       <h1 class="script">Your Reply</h1>
       <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
       <p class="tale">{{ names }}, check the box for each person joining us on {{ site.date_text }}, then choose each person's entrée.</p>

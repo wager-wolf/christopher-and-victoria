@@ -5,7 +5,6 @@
 <main class="stage ffz">
   {% include "_stage.html" %}
   <div class="panel">
-    {% set step = 2 %}{% include "_steps.html" %}
 
     <div class="scene" id="scene" aria-label="Your invitation">
       <div class="envelope" aria-hidden="true">
@@ -17,7 +16,6 @@
 
       <article class="page letter" id="letter">
         <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
-        <p class="chapter">Chapter Two</p>
         <p class="salute">Dear {{ names }},</p>
         <p class="tale">Join us for an evening celebrating the beginning of our forever: {{ site.date_text }}, beneath the trees at Pomme in Radnor.</p>
         <p class="ask">Will you join us?</p>
