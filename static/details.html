@@ -295,7 +295,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 #intro.gated:not(.go) .ix-photo{opacity:.85;filter:brightness(.42) saturate(.9) blur(1.5px);transform:scale(1.02)}
 #intro.gated .ix-gate{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff6dd;transition:opacity .6s ease,transform .8s ease}
 #intro.go .ix-gate{opacity:0;transform:scale(1.06);pointer-events:none}
-.ix-g-names{margin:0;font:400 clamp(54px,11vw,104px)/1 var(--script);color:#f6dfa4;text-shadow:0 4px 30px rgba(0,0,0,.6);animation:gateIn 1.2s ease both}
+.ix-g-names{margin:0 0 22px;font:400 clamp(54px,11vw,104px)/1 var(--script);color:#f6dfa4;text-shadow:0 4px 30px rgba(0,0,0,.6);animation:gateIn 1.2s ease both}
 .ix-g-date{margin:0 0 18px;font:500 clamp(11px,1.6vw,14px) Jost,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#efe6cf;animation:gateIn 1.2s ease .2s both}
 .ix-open{position:relative;cursor:pointer;min-height:56px;padding:0 44px;border-radius:999px;border:1.5px solid #f6e3b0;background:linear-gradient(180deg,#f0d698,#c99a4b);color:#16261d;font:600 15px Jost,sans-serif;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;box-shadow:0 0 0 5px rgba(240,214,152,.2),0 14px 34px rgba(0,0,0,.45);animation:gateIn 1.2s ease .4s both}
 .ix-open:hover{filter:brightness(1.06)}
@@ -534,7 +534,6 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div class="ix-glow"></div>
   <div class="ix-gate">
     <p class="ix-g-names">Chris &amp; Tori</p>
-    <p class="ix-g-date">June 11, 2027 &middot; Pomme, Radnor</p>
     <button class="ix-open" type="button">Tap to open</button>
     <p class="ix-g-note">&#9835; best with sound on</p>
   </div>
@@ -719,41 +718,59 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
   });
   addEventListener("wheel", () => { if (box.classList.contains("go")) skip(); }, { passive: true });
 
-  /* A short harp-and-sparkle flourish, synthesized in the browser (no audio file). */
+  /* Opening of Pachelbel's Canon in D (public domain), played on a soft synthesized piano with strings, in the browser. */
   function harp() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-    const ac = new AC(), t0 = ac.currentTime + .05;
+    const ac = new AC(), t0 = ac.currentTime + .08;
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
     const master = ac.createGain(); master.gain.value = .0001;
-    master.gain.exponentialRampToValueAtTime(.55, t0 + .15);
-    const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
-    // soft room reverb from a generated impulse
-    const verb = ac.createConvolver(), len = ac.sampleRate * 2.8, ir = ac.createBuffer(2, len, ac.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
-    verb.buffer = ir; const wet = ac.createGain(); wet.gain.value = .55; verb.connect(wet); wet.connect(master);
-    const dry = ac.createGain(); dry.gain.value = .8; dry.connect(master);
-    const pluck = (f, t, v = .22, dur = 2.6) => {
-      const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(Math.min(9000, f * 7), t); lp.frequency.exponentialRampToValueAtTime(f * 1.6, t + dur * .7);
-      [[1, "triangle", 1], [2, "sine", .35], [3, "sine", .12]].forEach(([m, type, a]) => {
-        const o = ac.createOscillator(), og = ac.createGain(); o.type = type; o.frequency.value = f * m; og.gain.value = a;
-        o.connect(og); og.connect(lp); o.start(t); o.stop(t + dur + .1);
-      });
-      g.connect(dry); g.connect(verb); lp.connect(g);
+    master.gain.exponentialRampToValueAtTime(1.5, t0 + .3);
+    const warm = ac.createBiquadFilter(); warm.type = "lowpass"; warm.frequency.value = 5200; warm.Q.value = .3;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    master.connect(warm); warm.connect(comp); comp.connect(ac.destination);
+    // concert-hall reverb from a generated impulse
+    const verb = ac.createConvolver(), len = Math.floor(ac.sampleRate * 3.4), ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * (i < 400 ? i / 400 : 1); }
+    verb.buffer = ir; const wet = ac.createGain(); wet.gain.value = .42; verb.connect(wet); wet.connect(master);
+    const dry = ac.createGain(); dry.gain.value = .75; dry.connect(master);
+    // piano: slightly inharmonic partials, each fading faster than the last, soft felt-hammer attack
+    const piano = (m, t, v = .12, dur = 3.2) => {
+      const f = hz(m), out = ac.createGain(); out.gain.value = v; out.connect(dry); out.connect(verb);
+      const bright = Math.max(.25, Math.min(1, (90 - m) / 40));
+      for (let n = 1; n <= 7; n++) {
+        const pf = f * n * Math.sqrt(1 + .00035 * n * n); if (pf > 9000) break;
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = pf;
+        const amp = Math.pow(n, -1.6) * (n === 1 ? 1 : bright), dk = dur / (1 + (n - 1) * .9);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(amp, t + .006 + n * .0015);
+        g.gain.exponentialRampToValueAtTime(amp * .35, t + .25); g.gain.exponentialRampToValueAtTime(.0001, t + dk);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + dk + .05);
+      }
     };
-    const pad = (f, t, dur) => {
-      const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.05, t + .8); g.gain.linearRampToValueAtTime(.0001, t + dur);
-      [0, 4].forEach(dt => { const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f; o.detune.value = dt; o.connect(g); o.start(t); o.stop(t + dur); });
-      g.connect(verb); g.connect(dry);
+    // strings: detuned saws through a gentle filter, slow bow
+    const strings = (ms, t, dur, v = .022) => {
+      const out = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1100; lp.Q.value = .5;
+      out.gain.setValueAtTime(.0001, t); out.gain.linearRampToValueAtTime(v, t + .5); out.gain.setValueAtTime(v, t + dur - .3); out.gain.linearRampToValueAtTime(.0001, t + dur + .4);
+      lp.connect(out); out.connect(verb); out.connect(dry);
+      ms.forEach(m => [-6, 6].forEach(dt => { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = dt; o.connect(lp); o.start(t); o.stop(t + dur + .5); }));
     };
-    // F major add9 arpeggio rising into a sparkle, then a resolving chord as the header appears
-    const up = [349.23, 440, 523.25, 659.25, 783.99, 880, 1046.5, 1318.5];
-    up.forEach((f, i) => pluck(f, t0 + i * .13, .2 - i * .012));
-    [1567.98, 2093, 2637, 3136].forEach((f, i) => pluck(f, t0 + 1.15 + i * .07, .06, 1.6));
-    [174.61, 261.63, 349.23, 440, 659.25].forEach(f => pluck(f, t0 + 2.25, .13, 4.2));
-    pad(87.31, t0, 6); pad(174.61, t0 + .2, 6);
-    const fade = (s = 1.5) => { const n = ac.currentTime; master.gain.cancelScheduledValues(n); master.gain.setValueAtTime(Math.max(master.gain.value, .0001), n); master.gain.exponentialRampToValueAtTime(.0001, n + s); setTimeout(() => ac.close(), s * 1000 + 200); };
-    master.gain.setValueAtTime(.55, t0 + 4.2); master.gain.exponentialRampToValueAtTime(.0001, t0 + 7);
-    setTimeout(() => { try { ac.close(); } catch (e) {} }, 7600);
+    // D – A – Bm – F#m – G – D – G – A, then home to D
+    const beat = .7;
+    const bass = [50, 45, 47, 42, 43, 38, 43, 45];
+    const tops = [78, 76, 74, 73, 71, 69, 71, 73];
+    const chords = [[62, 66, 69], [57, 61, 64], [59, 62, 66], [54, 57, 61], [55, 59, 62], [62, 66, 69], [55, 59, 62], [57, 61, 64]];
+    chords.forEach((c, i) => {
+      const t = t0 + i * beat;
+      piano(bass[i], t, .16, 3.6);
+      [c[0], c[1], c[2], c[1]].forEach((m, k) => piano(m, t + k * beat / 4, .07, 2.4));
+      piano(tops[i], t + .02, .11, 3);
+      strings([bass[i] + 12, c[1] + 12], t, beat);
+    });
+    const tEnd = t0 + chords.length * beat;
+    [38, 50, 62, 66, 69, 74, 78].forEach((m, k) => piano(m, tEnd + k * .045, m < 50 ? .16 : .1, 5));
+    strings([62, 66, 69], tEnd, 3, .02);
+    const fade = (s = 1.5) => { const n = ac.currentTime; master.gain.cancelScheduledValues(n); master.gain.setValueAtTime(Math.max(master.gain.value, .0001), n); master.gain.exponentialRampToValueAtTime(.0001, n + s); setTimeout(() => { try { ac.close(); } catch (e) {} }, s * 1000 + 200); };
+    master.gain.setValueAtTime(1.5, tEnd + 2.2); master.gain.exponentialRampToValueAtTime(.0001, tEnd + 5);
+    setTimeout(() => { try { ac.close(); } catch (e) {} }, (tEnd - ac.currentTime + 5.4) * 1000);
     return { fade };
   }
 })();
