@@ -25,7 +25,6 @@
         <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
 
         <div id="s1">
-          <p class="lead">Before you reply, a little magic to keep it yours. Whoever is replying{% if people|length > 1 %} for {{ 'both of you' if people|length == 2 else 'everyone' }}{% endif %}, please share your contact info and we'll text you a six-digit code.</p>
           {% if inv.phone %}
           <p class="lead center">We'll text the number on file for this invitation:</p>
           <p class="phone">{{ masked }}</p>
