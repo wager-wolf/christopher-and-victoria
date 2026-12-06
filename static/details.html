@@ -915,8 +915,9 @@ document.querySelectorAll(".corner").forEach(s => s.innerHTML = corner);
   document.body.appendChild(layer);
   const flies = [...layer.children], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const place = () => {
-    const H = innerHeight + 80, sy = still ? 0 : scrollY;
-    flies.forEach(f => { const y = ((f._b * H - sy * .22 * f._k) % H + H) % H - 40; f.style.top = y.toFixed(1) + "px"; });
+    const H = innerHeight + 80, sy = still ? 0 : scrollY, m = document.getElementById("map"), r = m && m.offsetHeight ? m.getBoundingClientRect() : null;
+    flies.forEach(f => { const y = ((f._b * H - sy * .22 * f._k) % H + H) % H - 40; f.style.top = y.toFixed(1) + "px";
+      f.style.visibility = r && y > r.top - 60 && y < r.bottom + 40 ? "hidden" : ""; });
   };
   place(); addEventListener("resize", place);
   let ticking = false;
