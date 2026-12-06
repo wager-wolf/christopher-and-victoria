@@ -377,3 +377,17 @@ body.landing .env .finder .hint{margin-top:26px}
 .regstage{padding-top:clamp(56px,7vw,96px)!important;padding-bottom:clamp(72px,9vw,120px)!important}
 .regstage .page{padding-top:clamp(40px,6vw,72px)!important;padding-bottom:clamp(40px,5vw,64px)!important}
 @media(max-width:520px){body.landing .env .finder.page{padding-bottom:40cqw}}
+/* RSVP: the card rises out of the envelope, then the envelope drops away */
+body.landing .env{padding-bottom:0}
+body.landing .env-slot{position:relative;z-index:1;padding-bottom:5%;clip-path:inset(-100vh -100vw 0 -100vw)}
+body.landing .env .finder.page{animation:cardRise 1.5s .35s cubic-bezier(.22,.7,.2,1) both,cardSettle .8s 2.2s ease both}
+body.landing .env-front,body.landing .env-seal{animation:envAway .9s 2.1s cubic-bezier(.5,0,.75,0) both}
+@keyframes cardRise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes cardSettle{to{padding-bottom:clamp(28px,5vw,44px)}}
+@keyframes envAway{to{transform:translateY(60%);opacity:0;visibility:hidden}}
+body.landing .env-seal{animation-name:sealAway}
+@keyframes sealAway{to{transform:translateY(120%);opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){
+  body.landing .env-front,body.landing .env-seal{display:none}
+  body.landing .env .finder.page{animation:none;padding-bottom:clamp(28px,5vw,44px)}
+}
