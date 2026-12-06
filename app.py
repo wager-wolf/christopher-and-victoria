@@ -661,6 +661,83 @@ def _invitation_choices():
                     "GROUP BY i.id, i.label ORDER BY i.label")
 
 
+@app.route("/admin/list")
+@admin_required
+def admin_list():
+    invs = db.query("SELECT * FROM invitations ORDER BY label COLLATE NOCASE")
+    people = {}
+    for g in db.query("SELECT * FROM guests ORDER BY id"):
+        people.setdefault(g["invitation_id"], []).append(g)
+    groups = [dict(i, people=people.get(i["id"], []), phone_display=sv.pretty_phone(i["phone"]) if i.get("phone") else "")
+              for i in invs]
+    return render_template("admin/list.html", groups=groups, total=sum(len(v) for v in people.values()))
+
+
+@app.post("/admin/list/<int:iid>")
+@app.post("/admin/list/new")
+@admin_required
+def admin_list_save(iid=None):
+    f = request.form
+    who = session["admin"]
+    phone_raw, email = f.get("phone", "").strip(), f.get("email", "").strip()
+    phone = sv.normalize_phone(phone_raw) if phone_raw else ""
+    if phone_raw and not phone:
+        flash(f"\u201c{phone_raw}\u201d doesn't look like a phone number, so nothing was saved.")
+        return redirect(url_for("admin_list") + (f"#i{iid}" if iid else ""))
+    if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        flash(f"\u201c{email}\u201d doesn't look like an email, so nothing was saved.")
+        return redirect(url_for("admin_list") + (f"#i{iid}" if iid else ""))
+    firsts, lasts, ids = f.getlist("first"), f.getlist("last"), f.getlist("gid")
+    rows = [(i.strip(), a.strip(), b.strip()) for i, a, b in zip(ids, firsts, lasts)]
+    remove = set(f.getlist("remove"))
+    keep = [r for r in rows if r[1] and r[0] not in remove]
+    if iid is None:
+        if not keep:
+            flash("Add at least one first name for the new invitation.")
+            return redirect(url_for("admin_list") + "#new")
+        label = f.get("label", "").strip() or " & ".join(r[1] for r in keep) + (f" {keep[-1][2]}" if keep[-1][2] else "")
+        iid = db.execute("INSERT INTO invitations (label, phone, email, created_at) VALUES (?, ?, ?, ?) RETURNING id",
+                         (label, phone, email, db.now_iso()))
+        db.log("admin_add", f"Added invitation: {label}", None, who)
+    else:
+        inv = db.query("SELECT * FROM invitations WHERE id = ?", (iid,), one=True) or abort(404)
+        label = f.get("label", "").strip() or inv["label"]
+        db.execute("UPDATE invitations SET label = ?, phone = ?, email = ? WHERE id = ?", (label, phone, email, iid))
+    current = {g["id"]: g for g in db.query("SELECT * FROM guests WHERE invitation_id = ?", (iid,))}
+    for gid in remove:
+        if gid.isdigit() and int(gid) in current:
+            db.execute("DELETE FROM guests WHERE id = ?", (int(gid),))
+            db.log("admin_delete", f"Removed {full_name(current[int(gid)])}", None, who)
+    for gid, first, last in keep:
+        if gid.isdigit() and int(gid) in current:
+            g = current[int(gid)]
+            if (g["first_name"], g["last_name"]) != (first, last):
+                db.execute("UPDATE guests SET first_name = ?, last_name = ?, updated_at = ? WHERE id = ?",
+                           (first, last, db.now_iso(), g["id"]))
+        elif not gid:
+            new_id = db.execute("INSERT INTO guests (invitation_id, first_name, last_name, status, updated_at, created_at) "
+                                "VALUES (?, ?, ?, 'pending', ?, ?) RETURNING id", (iid, first, last, db.now_iso(), db.now_iso()))
+            db.log("admin_add", "Added guest", new_id, who)
+    left = db.query("SELECT COUNT(*) AS n FROM guests WHERE invitation_id = ?", (iid,), one=True)["n"]
+    if not left:
+        db.execute("DELETE FROM invitations WHERE id = ?", (iid,))
+        flash(f"Removed the invitation \u201c{label}\u201d (no one left on it).")
+        return redirect(url_for("admin_list"))
+    flash(f"Saved \u201c{label}\u201d.")
+    return redirect(url_for("admin_list") + f"#i{iid}")
+
+
+@app.post("/admin/list/<int:iid>/delete")
+@admin_required
+def admin_list_delete(iid):
+    inv = db.query("SELECT * FROM invitations WHERE id = ?", (iid,), one=True) or abort(404)
+    db.execute("DELETE FROM guests WHERE invitation_id = ?", (iid,))
+    db.execute("DELETE FROM invitations WHERE id = ?", (iid,))
+    db.log("admin_delete", f"Removed invitation: {inv['label']}", None, session["admin"])
+    flash(f"Removed \u201c{inv['label']}\u201d and everyone on it.")
+    return redirect(url_for("admin_list"))
+
+
 @app.route("/admin/guest/new", methods=["GET", "POST"])
 @app.route("/admin/guest/<int:gid>", methods=["GET", "POST"])
 @admin_required

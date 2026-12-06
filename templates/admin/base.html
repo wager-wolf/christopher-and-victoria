@@ -17,7 +17,7 @@
 <header class="top"><div class="in">
   <a class="brand" href="{{ url_for('admin_home') }}"><span>Chris &amp; Tori</span><small>Wedding dashboard</small></a>
   <nav class="tabs" aria-label="Dashboard">
-    <a href="{{ url_for('admin_home') }}" class="{{ 'on' if request.endpoint in ('admin_home','admin_guest','admin_upload','admin_import') }}">Guests</a>
+    <a href="{{ url_for('admin_home') }}" class="{{ 'on' if request.endpoint in ('admin_home','admin_guest','admin_upload','admin_import','admin_list') }}">Guests</a>
     <a href="{{ url_for('admin_registry') }}" class="{{ 'on' if request.endpoint == 'admin_registry' }}">Registry</a>
     <a href="{{ url_for('admin_photos') }}" class="{{ 'on' if request.endpoint == 'admin_photos' }}">Photos</a>
     <a href="{{ url_for('admin_settings') }}" class="{{ 'on' if request.endpoint == 'admin_settings' }}">Settings</a>

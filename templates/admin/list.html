@@ -1,0 +1,86 @@
+{% extends "admin/base.html" %}
+{% block title %}Edit list{% endblock %}
+{% block content %}
+<div class="list-head">
+  <div>
+    <h1>Edit guest list</h1>
+    <p class="muted">{{ groups|length }} invitations · {{ total }} guests. Change names, add or remove people, then press <b>Save</b> on that invitation.</p>
+  </div>
+  <div class="list-tools">
+    <input id="lq" type="search" placeholder="Find a name…" aria-label="Find a name">
+    <a class="btn" href="#new">+ New invitation</a>
+  </div>
+</div>
+
+<div class="inv-grid" id="invs">
+  <form class="inv card newinv" id="new" method="post" action="{{ url_for('admin_list_save') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="inv-top"><input class="inv-label" name="label" placeholder="New invitation name" aria-label="Invitation name"></div>
+    <div class="ppl">
+      {% for n in range(4) %}
+      <div class="prow addrow">
+        <input type="hidden" name="gid" value="">
+        <input name="first" placeholder="First" aria-label="First name">
+        <input name="last" placeholder="Last" aria-label="Last name">
+        <span></span><span></span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="crow">
+      <input name="phone" placeholder="Phone (optional)" inputmode="tel" aria-label="Phone">
+      <input name="email" placeholder="Email (optional)" type="email" aria-label="Email">
+    </div>
+    <div class="inv-actions"><button class="btn small">Add invitation</button></div>
+  </form>
+{% for i in groups %}
+  <form class="inv card" id="i{{ i.id }}" method="post" action="{{ url_for('admin_list_save', iid=i.id) }}" data-q="{{ (i.label ~ ' ' ~ (i.people|map(attribute='first_name')|join(' ')) ~ ' ' ~ (i.people|map(attribute='last_name')|join(' ')))|lower }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="inv-top">
+      <input class="inv-label" name="label" value="{{ i.label }}" aria-label="Invitation name" placeholder="Invitation name">
+      {% if i.responded_at %}<span class="pill ok">Replied</span>{% endif %}
+    </div>
+    <div class="ppl">
+      {% for p in i.people %}
+      <div class="prow">
+        <input type="hidden" name="gid" value="{{ p.id }}">
+        <input name="first" value="{{ p.first_name }}" placeholder="First" aria-label="First name">
+        <input name="last" value="{{ p.last_name }}" placeholder="Last" aria-label="Last name">
+        <span class="st {{ p.status }}" title="{{ {'yes':'Attending','no':'Declined','pending':'Waiting'}[p.status] }}"></span>
+        <label class="rm" title="Remove {{ p.first_name }}"><input type="checkbox" name="remove" value="{{ p.id }}"><span>✕</span></label>
+      </div>
+      {% endfor %}
+      <div class="prow addrow">
+        <input type="hidden" name="gid" value="">
+        <input name="first" placeholder="+ Add person" aria-label="New person's first name">
+        <input name="last" placeholder="Last" aria-label="New person's last name">
+        <span></span><span></span>
+      </div>
+    </div>
+    <details class="contact"{% if i.phone or i.email %} open{% endif %}>
+      <summary>Contact on file</summary>
+      <div class="crow">
+        <input name="phone" value="{{ i.phone_display }}" placeholder="Phone" inputmode="tel" aria-label="Phone">
+        <input name="email" value="{{ i.email }}" placeholder="Email" type="email" aria-label="Email">
+      </div>
+    </details>
+    <div class="inv-actions">
+      <button class="btn small">Save</button>
+      <button class="linkdel" type="submit" formaction="{{ url_for('admin_list_delete', iid=i.id) }}" onclick="return confirm('Remove “{{ i.label|e }}” and everyone on it?')">Delete invitation</button>
+    </div>
+  </form>
+{% endfor %}
+
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const q=document.getElementById('lq');
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();
+  document.querySelectorAll('#invs .inv:not(.newinv)').forEach(f=>{f.hidden=!!v&&!f.dataset.q.includes(v)});});
+document.querySelectorAll('.inv:not(.newinv)').forEach(f=>{
+  const mark=()=>f.classList.add('dirty');
+  f.addEventListener('input',mark);f.addEventListener('change',mark);
+});
+document.querySelectorAll('.rm input').forEach(c=>c.addEventListener('change',()=>c.closest('.prow').classList.toggle('gone',c.checked)));
+</script>
+{% endblock %}
