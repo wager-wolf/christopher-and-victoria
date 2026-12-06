@@ -350,3 +350,7 @@ body.landing .hero{background:radial-gradient(120% 90% at 50% 0%,#2c4a37,#1f3428
 body.landing .hero .bg{background:url(/static/photos/pomme-lawn.jpg) center 55%/cover no-repeat;opacity:.18}
 body.landing .hero .bg img,body.landing .hero .bg::after{display:none}
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){body.landing .hero .bg{background-attachment:fixed}}
+
+/* RSVP page: make the reply-by date and the one-reply-per-party note easy to see */
+body.landing .finder .sub{color:#8a6a1f;font:italic 500 19px/1.35 "Cormorant Garamond","Bodoni Moda",Georgia,serif;letter-spacing:.02em;margin:8px auto 18px}
+body.landing .finder .hint{color:#1f3a2e;font-size:15px;font-weight:500;line-height:1.5;max-width:44ch;margin:18px auto 0;padding:12px 16px;border:1px solid rgba(176,141,66,.55);border-radius:10px;background:rgba(176,141,66,.08)}
