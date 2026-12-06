@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
 </head>
-<body>
+<body class="{% block bodyclass %}{% endblock %}">
 {% if admin %}
 <header class="top"><div class="in">
   <a class="brand" href="{{ url_for('admin_dashboard') }}"><span>Chris &amp; Tori</span><small>Wedding dashboard</small></a>
