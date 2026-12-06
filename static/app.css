@@ -375,3 +375,7 @@ body.landing .hero{padding-top:clamp(56px,7vw,88px)!important;padding-bottom:cla
 body.landing .env .finder.page{padding-top:clamp(40px,6vw,64px)}
 body.landing .env .finder .sub{margin:10px auto 26px}
 body.landing .env .finder .hint{margin-top:26px}
+
+/* site credit at the bottom of every guest page (matches the homepage) */
+.credit{margin:0;padding:14px 16px 16px;display:flex;justify-content:center;text-align:center;background:#0c1611;border-top:1px solid rgba(217,180,106,.14)}
+.credit .cr-main{font:500 10px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(232,220,190,.55)}
