@@ -456,16 +456,19 @@ def api_search():
         return jsonify(results=[], error="Too many searches. Please wait a minute and try again."), 429
     guests = db.query("SELECT g.id, g.first_name, g.last_name, g.status, g.invitation_id, i.label FROM guests g "
                       "LEFT JOIN invitations i ON i.id = g.invitation_id ORDER BY g.last_name, g.first_name")
-    seen, out = set(), []
+    seen, out, replied = set(), [], False
     for g in guests:
         if g["invitation_id"] and g["invitation_id"] not in seen and sv.name_matches(q, g):
             seen.add(g["invitation_id"])
             group = [x for x in guests if x["invitation_id"] == g["invitation_id"]]
+            if all(x["status"] != "pending" for x in group):
+                replied = True  # parties that have already RSVP'd are hidden from search
+                continue
             out.append({"id": g["invitation_id"], "name": g["label"] or full_name(g),
-                        "count": len(group), "responded": all(x["status"] != "pending" for x in group)})
+                        "count": len(group), "responded": False})
         if len(out) >= 6:
             break
-    return jsonify(results=out)
+    return jsonify(results=out, replied=replied and not out)
 
 
 @app.get("/verify/<int:gid>")

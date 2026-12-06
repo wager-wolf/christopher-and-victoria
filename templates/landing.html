@@ -56,6 +56,7 @@ if (q) {
       const d = await r.json();
       if (q.value.trim() !== v) return;
       if (d.error) return render([], d.error);
+      if (!d.results.length && d.replied) return render([], "Your party has already RSVP'd. Thank you! If you need to make a change, please reach out to Chris or Tori.");
       render(d.results, d.results.length ? "" : "We couldn't find that name. Try your first and last name as they appear on your invitation, or a different spelling.");
     } catch (e) { render([], "Search isn't working right now. Please try again in a moment."); }
   };
