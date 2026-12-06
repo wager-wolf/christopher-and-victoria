@@ -104,6 +104,11 @@ a{color:inherit}
 #photos{min-height:66.67vw;display:grid;align-content:center}
 #photos::before{background:url(/static/photos/pomme-bridge.jpg) center 60%/cover no-repeat;opacity:.16;-webkit-mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent)}
 .band.moss,.band.deep{color-scheme:dark}
+/* solid sections blend into the photo sections */
+#details{background:linear-gradient(180deg,#111d16 0,rgba(17,29,22,0) clamp(120px,16%,220px)),radial-gradient(120% 90% at 50% 0%,var(--moss2),var(--moss) 70%)}
+#travel{background:linear-gradient(0deg,#111d16 0,rgba(17,29,22,0) clamp(120px,16%,220px)),radial-gradient(120% 90% at 50% 0%,var(--moss2),var(--moss) 70%)}
+#photos{background:linear-gradient(180deg,#111d16 0,rgba(17,29,22,0) clamp(120px,16%,220px)),linear-gradient(0deg,#0c1611 0,rgba(12,22,17,0) clamp(80px,10%,160px)),radial-gradient(120% 90% at 50% 0%,var(--moss2),var(--moss) 70%)}
+
 .band.deep{background:#111d16;color:var(--mossInk);--ink:var(--mossInk);--soft:#c9cfbf;--line:rgba(243,236,220,.16);--card:rgba(255,255,255,.04)}
 #story::before,#story::after,#registry::before,#registry::after{display:none}
 @media(prefers-color-scheme:light){.band:not(.moss)::before{opacity:.04}}
