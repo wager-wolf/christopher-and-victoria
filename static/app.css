@@ -341,3 +341,4 @@ body.landing .hero>div:not(.bg){width:100%}
 .regstage .bg{background:url(/static/photos/pomme-swans.jpg) center bottom/cover no-repeat;opacity:.16}
 .regstage .bg img,.regstage .bg::after{display:none}
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){.regstage .bg{background-attachment:fixed}}
+.welcome .w1{margin:clamp(18px,3vw,36px) 0 clamp(14px,2.2vw,26px)!important}
