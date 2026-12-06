@@ -533,6 +533,7 @@ footer .names{font-size:52px;color:var(--ink);display:block;margin-bottom:6px}
 .ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3c2;box-shadow:0 0 6px 2px rgba(255,226,140,.9),0 0 18px 6px rgba(255,214,110,.35);opacity:0;pointer-events:none;z-index:0}
 @media(prefers-reduced-motion:no-preference){.ff{animation:fly var(--d) ease-in-out var(--w) infinite}}
 @media(prefers-reduced-motion:reduce){.ff{opacity:.6}}
+.credit{margin:0;padding:18px 16px 22px;text-align:center;background:#0c1611;color:rgba(232,220,190,.55);font:400 12px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase}
 .ff-clip,.hero>div.ff-clip,.band>div.ff-clip{position:absolute;inset:0;z-index:0;pointer-events:none;clip-path:inset(0)}
 .ff-layer{position:fixed;inset:0;pointer-events:none}
 .ff-layer .ff{transform:scale(var(--k))}
@@ -668,11 +669,8 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
     <span class="an-rule">✦</span>
   </div>
 </div></section>
-<footer>
-  <span class="names" id="footNames"></span>
-  <span id="footDate"></span>
-  <p id="footContact"></p>
-</footer>
+
+<p class="credit">Website by Crizzy Creative LLC</p>
 
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
   <img id="lbImg" alt="">
@@ -955,9 +953,6 @@ $("#sched").innerHTML = C.events.map(e => `<li>
 if (C.mapQuery) $("#map").innerHTML = `<iframe title="Map to ${esc(C.mapQuery)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(C.mapQuery)}&amp;z=15&amp;output=embed"></iframe>`;
 
 if ($("#rsvpLede")) $("#rsvpLede").textContent = `Kindly reply by ${C.rsvpBy}.`;
-$("#footNames").textContent = `${C.names.one} & ${C.names.two}`;
-$("#footDate").textContent = C.dateText;
-$("#footContact").textContent = C.contactEmail ? `Questions? ${C.contactEmail}` : "";
 if (C.draft) document.body.insertAdjacentHTML("beforeend", `<div class="ribbon">Draft — sample details</div>`);
 
 if ($("#menuList")) $("#menuList").innerHTML = (C.menu || []).map(sec => `<div class="msec"><h3>${esc(sec.section)}</h3>${sec.note ? `<p class="mnote">${esc(sec.note)}</p>` : ""}<ul>${sec.items.map(it => `<li><span>${esc(it.name)}</span>${it.tags.length ? `<span class="tags">${it.tags.map(t => `<i class="${/^contains/i.test(t) ? "alg" : "diet"}">${esc(t)}</i>`).join("")}</span>` : ""}</li>`).join("")}</ul></div>`).join("");
