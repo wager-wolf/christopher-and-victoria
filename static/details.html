@@ -289,6 +289,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 /* ---------- cinematic intro ---------- */
 #intro{display:none}
 .intro-on #intro{display:block;position:fixed;inset:0;z-index:1000;overflow:hidden;background:#0b1510;animation:ixFailsafe .6s 10s forwards;--vx:47%;--vy:50%}
+.intro-on #intro.gated:not(.go){animation:none}
+#intro.go{animation:ixFailsafe .6s 10s forwards}
+#intro .ix-gate{display:none}
+#intro.gated:not(.go) .ix-photo{opacity:.85;filter:brightness(.42) saturate(.9) blur(1.5px);transform:scale(1.02)}
+#intro.gated .ix-gate{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff6dd;transition:opacity .6s ease,transform .8s ease}
+#intro.go .ix-gate{opacity:0;transform:scale(1.06);pointer-events:none}
+.ix-g-names{margin:0;font:400 clamp(54px,11vw,104px)/1 var(--script);color:#f6dfa4;text-shadow:0 4px 30px rgba(0,0,0,.6);animation:gateIn 1.2s ease both}
+.ix-g-date{margin:0 0 18px;font:500 clamp(11px,1.6vw,14px) Jost,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#efe6cf;animation:gateIn 1.2s ease .2s both}
+.ix-open{position:relative;cursor:pointer;min-height:56px;padding:0 44px;border-radius:999px;border:1.5px solid #f6e3b0;background:linear-gradient(180deg,#f0d698,#c99a4b);color:#16261d;font:600 15px Jost,sans-serif;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;box-shadow:0 0 0 5px rgba(240,214,152,.2),0 14px 34px rgba(0,0,0,.45);animation:gateIn 1.2s ease .4s both}
+.ix-open:hover{filter:brightness(1.06)}
+.ix-open::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid rgba(240,214,152,.7);animation:rsvpRing 2.6s ease-out 1.6s infinite;pointer-events:none}
+.ix-g-note{margin:8px 0 0;font:400 13px Jost,sans-serif;letter-spacing:.08em;color:#d9cfb4;animation:gateIn 1.2s ease .6s both}
+@keyframes gateIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .intro-on body{overflow:hidden}
 @keyframes ixFailsafe{to{opacity:0;visibility:hidden}}
 #intro .ix-cam{position:absolute;inset:0;transform-origin:var(--vx) var(--vy);will-change:transform}
@@ -322,6 +335,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 /* fireflies */
 #intro .ix-motes{position:absolute;inset:0;pointer-events:none}
 #intro .ix-motes i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff7c9;box-shadow:0 0 6px 2px rgba(255,236,150,.95),0 0 18px 6px rgba(240,210,90,.45);opacity:0;animation:ixMote var(--d) ease-in-out var(--w) forwards,ixBlink var(--b) ease-in-out var(--w) infinite alternate}
+#intro.gated:not(.go) .ix-motes i{animation:ixHover calc(var(--d) * 1.8) ease-in-out var(--w) infinite alternate,ixBlink var(--b) ease-in-out var(--w) infinite alternate}
+@keyframes ixHover{0%{opacity:0;transform:translate(0,0)}35%{opacity:var(--o)}100%{opacity:calc(var(--o) * .6);transform:translate(calc(var(--x) * .25),calc(var(--y) * .3))}}
 @keyframes ixMote{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:var(--o)}85%{opacity:var(--o)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.5)}}
 @keyframes ixBlink{0%,40%{filter:brightness(1)}50%{filter:brightness(.25)}60%,100%{filter:brightness(1.2)}}
 /* sparkle burst spiralling out of the opening */
@@ -517,6 +532,12 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
   <div class="ix-burst"></div>
   <div class="ix-vig"></div>
   <div class="ix-glow"></div>
+  <div class="ix-gate">
+    <p class="ix-g-names">Chris &amp; Tori</p>
+    <p class="ix-g-date">June 11, 2027 &middot; Pomme, Radnor</p>
+    <button class="ix-open" type="button">Tap to open</button>
+    <p class="ix-g-note">&#9835; best with sound on</p>
+  </div>
   <button class="ix-skip" type="button">Skip intro</button>
 </div>
 
@@ -681,14 +702,60 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
     box.classList.add("ix-out");
     setTimeout(() => { root.classList.remove("intro-on"); box.remove(); }, fast ? 800 : 1050);
   };
+  let music = null;
   const start = () => { if (box.classList.contains("go")) return; box.classList.add("go"); timer = setTimeout(() => finish(false), 2300); };
+  const open = () => { if (ended || box.classList.contains("go")) return; try { music = harp(); } catch (e) {} start(); };
   const img = box.querySelector(".ix-photo");
-  if (img.complete && img.naturalWidth) start(); else { img.addEventListener("load", start, { once: true }); img.addEventListener("error", () => finish(true), { once: true }); setTimeout(start, 2500); }
-  const skip = () => finish(true);
-  box.querySelector(".ix-skip").addEventListener("click", skip);
-  box.addEventListener("click", skip);
-  addEventListener("keydown", e => { if (!ended && ["Escape", "Enter", " "].includes(e.key)) skip(); });
-  addEventListener("wheel", skip, { once: true, passive: true });
+  img.addEventListener("error", () => finish(true), { once: true });
+  box.classList.add("gated");
+  const skip = () => { if (music) music.fade(.6); finish(true); };
+  box.querySelector(".ix-open").addEventListener("click", e => { e.stopPropagation(); open(); });
+  box.querySelector(".ix-skip").addEventListener("click", e => { e.stopPropagation(); skip(); });
+  box.addEventListener("click", () => { if (box.classList.contains("go")) skip(); else open(); });
+  addEventListener("keydown", e => {
+    if (ended) return;
+    if (e.key === "Escape") skip();
+    else if (["Enter", " "].includes(e.key)) { e.preventDefault(); box.classList.contains("go") ? skip() : open(); }
+  });
+  addEventListener("wheel", () => { if (box.classList.contains("go")) skip(); }, { passive: true });
+
+  /* A short harp-and-sparkle flourish, synthesized in the browser (no audio file). */
+  function harp() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    const ac = new AC(), t0 = ac.currentTime + .05;
+    const master = ac.createGain(); master.gain.value = .0001;
+    master.gain.exponentialRampToValueAtTime(.55, t0 + .15);
+    const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+    // soft room reverb from a generated impulse
+    const verb = ac.createConvolver(), len = ac.sampleRate * 2.8, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    verb.buffer = ir; const wet = ac.createGain(); wet.gain.value = .55; verb.connect(wet); wet.connect(master);
+    const dry = ac.createGain(); dry.gain.value = .8; dry.connect(master);
+    const pluck = (f, t, v = .22, dur = 2.6) => {
+      const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(Math.min(9000, f * 7), t); lp.frequency.exponentialRampToValueAtTime(f * 1.6, t + dur * .7);
+      [[1, "triangle", 1], [2, "sine", .35], [3, "sine", .12]].forEach(([m, type, a]) => {
+        const o = ac.createOscillator(), og = ac.createGain(); o.type = type; o.frequency.value = f * m; og.gain.value = a;
+        o.connect(og); og.connect(lp); o.start(t); o.stop(t + dur + .1);
+      });
+      g.connect(dry); g.connect(verb); lp.connect(g);
+    };
+    const pad = (f, t, dur) => {
+      const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.05, t + .8); g.gain.linearRampToValueAtTime(.0001, t + dur);
+      [0, 4].forEach(dt => { const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f; o.detune.value = dt; o.connect(g); o.start(t); o.stop(t + dur); });
+      g.connect(verb); g.connect(dry);
+    };
+    // F major add9 arpeggio rising into a sparkle, then a resolving chord as the header appears
+    const up = [349.23, 440, 523.25, 659.25, 783.99, 880, 1046.5, 1318.5];
+    up.forEach((f, i) => pluck(f, t0 + i * .13, .2 - i * .012));
+    [1567.98, 2093, 2637, 3136].forEach((f, i) => pluck(f, t0 + 1.15 + i * .07, .06, 1.6));
+    [174.61, 261.63, 349.23, 440, 659.25].forEach(f => pluck(f, t0 + 2.25, .13, 4.2));
+    pad(87.31, t0, 6); pad(174.61, t0 + .2, 6);
+    const fade = (s = 1.5) => { const n = ac.currentTime; master.gain.cancelScheduledValues(n); master.gain.setValueAtTime(Math.max(master.gain.value, .0001), n); master.gain.exponentialRampToValueAtTime(.0001, n + s); setTimeout(() => ac.close(), s * 1000 + 200); };
+    master.gain.setValueAtTime(.55, t0 + 4.2); master.gain.exponentialRampToValueAtTime(.0001, t0 + 7);
+    setTimeout(() => { try { ac.close(); } catch (e) {} }, 7600);
+    return { fade };
+  }
 })();
 
 document.addEventListener("contextmenu", e => { if (e.target.closest(".pola,.photo-break")) e.preventDefault(); });
