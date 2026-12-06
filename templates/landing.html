@@ -11,7 +11,7 @@
     <section class="finder page" aria-labelledby="findTitle">
       {% if open %}
       <h2 id="findTitle" class="script">Find Your Name</h2>
-      <p class="sub">Search your name as it appears on your invitation{% if deadline %}. Kindly reply by {{ deadline }}{% endif %}.</p>
+      {% if deadline %}<p class="sub">Kindly reply by {{ deadline }}.</p>{% endif %}
       {% with msgs = get_flashed_messages() %}{% for m in msgs %}<p class="flashmsg" role="status">{{ m }}</p>{% endfor %}{% endwith %}
       <div class="searchbox">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
