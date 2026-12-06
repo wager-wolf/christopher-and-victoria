@@ -47,6 +47,7 @@
     <h2>Connections</h2>
     <div class="crow2"><span class="dot {{ 'ok' if sms_live }}"></span><div><b>Text codes</b><small>{{ 'Twilio · live' if sms_live else 'Test mode: codes show on screen' }}</small></div></div>
     <div class="crow2"><span class="dot {{ 'ok' if email_live }}"></span><div><b>Email</b><small>{{ (email_via ~ ' · live') if email_live else 'Test mode: emails go to the log' }}</small></div></div>
+    <div class="crow2"><span class="dot {{ 'ok' if backups_on }}"></span><div><b>Cloud backups</b><small>{{ 'On · copies kept 30 days · ' if backups_on else 'Off · ' }}<a href="{{ url_for('admin_backups') }}">View backups</a></small></div></div>
     <div class="crow2"><span class="dot ok"></span><div><b>Admins</b><small>{% for a in admins %}{{ a.name }}{{ ' & ' if not loop.last }}{% endfor %} get an email for every RSVP</small></div></div>
   </section>
   <section class="card conn">

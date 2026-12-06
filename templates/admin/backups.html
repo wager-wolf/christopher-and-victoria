@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+{% block title %}Backups{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin_settings') }}">&larr; Settings</a></p>
+<section class="card">
+  <h1>Backups</h1>
+  <p class="muted">Every guest, RSVP, gift, photo record and setting is saved to the cloud after each change. Extra copies are kept for {{ keep }} days:</p>
+  <ul class="muted bk-list">
+    <li><b>Hourly copies</b> for every hour something changed.</li>
+    <li><b>“Before” copies</b> taken right before anything is deleted, imported, edited in bulk, or restored.</li>
+    <li><b>Deleted photos</b> are moved to a trash folder in the cloud, not erased.</li>
+  </ul>
+  {% if err %}<p class="flash">{{ err }}</p>{% endif %}
+</section>
+
+{% if items %}
+<section class="card">
+  <h2>Saved copies <span class="muted small">({{ items|length }})</span></h2>
+  <table class="bk-table">
+    <thead><tr><th>Saved</th><th>Type</th><th>Size</th><th></th></tr></thead>
+    <tbody>
+    {% for b in items %}
+      <tr>
+        <td><time data-iso="{{ b.modified }}">{{ b.modified }}</time></td>
+        <td>{{ b.why }}</td>
+        <td class="muted">{{ (b.size / 1024)|round|int }} KB</td>
+        <td class="bk-act">
+          <a class="btn small ghost" href="{{ url_for('admin_backup_download', name=b.name) }}">Download</a>
+          <details class="bk-restore"><summary class="btn small ghost">Restore…</summary>
+            <form method="post" action="{{ url_for('admin_backup_restore', name=b.name) }}">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <p class="small">This puts the whole site back to how it was at this time. Anything changed since then is replaced (a copy of today's data is saved first, so this can be undone). Type <b>RESTORE</b> to confirm.</p>
+              <input name="confirm" autocomplete="off" placeholder="RESTORE">
+              <button class="btn small danger">Restore this copy</button>
+            </form>
+          </details>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll("time[data-iso]").forEach(t => { const d = new Date(t.dataset.iso); if (!isNaN(d)) t.textContent = d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); });
+</script>
+{% endblock %}

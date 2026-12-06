@@ -57,7 +57,7 @@ def delete(token, ext):
     for key in [_key(token, "thumb"), _key(token, "large"), _key(token, "original", ext)]:
         try:
             if r2.ENABLED:
-                r2.delete_object(key)
+                r2.trash_object(key)  # kept 30 days in case it was a mistake
             else:
                 os.remove(os.path.join(LOCAL, key))
         except (OSError, FileNotFoundError):

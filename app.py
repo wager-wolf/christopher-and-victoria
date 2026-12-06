@@ -136,6 +136,17 @@ def check_csrf():
             abort(400, "Your session expired. Please go back, refresh the page and try again.")
 
 
+RISKY = {"admin_list_delete", "admin_guest_delete", "admin_upload", "admin_import", "admin_list_save"}
+
+
+@app.before_request
+def backup_before_risky():
+    """Take an extra cloud backup right before anything that deletes or replaces guest data."""
+    if DB_FILE and request.method == "POST" and session.get("admin") and (
+            request.endpoint in RISKY or request.form.get("action") == "delete"):
+        r2.snapshot(DB_FILE, request.endpoint or "change")
+
+
 @app.after_request
 def backup_changes(resp):
     """After any request that changed guest data, save the database to Cloudflare R2."""
@@ -1113,6 +1124,53 @@ def sv_safe(v):
     return "'" + v if v[:1] in ("=", "+", "-", "@") and not re.fullmatch(r"[+\-]?[\d\s()-]+", v) else v
 
 
+@app.get("/admin/backups")
+@admin_required
+def admin_backups():
+    items, err = [], ""
+    if not r2.ENABLED or not DB_FILE:
+        err = "Cloud backups aren't switched on for this copy of the site."
+    else:
+        try:
+            items = r2.backups()
+        except Exception as e:
+            log.exception("listing backups")
+            err = "Couldn't reach the backup storage just now. Try again in a minute."
+    for b in items:
+        name = b["key"].rsplit("/", 1)[-1]
+        b["name"] = name
+        b["why"] = ("Before " + name.split("-before-", 1)[1][:-3].replace("_", " ").replace("admin ", "")) if "-before-" in name else "Hourly copy"
+    return render_template("admin/backups.html", items=items, err=err, keep=r2.KEEP_DAYS)
+
+
+def _backup_key(name):
+    if not re.fullmatch(r"wedding-[0-9TZ:\-]+(-before-[A-Za-z0-9_\-]+)?\.db", name or ""):
+        abort(404)
+    return r2.BACKUPS + name
+
+
+@app.get("/admin/backups/<name>")
+@admin_required
+def admin_backup_download(name):
+    data = r2.get_object(_backup_key(name))
+    db.log("export", f"Downloaded backup {name}", None, session["admin"])
+    return Response(data, mimetype="application/octet-stream",
+                    headers={"Content-Disposition": f"attachment; filename={name}"})
+
+
+@app.post("/admin/backups/<name>/restore")
+@admin_required
+def admin_backup_restore(name):
+    if request.form.get("confirm") != "RESTORE":
+        flash("Type RESTORE to confirm.")
+        return redirect(url_for("admin_backups"))
+    db.close()
+    r2.restore(DB_FILE, _backup_key(name))
+    db.log("settings", f"Restored backup {name}", None, session["admin"])
+    flash(f"Restored the site's data from {name}. A copy of what was there before was saved too.")
+    return redirect(url_for("admin_backups"))
+
+
 @app.route("/admin/settings", methods=["GET", "POST"])
 @admin_required
 def admin_settings():
@@ -1145,7 +1203,7 @@ def admin_settings():
         flash("Settings saved.")
         return redirect(url_for("admin_settings"))
     text = "\n".join(" | ".join([m["name"], m.get("desc", ""), ", ".join(m.get("tags", []))] + (["silent"] if m.get("silent") else [])).rstrip(" |") for m in meals())
-    return render_template("admin/settings.html", meals_text=text, meal_list=meals(), deadline=deadline(),
+    return render_template("admin/settings.html", backups_on=bool(r2.ENABLED and DB_FILE), meals_text=text, meal_list=meals(), deadline=deadline(),
                            sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, email_via=sv.EMAIL_VIA, admins=ADMINS)
 
 
