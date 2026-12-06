@@ -11,7 +11,7 @@
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
       <h1 class="script">Your Reply</h1>
       <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-      <p class="tale">{{ names }}, check the box for each person joining us on {{ site.date_text }}, then choose each person's entrée.</p>
+      <p class="tale">{{ names }}, let us know who's joining us on {{ site.date_text }}, then choose each guest's entrée.</p>
       {% if inv.responded_at %}<p class="note">You replied before. Change anything below and send it again.</p>{% endif %}
       {% for e in errors %}<p class="err">{{ e }}</p>{% endfor %}
 
@@ -19,13 +19,15 @@
         <legend>Who's coming?</legend>
         <div class="people">
         {% for p in people %}
-          {% set coming, meal = picks[p.id] %}
-          <div class="person{{ ' on' if coming }}" data-person>
-            <label class="pcheck">
-              <input type="checkbox" name="attend_{{ p.id }}" value="1" {{ 'checked' if coming }}>
-              <span class="box" aria-hidden="true"></span>
-              <span class="pname"><b>{{ p.first_name }} {{ p.last_name }}</b><small class="yes">Joyfully attending</small><small class="no">Will not attend</small></span>
-            </label>
+          {% set state, meal = picks[p.id] %}
+          <div class="person{{ ' on' if state == 'yes' }}{{ ' off' if state == 'no' }}" data-person>
+            <div class="phead">
+              <b class="pname">{{ p.first_name }} {{ p.last_name }}</b>
+              <div class="yn" role="radiogroup" aria-label="Is {{ p.first_name }} attending?">
+                <label><input type="radio" name="attend_{{ p.id }}" value="1" {{ 'checked' if state == 'yes' }}><span>Attending</span></label>
+                <label><input type="radio" name="attend_{{ p.id }}" value="0" {{ 'checked' if state == 'no' }}><span>Not attending</span></label>
+              </div>
+            </div>
             {% set opts = meals_for(p) %}
             {% if opts %}
             <div class="pmeal">
@@ -50,8 +52,6 @@
           </div>
         {% endfor %}
         </div>
-        <p class="hint">Check the box for each person who will attend. Anyone left unchecked will be marked as not attending.</p>
-        {% if need_confirm %}<label class="confirm-none"><input type="checkbox" name="none_coming" value="1"> <span>Yes, no one on this invitation can attend.</span></label>{% endif %}
       </fieldset>
 
       <details class="menu">
@@ -76,9 +76,9 @@
 <script>
 {
 document.querySelectorAll("[data-person]").forEach(card => {
-  const box = card.querySelector("input[type=checkbox]");
-  const sync = () => card.classList.toggle("on", box.checked);
-  box.addEventListener("change", sync); sync();
+  const yes = card.querySelector(".yn input[value='1']"), no = card.querySelector(".yn input[value='0']");
+  const sync = () => { card.classList.toggle("on", yes.checked); card.classList.toggle("off", no.checked); };
+  [yes, no].forEach(r => r.addEventListener("change", sync)); sync();
   const veg = card.querySelector("[data-veg]");
   if (veg) {
     const list = card.querySelector(".veg-meals");

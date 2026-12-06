@@ -570,19 +570,21 @@ def rsvp():
         if not rsvp_open():
             errors.append(f"RSVPs closed on {deadline_text()}. Please contact us to make changes.")
         for p in people:
-            coming = f.get(f"attend_{p['id']}") == "1"
+            ans = f.get(f"attend_{p['id']}", "")
+            state = "yes" if ans == "1" else "no" if ans == "0" else ""
+            coming = state == "yes"
             meal = f.get(f"meal_{p['id']}", "") if coming else ""
             valid = [m["id"] for m in guest_meals(p["meal"], True)]
-            if coming and valid and meal not in valid:
+            if not state:
+                errors.append(f"Please choose whether {p['first_name']} is attending.")
+            elif coming and valid and meal not in valid:
                 errors.append(f"Please choose an entrée for {p['first_name']}.")
-            picks[p["id"]] = (coming, meal)
-        if not errors and not any(c for c, _ in picks.values()) and f.get("none_coming") != "1":
-            errors.append("No one is checked. Check each person who will attend, or confirm below that no one can make it.")
-            need_confirm = True
+            picks[p["id"]] = (state, meal)
         if not errors:
             now = db.now_iso()
             for i, p in enumerate(people):
-                coming, meal = picks[p["id"]]
+                state, meal = picks[p["id"]]
+                coming = state == "yes"
                 db.execute("UPDATE guests SET status=?, meal=?, dietary=?, song=?, note=?, email=?, responded_at=?, "
                            "responded_by='guest', updated_at=? WHERE id=?",
                            ("yes" if coming else "no", meal, shared["dietary"] if i == 0 else "",
@@ -596,7 +598,7 @@ def rsvp():
             email_admins_inv(dict(inv), people, "the guest")
             return redirect(url_for("rsvp_hotel") if n else url_for("rsvp_done"))
     else:
-        picks = {p["id"]: (p["status"] == "yes", p["meal"]) for p in people}
+        picks = {p["id"]: ({"yes": "yes", "no": "no"}.get(p["status"], ""), p["meal"]) for p in people}
     return render_template("rsvp.html", inv=inv, people=people, picks=picks, errors=errors, shared=shared,
                            meals_for=lambda p: guest_meals(p["meal"], True), menu=MENU, deadline=deadline_text(),
                            names=first_names(people), need_confirm=need_confirm)

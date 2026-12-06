@@ -499,3 +499,16 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 #rsvpForm .meal span.tags{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0}
 #rsvpForm .meal span.tags::before{content:none}
 #rsvpForm .field{margin:0 0 18px!important}#rsvpForm fieldset.field{margin-bottom:8px!important}#rsvpForm .field.mt{margin-top:22px!important}#rsvpForm .btn.wide{margin-top:12px}
+/* reply: Attending / Not attending buttons per person */
+#rsvpForm .phead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px}
+#rsvpForm .phead .pname{font:500 21px/1.2 "Cormorant Garamond",serif;display:block}
+#rsvpForm .person.on .phead{border-bottom:1px solid #efe5cf;background:#fdf8ec}
+#rsvpForm .person.off{background:#faf8f3}
+#rsvpForm .yn{display:flex;gap:8px}
+#rsvpForm .yn label{margin:0!important;position:relative}
+#rsvpForm .yn input{position:absolute;opacity:0;inset:0}
+#rsvpForm .yn span{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid #d8c7a4;border-radius:8px;background:#fff;font:500 14px Jost,sans-serif;color:#2c3a2f;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+#rsvpForm .yn input:checked+span{background:#2c4636;border-color:#2c4636;color:#fffaf0}
+#rsvpForm .yn label:last-child input:checked+span{background:#8a5b4e;border-color:#8a5b4e}
+#rsvpForm .yn input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:480px){#rsvpForm .yn{width:100%}#rsvpForm .yn label{flex:1}#rsvpForm .yn span{width:100%;justify-content:center}}
