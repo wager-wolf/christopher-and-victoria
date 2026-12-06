@@ -1,0 +1,19 @@
+    <ol class="nlist" id="nlist">
+      {% for n in notes %}
+      <li class="note k-{{ n.kind }}{{ ' fresh' if n.fresh }}" data-k="{{ n.kind }}">
+        <span class="ndot" aria-hidden="true"></span>
+        <div class="nbody">
+          <div class="ntop">
+            <b class="nwho">{{ n.label or 'A guest' }}</b>
+            <span class="ntag">{{ n.headline }}</span>
+            {% if n.fresh %}<span class="nnew">New</span>{% endif %}
+            <time class="nwhen" data-abs="{{ n.at }}" title="{{ n.at }}">{{ n.at }}</time>
+          </div>
+          {% if n.lines %}<ul class="nlines">{% for l in n.lines %}<li>{{ l }}</li>{% endfor %}</ul>{% endif %}
+          {% if n.actor and n.actor not in ('the guest', 'guest') %}<p class="nby">Entered by {{ n.actor }}</p>{% endif %}
+        </div>
+      </li>
+      {% else %}
+      <li class="nempty">{{ empty|safe }}</li>
+      {% endfor %}
+    </ol>

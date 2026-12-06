@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% block title %}Notification log{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('admin_dashboard') }}">← Dashboard</a>
+<section class="card main notes">
+  <div class="notes-head">
+    <h2>Notification log <i class="count">{{ notes|length }}</i></h2>
+    <div class="chips" role="tablist" aria-label="Filter notifications">
+      <button class="chip on" data-k="">All</button>
+      <button class="chip" data-k="rsvp">Attending</button>
+      <button class="chip" data-k="decline">Declined</button>
+      <button class="chip" data-k="hotel">Hotel</button>
+    </div>
+  </div>
+  <p class="muted small">Every reply, newest first. Replies from the last 12 hours are highlighted.</p>
+  {% set empty = '<p><b>No replies yet.</b></p>' %}
+  {% include "admin/_notes.html" %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+const fmt = iso => { const d = new Date(iso); if (isNaN(d)) return iso;
+  const m = (Date.now() - d) / 6e4, rel = m < 1 ? "just now" : m < 60 ? Math.round(m) + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : "";
+  const abs = d.toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  return rel ? `${abs} · ${rel}` : abs; };
+document.querySelectorAll("time[data-abs]").forEach(t => t.textContent = fmt(t.dataset.abs));
+const items = [...document.querySelectorAll("#nlist .note")];
+document.querySelectorAll(".notes .chip").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".notes .chip").forEach(x => x.classList.toggle("on", x === b));
+  items.forEach(li => li.hidden = !!b.dataset.k && li.dataset.k !== b.dataset.k);
+}));
+}
+</script>
+{% endblock %}

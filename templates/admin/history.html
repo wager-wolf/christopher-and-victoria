@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard history{% endblock %}
+{% set labels = {'rsvp':'RSVP’d','rsvp_update':'Updated their RSVP','verified':'Verified by text','code_sent':'Requested a code','phone_added':'Added their phone','gift_claimed':'Gift claimed:','hotel':'Hotel:','gift_released':'Released a gift','registry_add':'Added to registry:','registry_edit':'Edited','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''} %}
+{% block content %}
+<a class="back" href="{{ url_for('admin_dashboard') }}">← Dashboard</a>
+<section class="card">
+  <div class="notes-head"><h2>Dashboard history <i class="count">{{ acts|length }}</i></h2>
+    <input id="hq" class="search" type="search" placeholder="Search history" aria-label="Search history"></div>
+  <p class="muted small">Every change made on the dashboard, newest first, with the date and time.</p>
+  <table class="hist">
+    <thead><tr><th>#</th><th>When</th><th>What happened</th><th>By</th></tr></thead>
+    <tbody id="hrows">
+    {% for a in acts %}
+      <tr data-t="{{ ((a.first_name or '') ~ ' ' ~ (a.last_name or '') ~ ' ' ~ labels.get(a.kind, a.kind) ~ ' ' ~ a.detail ~ ' ' ~ a.actor)|lower }}">
+        <td class="n">{{ acts|length - loop.index0 }}</td>
+        <td class="w"><time data-abs="{{ a.at }}">{{ a.at }}</time></td>
+        <td>{% if a.first_name %}<b>{{ a.first_name }} {{ a.last_name }}</b> · {% endif %}{{ labels.get(a.kind, a.kind) }} {{ a.detail }}</td>
+        <td class="by">{{ a.actor }}</td>
+      </tr>
+    {% else %}<tr><td colspan="4" class="muted">Nothing yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+document.querySelectorAll("time[data-abs]").forEach(t => { const d = new Date(t.dataset.abs); if (!isNaN(d)) t.textContent = d.toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); });
+const q = document.getElementById("hq"), rows = [...document.querySelectorAll("#hrows tr[data-t]")];
+q.addEventListener("input", () => { const v = q.value.toLowerCase().trim(); rows.forEach(r => r.hidden = !!v && !r.dataset.t.includes(v)); });
+}
+</script>
+{% endblock %}

@@ -1,10 +1,10 @@
 {% extends "admin/base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Guests{% endblock %}
 {% set labels = {'rsvp':'RSVP’d','rsvp_update':'Updated their RSVP','verified':'Verified by text','code_sent':'Requested a code','phone_added':'Added their phone','gift_claimed':'Gift claimed:','hotel':'Hotel:','gift_released':'Released a gift','registry_add':'Added to registry:','registry_edit':'Edited','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''} %}
 {% block content %}
 <header class="dash-head">
   <div>
-    <h1>{{ greeting }}, {{ admin }}</h1>
+    <h1>Guest list</h1>
     <p class="muted">{{ days_left }} days until June 11{% if deadline %} · RSVPs due {{ deadline }}{% endif %}{% if not email_live %} · <a href="{{ url_for('admin_settings') }}" class="testmode">Emails in test mode</a>{% endif %}</p>
   </div>
   <div class="quick">
@@ -15,15 +15,7 @@
   </div>
 </header>
 
-<section class="tiles">
-  <div class="tile"><span>Invited</span><b>{{ s.invited }}</b><em>{{ invitations }} invitations</em></div>
-  <div class="tile"><span>Attending</span><b class="y">{{ s.yes }}</b><em>{{ s.rate }}% have replied</em></div>
-  <div class="tile"><span>Declined</span><b class="n">{{ s.no }}</b><em>&nbsp;</em></div>
-  <div class="tile"><span>Waiting</span><b>{{ s.pending }}</b>
-    <div class="bar" role="img" aria-label="{{ s.yes }} attending, {{ s.no }} declined, {{ s.pending }} waiting">{% if s.invited %}<i class="y" style="width:{{ 100*s.yes/s.invited }}%"></i><i class="n" style="width:{{ 100*s.no/s.invited }}%"></i>{% endif %}</div></div>
-</section>
-
-<div class="dash">
+<div class="dash solo">
   <section class="card main">
     <div class="listhead">
       <div class="chips" role="tablist" aria-label="Filter guests">
@@ -55,48 +47,6 @@
     {% endif %}
   </section>
 
-  <aside class="side">
-    <section class="card mini">
-      <h2>Dinner</h2>
-      {% set total = s.yes or 1 %}
-      {% for name, n in s.meals.items() %}
-        <div class="mrow"><span>{{ name }}</span><div class="mbar"><i style="width:{{ 100*n/total }}%"></i></div><b>{{ n }}</b></div>
-      {% else %}<p class="muted">Counts appear as guests reply.</p>{% endfor %}
-    </section>
-
-    <section class="card mini">
-      <h2>Hotel room block {% if hotel %}<i class="count">{{ hotel|length }} {{ 'invitation' if hotel|length == 1 else 'invitations' }}</i>{% endif %}</h2>
-      {% for h in hotel %}<div class="drow"><span><b>{{ h.label }}</b></span><em>Booking</em></div>
-      {% else %}<p class="muted">No one has said yes to the Radnor Hotel yet.</p>{% endfor %}
-    </section>
-
-    <section class="card mini">
-      <h2>Dietary needs {% if diet %}<i class="count">{{ diet|length }}</i>{% endif %}</h2>
-      {% for g in diet %}
-        <a class="drow" href="{{ url_for('admin_guest', gid=g.id) }}"><span><b>{{ g.first_name }} {{ g.last_name }}</b><small>{{ g.dietary }}</small></span><em>{{ g.meal_name or 'No dish' }}</em></a>
-      {% else %}<p class="muted">None yet.</p>{% endfor %}
-    </section>
-
-    <section class="card mini">
-      <h2>Registry {% if gifts %}<i class="count">{{ gifts|length }} claimed</i>{% endif %}</h2>
-      {% for c in gifts[:6] %}
-        <a class="drow" href="{{ url_for('admin_guest', gid=c.guest_id) }}"><span><b>{{ c.title }}</b><small>{{ c.who }}</small></span></a>
-      {% else %}<p class="muted">{{ 'No gifts claimed yet.' if gift_total else 'Your registry is empty.' }}</p>{% endfor %}
-      <div class="reg-btns">
-        <a class="btn small" href="{{ url_for('admin_registry') }}">{{ '+ Add or manage gifts' if gift_total else '+ Add your first gift' }}</a>
-        <a class="btn small ghost" href="/registry" target="_blank" rel="noopener">View guest registry ↗</a>
-      </div>
-    </section>
-
-    <section class="card mini">
-      <h2>Recent activity</h2>
-      <ul class="acts2">
-        {% for a in acts[:8] %}
-        <li><span>{% if a.first_name %}<b>{{ a.first_name }} {{ a.last_name }}</b> {% endif %}{{ labels.get(a.kind, a.kind) }} {{ a.detail }}{% if a.actor and a.actor != 'guest' %} <em>· {{ a.actor }}</em>{% endif %}</span><time data-iso="{{ a.at }}">{{ a.at }}</time></li>
-        {% else %}<li class="muted">Nothing yet.</li>{% endfor %}
-      </ul>
-    </section>
-  </aside>
 </div>
 {% endblock %}
 {% block scripts %}

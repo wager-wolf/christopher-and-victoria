@@ -14,7 +14,7 @@ import secrets
 import tempfile
 import time
 import urllib.parse
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from functools import wraps
 from zoneinfo import ZoneInfo
 
@@ -382,7 +382,25 @@ def email_invitation(inv, people):
         sv.send_email(inv["email"], *invitation_email(inv, people))
 
 
+def notify(inv, kind, headline, body_lines, actor):
+    """A permanent entry in the dashboard's notification log."""
+    db.execute("INSERT INTO notifications (invitation_id, label, kind, headline, body, actor, at) VALUES (?,?,?,?,?,?,?)",
+               (inv.get("id"), inv.get("label", ""), kind, headline, json.dumps(body_lines), actor, db.now_iso()))
+
+
 def email_admins_inv(inv, people, actor):
+    yes = sum(p["status"] == "yes" for p in people)
+    no = sum(p["status"] == "no" for p in people)
+    head = (f"{yes} attending" + (f", {no} not attending" if no else "")) if yes else "Can't make it"
+    body = _people_lines(people)
+    if people and people[0].get("dietary"):
+        body.append("Dietary needs: " + people[0]["dietary"])
+    if inv.get("note"):
+        body.append("Note: " + inv["note"])
+    try:
+        notify(inv, "rsvp" if yes else "decline", head, body, actor)
+    except Exception as e:
+        log.warning("notification failed: %s", e)
     s = stats()
     subject = f"RSVP: {inv['label']} ({sum(p['status'] == 'yes' for p in people)} attending)"
     lines = _people_lines(people)
@@ -590,6 +608,10 @@ def rsvp_hotel():
         ans = "yes" if request.form.get("hotel") == "yes" else "no"
         db.execute("UPDATE invitations SET hotel = ? WHERE id = ?", (ans, inv["id"]))
         db.log("hotel", f"{inv['label']} · {'Yes, staying at the hotel' if ans == 'yes' else 'Not staying'}", None, "guest")
+        try:
+            notify(dict(inv), "hotel", "Booking The Radnor Hotel" if ans == "yes" else "Not staying at the hotel", [], "the guest")
+        except Exception as e:
+            log.warning("notification failed: %s", e)
         if ans == "yes":
             session["booked"] = True
             return redirect(HOTEL_URL)
@@ -637,7 +659,7 @@ def admin_login():
                 session["admin_until"] = time.time() + 12 * 3600
                 db.log("admin_login", "", None, match["name"])
                 nxt = request.args.get("next", "")
-                return redirect(nxt if nxt.startswith("/admin") else url_for("admin_home"))
+                return redirect(nxt if nxt.startswith("/admin") else url_for("admin_dashboard"))
             error = "That email and password don't match."
             if not ADMINS:
                 error = "No admin accounts are set up yet. Add ADMIN_1_EMAIL and ADMIN_1_PASSWORD in Render."
@@ -650,7 +672,74 @@ def admin_logout():
     return redirect(url_for("admin_login"))
 
 
+def _analytics():
+    guests = db.query("SELECT g.*, i.label AS invitation, i.hotel FROM guests g LEFT JOIN invitations i ON i.id = g.invitation_id "
+                      "ORDER BY i.label, g.id")
+    for g in guests:
+        g["meal_name"] = meal_name(g["meal"])
+        g["phone_pretty"] = sv.pretty_phone(g["phone"])
+    hotel = db.query("SELECT label, hotel FROM invitations WHERE hotel = 'yes' ORDER BY label")
+    diet = [g for g in guests if g["status"] == "yes" and g["dietary"]]
+    gifts = db.query("SELECT c.created_at, r.title, r.id AS item_id, g.id AS guest_id, "
+                     "COALESCE(inv.label, g.first_name || ' ' || g.last_name) AS who FROM registry_claims c "
+                     "JOIN registry_items r ON r.id = c.item_id LEFT JOIN guests g ON g.id = c.guest_id "
+                     "LEFT JOIN invitations inv ON inv.id = c.invitation_id ORDER BY c.id DESC")
+    gift_total = (db.query("SELECT COUNT(*) AS n FROM registry_items", one=True) or {}).get("n", 0)
+    hour = datetime.now(TZ).hour
+    return dict(guests=guests, s=stats(), diet=diet, gifts=gifts, gift_total=gift_total, hotel=hotel,
+                greeting="Good morning" if hour < 12 else "Good afternoon" if hour < 17 else "Good evening",
+                days_left=(date(2027, 6, 11) - datetime.now(TZ).date()).days,
+                sms_live=sv.SMS_LIVE, email_live=sv.EMAIL_LIVE, deadline=deadline_text(), meals=meals(),
+                invitations=len({g["invitation_id"] for g in guests if g["invitation_id"]}))
+
+
 @app.get("/admin")
+@admin_required
+def admin_dashboard():
+    ctx = _analytics()
+    notes = _notes(db.query("SELECT * FROM notifications ORDER BY id DESC LIMIT 200"))
+    total = (db.query("SELECT COUNT(*) AS n FROM notifications", one=True) or {}).get("n", 0)
+    acts = db.query(ADMIN_ACTS + " ORDER BY a.id DESC LIMIT 10")
+    acts_total = (db.query("SELECT COUNT(*) AS n FROM (" + ADMIN_ACTS + ") x", one=True) or {}).get("n", 0)
+    fresh = [n for n in notes if n["fresh"]]
+    return render_template("admin/dashboard.html", notes=fresh, total=total, acts=acts, acts_total=acts_total,
+                           fresh=len(fresh), **ctx)
+
+
+# Things we did on the dashboard (not guests' own actions)
+ADMIN_ACTS = ("SELECT a.*, g.first_name, g.last_name FROM activity a LEFT JOIN guests g ON g.id = a.guest_id "
+              "WHERE a.kind <> 'admin_login' AND a.actor <> '' AND a.actor NOT IN ('guest', 'the guest')")
+
+
+@app.get("/admin/history")
+@admin_required
+def admin_history():
+    acts = db.query(ADMIN_ACTS + " ORDER BY a.id DESC")
+    return render_template("admin/history.html", acts=acts)
+
+
+def _notes(rows):
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=12)
+    for n in rows:
+        try:
+            n["lines"] = json.loads(n["body"] or "[]")
+        except ValueError:
+            n["lines"] = []
+        try:
+            n["fresh"] = datetime.fromisoformat(n["at"]) >= cutoff
+        except (TypeError, ValueError):
+            n["fresh"] = False
+    return rows
+
+
+@app.get("/admin/notifications")
+@admin_required
+def admin_notifications():
+    notes = _notes(db.query("SELECT * FROM notifications ORDER BY id DESC"))
+    return render_template("admin/notifications.html", notes=notes)
+
+
+@app.get("/admin/guests")
 @admin_required
 def admin_home():
     guests = db.query("SELECT g.*, i.label AS invitation, i.hotel FROM guests g LEFT JOIN invitations i ON i.id = g.invitation_id "

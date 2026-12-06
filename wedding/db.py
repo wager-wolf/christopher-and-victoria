@@ -95,6 +95,16 @@ SCHEMA = [
         detail TEXT NOT NULL DEFAULT '',
         at TEXT NOT NULL
     )""",
+    f"""CREATE TABLE IF NOT EXISTS notifications (
+        id {PK},
+        invitation_id BIGINT,
+        label TEXT NOT NULL DEFAULT '',
+        kind TEXT NOT NULL DEFAULT 'rsvp',
+        headline TEXT NOT NULL DEFAULT '',
+        body TEXT NOT NULL DEFAULT '',
+        actor TEXT NOT NULL DEFAULT '',
+        at TEXT NOT NULL
+    )""",
     """CREATE TABLE IF NOT EXISTS settings (
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL

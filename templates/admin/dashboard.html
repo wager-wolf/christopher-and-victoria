@@ -1,0 +1,101 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% set labels = {'rsvp':'RSVP’d','rsvp_update':'Updated their RSVP','verified':'Verified by text','code_sent':'Requested a code','phone_added':'Added their phone','gift_claimed':'Gift claimed:','hotel':'Hotel:','gift_released':'Released a gift','registry_add':'Added to registry:','registry_edit':'Edited','admin_edit':'','admin_add':'','admin_delete':'','import':'','export':'','settings':''} %}
+{% block content %}
+<header class="dash-head">
+  <div>
+    <h1>{{ greeting }}, {{ admin }}</h1>
+    <p class="muted">{{ days_left }} days until June 11{% if deadline %} · RSVPs due {{ deadline }}{% endif %}{% if not email_live %} · <a href="{{ url_for('admin_settings') }}" class="testmode">Emails in test mode</a>{% endif %}</p>
+  </div>
+  <div class="quick">
+    <a class="btn" href="{{ url_for('admin_home') }}">View guest list</a>
+    <a class="btn ghost" href="{{ url_for('admin_guest') }}">+ Add or RSVP a guest</a>
+  </div>
+</header>
+
+<section class="tiles">
+  <div class="tile"><span>Invited</span><b>{{ s.invited }}</b><em>{{ invitations }} invitations</em></div>
+  <div class="tile"><span>Attending</span><b class="y">{{ s.yes }}</b><em>{{ s.rate }}% have replied</em></div>
+  <div class="tile"><span>Declined</span><b class="n">{{ s.no }}</b><em>&nbsp;</em></div>
+  <div class="tile"><span>Waiting</span><b>{{ s.pending }}</b>
+    <div class="bar" role="img" aria-label="{{ s.yes }} attending, {{ s.no }} declined, {{ s.pending }} waiting">{% if s.invited %}<i class="y" style="width:{{ 100*s.yes/s.invited }}%"></i><i class="n" style="width:{{ 100*s.no/s.invited }}%"></i>{% endif %}</div></div>
+</section>
+
+<div class="dash">
+  <section class="card main notes">
+    <div class="notes-head">
+      <h2>New replies {% if fresh %}<i class="newcount">{{ fresh }}</i>{% endif %}</h2>
+      <div class="chips" role="tablist" aria-label="Filter notifications">
+        <button class="chip on" data-k="">All <i>{{ notes|length }}</i></button>
+        <button class="chip" data-k="rsvp">Attending</button>
+        <button class="chip" data-k="decline">Declined</button>
+        <button class="chip" data-k="hotel">Hotel</button>
+      </div>
+    </div>
+    {% set empty = '<p><b>No new replies in the last 12 hours.</b></p><p class="muted">New RSVPs show here for 12 hours, highlighted, then move to the full log.</p>' if total else '<p><b>No replies yet.</b></p><p class="muted">Every RSVP lands here the moment it’s sent, with who’s coming, their entrées and the time. Each one stays here for 12 hours, then lives in the full log forever.</p>' %}
+    {% include "admin/_notes.html" %}
+    <div class="notes-foot"><a class="btn small ghost" href="{{ url_for('admin_notifications') }}">View full log{% if total %} ({{ total }}){% endif %} →</a></div>
+  </section>
+
+  <aside class="side">
+    <section class="card mini">
+      <h2>Dinner</h2>
+      {% set total = s.yes or 1 %}
+      {% for name, n in s.meals.items() %}
+        <div class="mrow"><span>{{ name }}</span><div class="mbar"><i style="width:{{ 100*n/total }}%"></i></div><b>{{ n }}</b></div>
+      {% else %}<p class="muted">Counts appear as guests reply.</p>{% endfor %}
+    </section>
+
+    <section class="card mini">
+      <h2>Hotel room block {% if hotel %}<i class="count">{{ hotel|length }} {{ 'invitation' if hotel|length == 1 else 'invitations' }}</i>{% endif %}</h2>
+      {% for h in hotel %}<div class="drow"><span><b>{{ h.label }}</b></span><em>Booking</em></div>
+      {% else %}<p class="muted">No one has said yes to the Radnor Hotel yet.</p>{% endfor %}
+    </section>
+
+    <section class="card mini">
+      <h2>Dietary needs {% if diet %}<i class="count">{{ diet|length }}</i>{% endif %}</h2>
+      {% for g in diet %}
+        <a class="drow" href="{{ url_for('admin_guest', gid=g.id) }}"><span><b>{{ g.first_name }} {{ g.last_name }}</b><small>{{ g.dietary }}</small></span><em>{{ g.meal_name or 'No dish' }}</em></a>
+      {% else %}<p class="muted">None yet.</p>{% endfor %}
+    </section>
+
+    <section class="card mini">
+      <h2>Registry {% if gifts %}<i class="count">{{ gifts|length }} claimed</i>{% endif %}</h2>
+      {% for c in gifts[:6] %}
+        <a class="drow" href="{{ url_for('admin_guest', gid=c.guest_id) }}"><span><b>{{ c.title }}</b><small>{{ c.who }}</small></span></a>
+      {% else %}<p class="muted">{{ 'No gifts claimed yet.' if gift_total else 'Your registry is empty.' }}</p>{% endfor %}
+      <div class="reg-btns">
+        <a class="btn small" href="{{ url_for('admin_registry') }}">{{ '+ Add or manage gifts' if gift_total else '+ Add your first gift' }}</a>
+        <a class="btn small ghost" href="/registry" target="_blank" rel="noopener">View guest registry ↗</a>
+      </div>
+    </section>
+
+  </aside>
+</div>
+
+<section class="card acts-card">
+  <div class="notes-head"><h2>Recent dashboard activity</h2>{% if acts_total > 10 %}<span class="muted small">Showing the latest 10 of {{ acts_total }}</span>{% endif %}</div>
+  <ul class="acts3">
+    {% for a in acts %}
+    <li><time data-abs="{{ a.at }}">{{ a.at }}</time><span>{% if a.first_name %}<b>{{ a.first_name }} {{ a.last_name }}</b> · {% endif %}{{ labels.get(a.kind, a.kind) }} {{ a.detail }}</span><em>{{ a.actor }}</em></li>
+    {% else %}<li class="muted">Nothing yet.</li>{% endfor %}
+  </ul>
+  <div class="notes-foot"><a class="btn small ghost" href="{{ url_for('admin_history') }}">View full history{% if acts_total %} ({{ acts_total }}){% endif %} →</a></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+const fmt = iso => { const d = new Date(iso); if (isNaN(d)) return iso;
+  const m = (Date.now() - d) / 6e4, rel = m < 1 ? "just now" : m < 60 ? Math.round(m) + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : "";
+  const abs = d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return rel ? `${abs} · ${rel}` : abs; };
+document.querySelectorAll("time[data-abs]").forEach(t => t.textContent = fmt(t.dataset.abs));
+const items = [...document.querySelectorAll("#nlist .note")];
+document.querySelectorAll(".notes .chip").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".notes .chip").forEach(x => x.classList.toggle("on", x === b));
+  items.forEach(li => li.hidden = !!b.dataset.k && li.dataset.k !== b.dataset.k);
+}));
+}
+</script>
+{% endblock %}

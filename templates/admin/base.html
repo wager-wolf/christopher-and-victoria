@@ -15,8 +15,9 @@
 <body>
 {% if admin %}
 <header class="top"><div class="in">
-  <a class="brand" href="{{ url_for('admin_home') }}"><span>Chris &amp; Tori</span><small>Wedding dashboard</small></a>
+  <a class="brand" href="{{ url_for('admin_dashboard') }}"><span>Chris &amp; Tori</span><small>Wedding dashboard</small></a>
   <nav class="tabs" aria-label="Dashboard">
+    <a href="{{ url_for('admin_dashboard') }}" class="{{ 'on' if request.endpoint in ('admin_dashboard','admin_notifications','admin_history') }}">Dashboard</a>
     <a href="{{ url_for('admin_home') }}" class="{{ 'on' if request.endpoint in ('admin_home','admin_guest','admin_upload','admin_import','admin_list') }}">Guests</a>
     <a href="{{ url_for('admin_registry') }}" class="{{ 'on' if request.endpoint == 'admin_registry' }}">Registry</a>
     <a href="{{ url_for('admin_photos') }}" class="{{ 'on' if request.endpoint == 'admin_photos' }}">Photos</a>
