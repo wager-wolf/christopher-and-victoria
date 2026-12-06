@@ -952,11 +952,10 @@ const target = new Date(C.dateISO).getTime();
 const tick = () => {
   const d = target - Date.now();
   if (!(d > 0)) { $("#count").innerHTML = isNaN(target) ? "" : `<div><b>Just married</b></div>`; return; }
-  const u = [["days", 864e5], ["hours", 36e5], ["minutes", 6e4]];
-  let r = d;
-  $("#count").innerHTML = u.map(([n, ms]) => { const v = Math.floor(r / ms); r -= v * ms; return `<div><b>${v}</b><span>${n}</span></div>`; }).join("");
+  const days = Math.ceil(d / 864e5);
+  $("#count").innerHTML = `<div><b>${days}</b><span>${days === 1 ? "day" : "days"}</span></div>`;
 };
-tick(); setInterval(tick, 30000);
+tick(); setInterval(tick, 60000);
 
 /* optional sections */
 const opt = { travel: C.travel, registry: C.registry };
