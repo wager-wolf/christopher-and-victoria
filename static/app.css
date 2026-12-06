@@ -465,3 +465,37 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 .contact .helpline{background:none!important;border:0!important;border-top:1px solid rgba(185,146,70,.35)!important;border-radius:0!important;
   max-width:440px;margin:22px auto 0!important;padding:16px 0 0!important;font:italic 500 16.5px/1.5 "Cormorant Garamond",Georgia,serif!important;color:#5c6358!important}
 .contact .small{font-size:13.5px;margin-top:14px}
+
+/* ===== reply page: cleaner ===== */
+#rsvpForm{max-width:640px;margin:0 auto}
+#rsvpForm h1.script{font-size:clamp(40px,6vw,54px)!important;margin:0!important}
+#rsvpForm .orn{margin:6px auto 10px!important}
+#rsvpForm .tale{text-align:center;font-size:clamp(17px,2vw,19px)!important;line-height:1.6;max-width:42ch;margin:0 auto 28px!important;color:#4a5248}
+#rsvpForm .tale::first-letter{float:none!important;font:inherit!important;color:inherit!important;margin:0!important}
+#rsvpForm legend,#rsvpForm .field>label,#rsvpForm .field.mt>label{font:500 12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#a07a3a;margin-bottom:12px}
+#rsvpForm .people{display:grid;gap:12px}
+#rsvpForm .person{border:1px solid #e2d4b7;border-radius:12px;background:#fffefb;box-shadow:none;overflow:hidden}
+#rsvpForm .person.on{border-color:#b9975a;box-shadow:0 4px 16px rgba(120,90,30,.08)}
+#rsvpForm .pcheck{padding:16px 18px!important;gap:14px}
+#rsvpForm .person.on .pcheck{border-bottom:1px solid #efe5cf;background:#fdf8ec}
+#rsvpForm .pcheck .box{width:24px;height:24px;border-radius:6px}
+#rsvpForm .pname b{font:500 21px/1.2 "Cormorant Garamond",serif}
+#rsvpForm .pname small{font-size:13px;margin-top:2px}
+#rsvpForm .pmeal{padding:14px 18px 18px}
+#rsvpForm .pmeal .lbl{font:500 11.5px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+#rsvpForm .meals{gap:8px}
+#rsvpForm .meal span{padding:12px 14px 12px 42px;border-radius:10px;border-color:#e6d8ba}
+#rsvpForm .meal span::before{left:15px;top:15px}
+#rsvpForm .meal b{font:500 18px/1.25 "Cormorant Garamond",serif}
+#rsvpForm .meal em{font-size:13.5px;line-height:1.45;margin-top:2px}
+#rsvpForm .meal input:checked+span{border-color:#2c4636;box-shadow:0 0 0 1px #2c4636;background:#fbfdf9}
+#rsvpForm .tags{margin-top:6px}
+#rsvpForm .tags i{font-size:11.5px;padding:4px 8px}
+#rsvpForm .veg-ask{margin-top:10px!important;border-style:solid;font-size:14px}
+#rsvpForm .hint{font-size:13.5px;text-align:center;margin:14px auto 0;max-width:46ch}
+#rsvpForm details.menu{margin:22px 0 6px;border-top:1px solid #efe5cf;border-bottom:1px solid #efe5cf;padding:12px 0}
+#rsvpForm .field{margin-top:22px}
+#rsvpForm .btn.wide{margin-top:26px}
+#rsvpForm .meal span.tags{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0}
+#rsvpForm .meal span.tags::before{content:none}
+#rsvpForm .field{margin:0 0 18px!important}#rsvpForm fieldset.field{margin-bottom:8px!important}#rsvpForm .field.mt{margin-top:22px!important}#rsvpForm .btn.wide{margin-top:12px}
