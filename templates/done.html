@@ -10,13 +10,12 @@
       <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"></svg><svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"></svg>
       <h1 class="script">{{ '…Until June 11' if coming else "You'll Be Missed" }}</h1>
       <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
-      <p class="tale">{% if coming %}Thank you, {{ names }}. Your seats beneath the trees are saved, and the next chapter is one we'll write together.{% else %}Thank you for letting us know, {{ names }}. We'll be thinking of you, and we'll share the story (and the photos) when it's told.{% endif %}</p>
+      <p class="tale done-msg">Thank you, {{ names }}.{% if deadline %} If anything changes, please let us know by {{ deadline }}.{% endif %}</p>
+      <p class="done-h">Here&rsquo;s your RSVP</p>
       <dl class="summary">
         {% for p in people %}
         <div><dt>{{ p.first_name }} {{ p.last_name }}</dt><dd>{% if p.status == 'yes' %}Attending{% if p.meal_name %} · {{ p.meal_name }}{% endif %}{% else %}Not attending{% endif %}</dd></div>
         {% endfor %}
-        {% if inv.email %}<div><dt>Confirmation</dt><dd>Sent to {{ inv.email }}</dd></div>{% endif %}
-        {% if coming %}<div><dt>Hotel</dt><dd>{{ {'yes': 'Staying at The Radnor Hotel', 'no': 'Not staying at the hotel'}.get(inv.hotel, 'Not answered') }}</dd></div>{% endif %}
       </dl>
       <div class="actions two"><a class="btn ghost" href="/">Back to Wedding Details</a><a class="btn regbtn" href="/registry">See Our Registry</a></div>
     </article>

@@ -548,3 +548,5 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 .bookbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .actions.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.actions.two{grid-template-columns:1fr}}
 .actions .regbtn{background:#d4b064!important;border-color:#c79f55!important;color:#16231b!important;font-weight:600;box-shadow:none!important;transition:background .2s,color .2s,border-color .2s}.actions .regbtn:hover,.actions .regbtn:focus-visible{background:#2c4636!important;border-color:#2c4636!important;color:#f6e7bf!important;box-shadow:none!important}
+.done-msg{text-align:center}.done-msg::first-letter{float:none!important;font:inherit!important;color:inherit!important;margin:0!important}
+.done-h{margin:18px 0 6px;text-align:center;font:500 12px Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#a07a3a}
