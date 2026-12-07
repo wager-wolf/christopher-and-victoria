@@ -5,14 +5,16 @@
 <section class="card main notes">
   <div class="notes-head">
     <h2>Notification log <i class="count">{{ notes|length }}</i></h2>
-    <div class="chips" role="tablist" aria-label="Filter notifications">
-      <button class="chip on" data-k="">All</button>
-      <button class="chip" data-k="rsvp">Attending</button>
-      <button class="chip" data-k="decline">Declined</button>
-      <button class="chip" data-k="hotel">Booked hotel</button>
-        <button class="chip" data-p="initial">Initial RSVPs</button>
-        <button class="chip" data-p="updated">Changes</button>
+    <details class="fdrop" open><summary><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="fdrop-l">Filter: All</span><svg class="fdrop-c" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="chips" role="group" aria-label="Filter notifications (pick as many as you like)">
+      <button type="button" aria-pressed="true" class="chip on" data-k="">All</button>
+      <button type="button" aria-pressed="false" class="chip" data-k="rsvp">Attending</button>
+      <button type="button" aria-pressed="false" class="chip" data-k="decline">Declined</button>
+      <button type="button" aria-pressed="false" class="chip" data-k="hotel">Booked hotel</button>
+        <button type="button" aria-pressed="false" class="chip" data-p="initial">Initial RSVPs</button>
+        <button type="button" aria-pressed="false" class="chip" data-p="updated">Changes</button>
     </div>
+    </details>
     <label class="nsearch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="nq" placeholder="Search names in all replies" autocomplete="off" aria-label="Search replies by name"></label>
 
   </div>
@@ -31,23 +33,40 @@ const fmt = iso => { const d = new Date(iso); if (isNaN(d)) return iso;
 document.querySelectorAll("time[data-abs]").forEach(t => t.textContent = fmt(t.dataset.abs));
 const items = [...document.querySelectorAll("#nlist .note")], q = document.getElementById("nq"),
   firstEmpty = document.querySelector("#nlist .nempty:not(.nomatch)"), noMatch = document.querySelector("#nlist .nomatch");
-let kind = "", phase = "";
+const kinds = new Set(), phases = new Set();
 const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const apply = () => {
   const words = norm(q ? q.value : "").split(/\s+/).filter(Boolean);
   let shown = 0;
   items.forEach(li => {
     const text = norm(li.textContent);
-    const ok = (!kind || li.dataset.k === kind) && (!phase || li.dataset.p === phase) && words.every(w => text.includes(w)) && (words.length || !li.classList.contains("old"));
+    const ok = (!kinds.size || kinds.has(li.dataset.k)) && (!phases.size || phases.has(li.dataset.p)) && words.every(w => text.includes(w)) && (words.length || !li.classList.contains("old"));
     li.hidden = !ok; if (ok) shown++;
   });
   if (firstEmpty) firstEmpty.hidden = !!words.length;
   if (noMatch) noMatch.hidden = !(words.length && !shown);
 };
-document.querySelectorAll(".notes .chip").forEach(b => b.addEventListener("click", () => {
-  document.querySelectorAll(".notes .chip").forEach(x => x.classList.toggle("on", x === b));
-  kind = b.dataset.k || ""; phase = b.dataset.p || ""; apply();
+// filters: pick as many as you like. Within Attending/Declined/Booked hotel any match counts, same for Initial/Changes;
+// a reply has to match both groups when both have picks. "All" clears everything.
+const chips = [...document.querySelectorAll(".notes .chip")], fd = document.querySelector(".notes .fdrop"), fl = fd && fd.querySelector(".fdrop-l");
+const paint = () => {
+  chips.forEach(x => { const on = x.dataset.p ? phases.has(x.dataset.p) : x.dataset.k ? kinds.has(x.dataset.k) : !kinds.size && !phases.size;
+    x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  const picked = chips.filter(x => (x.dataset.k || x.dataset.p) && x.classList.contains("on")).map(x => x.childNodes[0].textContent.trim());
+  if (fl) fl.textContent = "Filter: " + (picked.length ? picked.join(", ") : "All");
+};
+chips.forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.p) phases.has(b.dataset.p) ? phases.delete(b.dataset.p) : phases.add(b.dataset.p);
+  else if (b.dataset.k) kinds.has(b.dataset.k) ? kinds.delete(b.dataset.k) : kinds.add(b.dataset.k);
+  else { kinds.clear(); phases.clear(); }
+  paint(); apply();
 }));
+// phones: the filters fold into a dropdown; wider screens always show them
+if (fd) { const mq = matchMedia("(max-width: 700px)"), sync = () => { fd.open = !mq.matches; fd.classList.toggle("is-drop", mq.matches); };
+  sync(); mq.addEventListener("change", sync);
+  fd.querySelector("summary").addEventListener("click", e => { if (!mq.matches) e.preventDefault(); });
+  document.addEventListener("click", e => { if (mq.matches && fd.open && !fd.contains(e.target)) fd.open = false; }); }
+paint();
 if (q) q.addEventListener("input", apply);
 }
 </script>

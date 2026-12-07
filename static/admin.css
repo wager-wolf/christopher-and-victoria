@@ -562,3 +562,19 @@ aside .card+.card{margin-top:0}
 .nphase.updated{background:#fdf0dc;color:#8a5a12;border:1px solid #efd3a3}
 .notes .chips{flex-wrap:wrap}
 .note.k-hotel-no .ndot{background:#b9b2a3}.k-hotel-no .ntag{background:#efece5;color:#6c6a5a}
+
+/* notification filters: multi-select chips; a dropdown on phones */
+.fdrop>summary{display:none}
+.fdrop>summary::-webkit-details-marker{display:none}
+@media (max-width:700px){
+  .fdrop{position:relative;width:100%}
+  .fdrop>summary{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font:500 14px Jost,sans-serif;color:var(--ink);cursor:pointer;list-style:none}
+  .fdrop>summary .fdrop-l{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fdrop[open]>summary .fdrop-c{transform:rotate(180deg)}
+  .fdrop>.chips{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+  .fdrop>.chips .chip{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font-size:15px}
+  .fdrop>.chips .chip::before{content:"";width:18px;height:18px;flex:none;border:1.5px solid var(--line);border-radius:5px;background:#fff}
+  .fdrop>.chips .chip.on{background:rgba(47,74,52,.08);color:var(--ink)}
+  .fdrop>.chips .chip.on::before{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/13px no-repeat;border-color:var(--green)}
+  .fdrop>.chips .chip.on i{color:var(--soft)}
+}
