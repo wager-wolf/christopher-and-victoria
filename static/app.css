@@ -547,3 +547,4 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 #rsvpForm .opt{letter-spacing:.06em;text-transform:none;font-weight:400;color:var(--soft);font-size:12.5px}
 .bookbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .actions.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.actions.two{grid-template-columns:1fr}}
+.actions .regbtn{background:linear-gradient(180deg,#e9cf92,#c79f55)!important;border-color:#c79f55!important;color:#16231b!important;font-weight:600;box-shadow:0 6px 18px rgba(199,159,85,.35)}.actions .regbtn:hover{box-shadow:0 8px 22px rgba(199,159,85,.5)}

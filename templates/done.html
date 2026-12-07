@@ -18,7 +18,7 @@
         {% if inv.email %}<div><dt>Confirmation</dt><dd>Sent to {{ inv.email }}</dd></div>{% endif %}
         {% if coming %}<div><dt>Hotel</dt><dd>{{ {'yes': 'Staying at The Radnor Hotel', 'no': 'Not staying at the hotel'}.get(inv.hotel, 'Not answered') }}</dd></div>{% endif %}
       </dl>
-      <div class="actions two"><a class="btn" href="/">Back to Wedding Details</a><a class="btn ghost" href="/registry">See Our Registry</a></div>
+      <div class="actions two"><a class="btn ghost" href="/">Back to Wedding Details</a><a class="btn regbtn" href="/registry">See Our Registry</a></div>
     </article>
   </div>
 </main>
