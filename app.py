@@ -793,6 +793,17 @@ def admin_history():
 
 def _notes(rows):
     cutoff = datetime.now(timezone.utc) - timedelta(hours=12)
+    # each party's first reply is their initial RSVP; any later reply is a change
+    seen = set()
+    for n in sorted(rows, key=lambda r: r["id"]):
+        if n["kind"] in ("rsvp", "decline"):
+            hl = n["headline"] or ""
+            key = n["invitation_id"] or ("label", n["label"])
+            n["phase"] = "updated" if hl.startswith("Updated RSVP") or (key in seen and not hl.startswith("New RSVP")) else "initial"
+            seen.add(key)
+            n["headline"] = hl.split(" · ", 1)[1] if hl.startswith(("New RSVP · ", "Updated RSVP · ")) else hl
+        else:
+            n["phase"] = ""
     for n in rows:
         try:
             n["lines"] = json.loads(n["body"] or "[]")

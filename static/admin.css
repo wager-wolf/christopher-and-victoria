@@ -557,3 +557,7 @@ aside .card+.card{margin-top:0}
 .rmwarn{font-size:13px;color:var(--no)}
 .rmdlg-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 .pg-guest .ghead{border-bottom:0;padding-bottom:4px}.rmcard .rmbtns{margin-top:12px!important}
+.nphase{font:600 10.5px/1 Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:4px;white-space:nowrap}
+.nphase.initial{background:#e6efe7;color:#2f5b3d;border:1px solid #c7dccb}
+.nphase.updated{background:#fdf0dc;color:#8a5a12;border:1px solid #efd3a3}
+.notes .chips{flex-wrap:wrap}

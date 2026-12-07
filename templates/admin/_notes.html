@@ -1,10 +1,11 @@
     <ol class="nlist" id="nlist">
       {% for n in notes %}
-      <li class="note k-{{ n.kind }}{{ ' fresh' if n.fresh }}" data-k="{{ n.kind }}">
+      <li class="note k-{{ n.kind }}{{ ' fresh' if n.fresh }}" data-k="{{ n.kind }}" data-p="{{ n.phase }}">
         <span class="ndot" aria-hidden="true"></span>
         <div class="nbody">
           <div class="ntop">
             <b class="nwho">{{ n.label or 'A guest' }}</b>
+            {% if n.phase %}<span class="nphase {{ n.phase }}">{{ 'Initial RSVP' if n.phase == 'initial' else 'Changed RSVP' }}</span>{% endif %}
             <span class="ntag">{{ n.headline }}</span>
             {% if n.fresh %}<span class="nnew">New</span>{% endif %}
             <time class="nwhen" data-abs="{{ n.at }}" title="{{ n.at }}">{{ n.at }}</time>
@@ -17,11 +18,12 @@
       <li class="nempty">{{ empty|safe }}</li>
       {% endfor %}
       {% for n in older or [] %}
-      <li class="note k-{{ n.kind }} old" data-k="{{ n.kind }}" hidden>
+      <li class="note k-{{ n.kind }} old" data-k="{{ n.kind }}" data-p="{{ n.phase }}" hidden>
         <span class="ndot" aria-hidden="true"></span>
         <div class="nbody">
           <div class="ntop">
             <b class="nwho">{{ n.label or 'A guest' }}</b>
+            {% if n.phase %}<span class="nphase {{ n.phase }}">{{ 'Initial RSVP' if n.phase == 'initial' else 'Changed RSVP' }}</span>{% endif %}
             <span class="ntag">{{ n.headline }}</span>
             <time class="nwhen" data-abs="{{ n.at }}" title="{{ n.at }}">{{ n.at }}</time>
           </div>

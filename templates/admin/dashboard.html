@@ -39,6 +39,8 @@
         <button class="chip" data-k="rsvp">Attending</button>
         <button class="chip" data-k="decline">Declined</button>
         <button class="chip" data-k="hotel">Hotel</button>
+        <button class="chip" data-p="initial">Initial RSVPs</button>
+        <button class="chip" data-p="updated">Changes</button>
       </div>
     <label class="nsearch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="nq" placeholder="Search names in all replies" autocomplete="off" aria-label="Search replies by name"></label>
 
@@ -104,14 +106,14 @@ const fmt = iso => { const d = new Date(iso); if (isNaN(d)) return iso;
 document.querySelectorAll("time[data-abs]").forEach(t => t.textContent = fmt(t.dataset.abs));
 const items = [...document.querySelectorAll("#nlist .note")], q = document.getElementById("nq"),
   firstEmpty = document.querySelector("#nlist .nempty:not(.nomatch)"), noMatch = document.querySelector("#nlist .nomatch");
-let kind = "";
+let kind = "", phase = "";
 const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const apply = () => {
   const words = norm(q ? q.value : "").split(/\s+/).filter(Boolean);
   let shown = 0;
   items.forEach(li => {
     const text = norm(li.textContent);
-    let ok = (!kind || li.dataset.k === kind) && words.every(w => text.includes(w)) && (words.length || !li.classList.contains("old"));
+    let ok = (!kind || li.dataset.k === kind) && (!phase || li.dataset.p === phase) && words.every(w => text.includes(w)) && (words.length || !li.classList.contains("old"));
     if (ok && !words.length && shown >= 5) ok = false; // the dashboard shows the 5 newest; the full log has the rest
     li.hidden = !ok; if (ok) shown++;
   });
@@ -120,7 +122,7 @@ const apply = () => {
 };
 document.querySelectorAll(".notes .chip").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".notes .chip").forEach(x => x.classList.toggle("on", x === b));
-  kind = b.dataset.k; apply();
+  kind = b.dataset.k || ""; phase = b.dataset.p || ""; apply();
 }));
 if (q) q.addEventListener("input", apply);
 apply();
