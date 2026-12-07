@@ -309,6 +309,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .pb-img{position:absolute;inset:0;z-index:-1;background:url("/static/photos/engagement/lift-wide-bw.jpg") center 30%/cover no-repeat}
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){.pb-img{background-attachment:fixed}}
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){.band::before{background-attachment:fixed!important;filter:none!important}}
+/* phones + tablets: same "page floats over the photo" effect. iPhones ignore background-attachment:fixed, so the
+   photo layer itself is pinned to the screen and each section clips it to its own box */
+@media(max-width:899px) and (prefers-reduced-motion:no-preference){
+  .band.moss,#details,#travel,#photos,.photo-break{clip-path:inset(0);-webkit-clip-path:inset(0)}
+  .band.moss::before,#details::before,#travel::before,#photos::before{position:fixed;inset:0;height:100lvh;filter:none!important;-webkit-mask-image:none;mask-image:none}
+  .pb-img{position:fixed;inset:0;height:100lvh}
+  /* soft fade where each photo section meets the next (desktop does this with a mask) */
+  .band.moss::after,#details::after,#travel::after,#photos::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:linear-gradient(180deg,#26402f 0,rgba(38,64,47,0) 90px,rgba(38,64,47,0) calc(100% - 90px),#26402f 100%)}
+  .band.moss>:not(.ff-clip),#details>:not(.ff-clip),#travel>:not(.ff-clip),#photos>:not(.ff-clip){position:relative;z-index:1}
+}
 .photo-break::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#24402f 0%,rgba(36,64,47,.62) 28%,rgba(36,64,47,.5) 50%,rgba(36,64,47,.62) 72%,#26402f 100%)}
 .pb-txt{text-align:center;padding:0 18px;color:#f4e2b4}
 .pb-tag{margin:0;font:400 clamp(40px,7vw,78px)/1.05 var(--script);text-shadow:0 2px 16px rgba(0,0,0,.55)}
