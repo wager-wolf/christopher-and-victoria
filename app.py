@@ -299,7 +299,7 @@ def _vegan_meal(p):
     return m if m and (m.get("silent") or "Vegan" in m.get("tags", [])) else None
 
 
-def _guest_html(coming, people, note=""):
+def _guest_html(coming, people, note="", updated=False):
     """Guest confirmation email in the site's emerald & gold theme."""
     E, G, INK, SOFT, CREAM = "#1f3a2e", "#b08a46", "#2c3a2f", "#6c6a5a", "#fffdf7"
     serif = "Georgia,'Times New Roman',serif"
@@ -356,6 +356,7 @@ def _guest_html(coming, people, note=""):
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{escape(title)} {escape(sub)} Your RSVP for June 11, 2027 at Pomme.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe3"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:{CREAM};border:1px solid #e2d4b7;border-radius:16px;overflow:hidden">
+{('<tr><td align="center" style="padding:18px 24px 0"><div style="display:inline-block;background:#fbf1dc;border:1px solid #e6cf9c;border-radius:999px;padding:8px 16px;font:600 11px/1.3 ' + sans + ';letter-spacing:.14em;color:#8a6a1f">UPDATED RSVP &middot; THIS REPLACES YOUR EARLIER REPLY</div></td></tr>') if updated else ''}
 <tr><td align="center" style="padding:22px 16px 0;line-height:0"><img src="{head}" width="488" alt="{escape(title)}" style="display:block;width:100%;max-width:488px;height:auto;border:0;margin:0 auto;font:italic 30px Georgia,serif;color:{E}"></td></tr>
 <tr><td align="center" style="padding:0 28px 24px;font:italic 22px/1.4 {serif};color:{G};letter-spacing:.02em">{escape(sub)}</td></tr>
 <tr><td style="padding:0;line-height:0"><img src="{photo}" width="520" alt="Chris and Tori" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
@@ -369,7 +370,7 @@ def _guest_html(coming, people, note=""):
   </td></tr></table>
 </td></tr>{hotel}
 <tr><td align="center" style="padding:26px 32px 30px;font:14px/1.6 {serif};color:{SOFT}">
-  Need to change something? <a href="{rsvp}" style="color:{E};font-weight:bold">Update your RSVP</a><br>before {escape(deadline_text())}.
+  Need to change something? Call or text Chris or Tori<br>before {escape(deadline_text())} and we&rsquo;ll update it for you.
 </td></tr>
 <tr><td align="center" style="background:#f6efdf;border-top:1px solid #e9dcbc;padding:16px 24px;font:12px/1.5 {sans};letter-spacing:.06em;color:{SOFT}">
   <a href="{abs_url('/')}" style="color:{G};text-decoration:none">happilyeverbolinger.com</a>
@@ -403,8 +404,8 @@ def wedding_ics():
     return Response(ics, mimetype="text/calendar", headers={"Content-Disposition": "inline; filename=Chris-and-Tori-Wedding.ics"})
 
 
-def invitation_email(inv, people):
-    """(subject, text, html) for the guest's RSVP confirmation."""
+def invitation_email(inv, people, updated=False):
+    """(subject, text, html) for the guest's RSVP confirmation. updated=True: a change to an RSVP they'd already sent."""
     coming = any(p["status"] == "yes" for p in people)
     title = "We're excited to celebrate with you!" if coming else "You will be missed. Thank you for letting us know!"
     lines = ([SITE["date_text"], "Pomme, 175 King of Prussia Rd, Radnor, PA", "5:00 pm guest arrival · 5:30 pm ceremony", ""]
@@ -415,14 +416,15 @@ def invitation_email(inv, people):
     if coming:
         lines += ["", f"Add it to Google Calendar: {GCAL_URL}", f"Add it to Apple or Outlook Calendar: {abs_url('/wedding.ics')}",
                   "", f"Room block at The Radnor Hotel: {HOTEL_URL}"]
-    change = f"Need to change something? Search your name again at {abs_url('/rsvp')} before {deadline_text()}."
-    return ("Your RSVP for Christopher & Victoria's wedding",
-            title + "\n\n" + "\n".join(lines) + "\n\n" + change, _guest_html(coming, people, note))
+    change = f"Need to change something? Call or text Chris or Tori before {deadline_text()} and we'll update it for you."
+    lead = "UPDATED RSVP: this replaces your earlier reply.\n\n" if updated else ""
+    return (("Your updated RSVP" if updated else "Your RSVP") + " for Christopher & Victoria's wedding",
+            lead + title + "\n\n" + "\n".join(lines) + "\n\n" + change, _guest_html(coming, people, note, updated))
 
 
-def email_invitation(inv, people):
+def email_invitation(inv, people, updated=False):
     if inv.get("email"):
-        sv.send_email(inv["email"], *invitation_email(inv, people))
+        sv.send_email(inv["email"], *invitation_email(inv, people, updated))
 
 
 def notify(inv, kind, headline, body_lines, actor):
@@ -431,11 +433,24 @@ def notify(inv, kind, headline, body_lines, actor):
                (inv.get("id"), inv.get("label", ""), kind, headline, json.dumps(body_lines), actor, db.now_iso()))
 
 
-def email_admins_inv(inv, people, actor):
+def email_admins_inv(inv, people, actor, before=None):
+    """before: {guest id: (status, meal)} from before this reply. Any earlier answer makes this an UPDATED RSVP."""
+    before = before or {}
+    updated = any(st in ("yes", "no") for st, _ in before.values())
     yes = sum(p["status"] == "yes" for p in people)
     no = sum(p["status"] == "no" for p in people)
-    head = (f"{yes} attending" + (f", {no} not attending" if no else "")) if yes else "Can't make it"
-    body = _people_lines(people)
+    head = ("Updated RSVP · " if updated else "New RSVP · ") + ((f"{yes} attending" + (f", {no} not attending" if no else "")) if yes else "Can't make it")
+    changes = []
+    if updated:
+        lbl = lambda st, ml: ("Attending" + (f" ({meal_name(ml)})" if ml and meal_name(ml) else "")) if st == "yes" else "Not attending" if st == "no" else "No reply"
+        for p in people:
+            if p["id"] in before:
+                o = lbl(*before[p["id"]]); n_ = lbl(p["status"], p["meal"])
+                if o != n_:
+                    changes.append(f"{full_name(p)}: {o} → {n_}")
+        if not changes:
+            changes.append("No changes to attendance or entrées")
+    body = (["Changed: " + c for c in changes] if updated else []) + _people_lines(people)
     if people and people[0].get("dietary"):
         body.append("Dietary needs: " + people[0]["dietary"])
     if inv.get("note"):
@@ -445,8 +460,9 @@ def email_admins_inv(inv, people, actor):
     except Exception as e:
         log.warning("notification failed: %s", e)
     s = stats()
-    subject = f"RSVP: {inv['label']} ({sum(p['status'] == 'yes' for p in people)} attending)"
-    lines = _people_lines(people)
+    subject = f"{'UPDATED' if updated else 'NEW'} RSVP: {inv['label']} ({sum(p['status'] == 'yes' for p in people)} attending)"
+    lines = (["This is a CHANGE to an RSVP they had already sent.", "What changed:"] + ["  " + c for c in changes] + ["", "Their RSVP now:"]
+             if updated else ["This is a NEW RSVP."]) + _people_lines(people)
     if people and people[0].get("dietary"):
         lines.append("Dietary needs: " + people[0]["dietary"])
     lines += [f"Contact: {sv.pretty_phone(inv.get('phone', ''))} · {inv.get('email', '')}", f"Submitted by: {actor}", "",
@@ -457,18 +473,18 @@ def email_admins_inv(inv, people, actor):
                       _html(subject, lines, f'<a href="{link}">Open the dashboard</a>'))
 
 
-def email_admins(g, actor):
+def email_admins(g, actor, before=None):
     """Admin-entered RSVP for a single guest."""
     inv = inv_by_id(g["invitation_id"]) if g.get("invitation_id") else {"label": full_name(g)}
-    email_admins_inv(dict(inv), [g], actor)
+    email_admins_inv(dict(inv), [g], actor, before)
 
 
-def email_guest(g):
+def email_guest(g, updated=False):
     inv = inv_by_id(g["invitation_id"]) if g.get("invitation_id") else None
     if inv and (inv.get("email") or g.get("email")):
         inv = dict(inv)
         inv["email"] = inv.get("email") or g.get("email")
-        email_invitation(inv, inv_people(inv["id"]))
+        email_invitation(inv, inv_people(inv["id"]), updated)
 
 
 # ------------------------------------------------------------------ guest pages
@@ -623,6 +639,7 @@ def rsvp():
             picks[p["id"]] = (state, meal)
         if not errors:
             now = db.now_iso()
+            before = {p["id"]: (p["status"], p["meal"]) for p in people}
             for i, p in enumerate(people):
                 state, meal = picks[p["id"]]
                 coming = state == "yes"
@@ -634,9 +651,10 @@ def rsvp():
             db.execute("UPDATE invitations SET responded_at = ? WHERE id = ?", (now, inv["id"]))
             people = inv_people(inv["id"])
             n = sum(p["status"] == "yes" for p in people)
-            db.log("rsvp", f"{inv['label']} · {n} of {len(people)} attending", None, "guest")
-            email_invitation(dict(inv), people)
-            email_admins_inv(dict(inv), people, "the guest")
+            db.log("rsvp", f"{'Updated RSVP' if any(st in ('yes', 'no') for st, _ in before.values()) else 'New RSVP'}: {inv['label']} · {n} of {len(people)} attending", None, "guest")
+            updated = any(st in ("yes", "no") for st, _ in before.values())
+            email_invitation(dict(inv), people, updated)
+            email_admins_inv(dict(inv), people, "the guest", before)
             return redirect(url_for("rsvp_hotel") if n else url_for("rsvp_done"))
     else:
         picks = {p["id"]: ({"yes": "yes", "no": "no"}.get(p["status"], ""), p["meal"]) for p in people}
@@ -990,9 +1008,10 @@ def admin_guest(gid=None):
                 db.execute("UPDATE invitations SET label = ? WHERE id = ?", (lbl, inv_id))
             second_name = ", ".join(f"{a} {b}".strip() for a, b, _ in added)
             if status_changed and form["status"] != "pending":
+                prev = {saved["id"]: ((g["status"], g["meal"]) if g else ("pending", ""))}
                 if f.get("notify_guest") == "1":
-                    email_guest(saved)
-                email_admins(saved, f"{who} (admin)")
+                    email_guest(saved, updated=bool(g and g["status"] in ("yes", "no")))
+                email_admins(saved, f"{who} (admin)", prev)
             flash(f"Saved {full_name(saved)}" + (f" and {second_name}" if second_name else "") + ".")
             return redirect(url_for("admin_home") + f"#g{gid}")
     form["phone_display"] = sv.pretty_phone(form["phone"]) if form.get("phone") else ""
