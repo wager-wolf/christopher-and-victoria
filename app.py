@@ -305,9 +305,9 @@ def _guest_html(coming, people, note=""):
     serif = "Georgia,'Times New Roman',serif"
     bodoni = "'Bodoni Moda','Bodoni 72',Didot,'Didot LT STD',Georgia,serif"
     sans = "'Helvetica Neue',Helvetica,Arial,sans-serif"
-    title = "We Can\u2019t Wait" if coming else "You Will Be Missed"
-    sub = "to see you there!" if coming else "Thank you for letting us know!"
-    head = abs_url(f"/static/photos/email-head-{'yes' if coming else 'no'}.png")
+    title = "We\u2019re Excited" if coming else "You Will Be Missed"
+    sub = "to celebrate with you!" if coming else "Thank you for letting us know!"
+    head = abs_url(f"/static/photos/email-head-{'excited' if coming else 'no'}.png")
     rows = ""
     for p in people:
         if p["status"] not in ("yes", "no"):
@@ -334,6 +334,11 @@ def _guest_html(coming, people, note=""):
   <div style="margin-top:20px;font:18px/1.4 {serif};color:{INK}">{escape(SITE["date_text"])}</div>
   <div style="margin-top:4px;font:15px/1.5 {serif};color:{SOFT}">Guests arrive 5:00 pm &middot; Ceremony 5:30 pm</div>
   <div style="margin-top:8px;font:15px/1.5 {serif}"><a href="{abs_url('/map')}" style="color:{E};text-decoration:underline;text-decoration-color:#d9b46a;text-underline-offset:3px">175 King of Prussia Rd, Radnor, PA 19087</a></div>
+  <div style="margin-top:18px;font:600 10.5px/1 {sans};letter-spacing:.26em;color:{G}">SAVE THE DATE</div>
+  <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:10px auto 0"><tr>
+    <td style="padding:0 5px"><a href="{escape(GCAL_URL)}" style="display:inline-block;border:1px solid {G};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.06em;padding:11px 16px;border-radius:999px">&#128197; Google Calendar</a></td>
+    <td style="padding:0 5px"><a href="{abs_url('/wedding.ics')}" style="display:inline-block;border:1px solid {G};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.06em;padding:11px 16px;border-radius:999px">&#128467; Apple / Outlook</a></td>
+  </tr></table>
 </td></tr>"""
     hotel = ""
     if coming:
@@ -372,17 +377,44 @@ def _guest_html(coming, people, note=""):
 </table></td></tr></table></body></html>"""
 
 
+# "add to calendar": Friday June 11 2027, 5:00 pm arrival to 11:00 pm, Pomme (Eastern time)
+CAL_TITLE = "Chris & Tori's Wedding"
+CAL_WHERE = "Pomme, 175 King of Prussia Rd, Radnor, PA 19087"
+CAL_NOTE = "Guests arrive 5:00 pm · Ceremony 5:30 pm · Reception 7:00-11:00 pm. Details: https://happilyeverbolinger.com"
+GCAL_URL = ("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + urllib.parse.quote(CAL_TITLE)
+            + "&dates=20270611T170000/20270611T230000&ctz=America/New_York&location=" + urllib.parse.quote(CAL_WHERE) + "&details=" + urllib.parse.quote(CAL_NOTE))
+
+
+@app.get("/wedding.ics")
+def wedding_ics():
+    esc_ics = lambda t: t.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;")
+    ics = "\r\n".join([
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//happilyeverbolinger.com//Wedding//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+        "BEGIN:VTIMEZONE", "TZID:America/New_York",
+        "BEGIN:DAYLIGHT", "TZOFFSETFROM:-0500", "TZOFFSETTO:-0400", "TZNAME:EDT", "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU", "END:DAYLIGHT",
+        "BEGIN:STANDARD", "TZOFFSETFROM:-0400", "TZOFFSETTO:-0500", "TZNAME:EST", "DTSTART:19701101T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU", "END:STANDARD",
+        "END:VTIMEZONE",
+        "BEGIN:VEVENT", "UID:bolinger-perko-wedding-20270611@happilyeverbolinger.com", "DTSTAMP:20261207T000000Z",
+        "DTSTART;TZID=America/New_York:20270611T170000", "DTEND;TZID=America/New_York:20270611T230000",
+        "SUMMARY:" + esc_ics(CAL_TITLE), "LOCATION:" + esc_ics(CAL_WHERE), "DESCRIPTION:" + esc_ics(CAL_NOTE),
+        "URL:https://happilyeverbolinger.com",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc_ics(CAL_TITLE) + " is tomorrow", "TRIGGER:-P1D", "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR", ""])
+    return Response(ics, mimetype="text/calendar", headers={"Content-Disposition": "inline; filename=Chris-and-Tori-Wedding.ics"})
+
+
 def invitation_email(inv, people):
     """(subject, text, html) for the guest's RSVP confirmation."""
     coming = any(p["status"] == "yes" for p in people)
-    title = "We can't wait to see you there!" if coming else "You will be missed. Thank you for letting us know!"
+    title = "We're excited to celebrate with you!" if coming else "You will be missed. Thank you for letting us know!"
     lines = ([SITE["date_text"], "Pomme, 175 King of Prussia Rd, Radnor, PA", "5:00 pm guest arrival · 5:30 pm ceremony", ""]
              if coming else [""]) + ["Your RSVP:"] + _people_lines(people)
     note = inv.get("dietary_note", "") or ""
     if note:
         lines.append(note)
     if coming:
-        lines += ["", f"Room block at The Radnor Hotel: {HOTEL_URL}"]
+        lines += ["", f"Add it to Google Calendar: {GCAL_URL}", f"Add it to Apple or Outlook Calendar: {abs_url('/wedding.ics')}",
+                  "", f"Room block at The Radnor Hotel: {HOTEL_URL}"]
     change = f"Need to change something? Search your name again at {abs_url('/rsvp')} before {deadline_text()}."
     return ("Your RSVP for Christopher & Victoria's wedding",
             title + "\n\n" + "\n".join(lines) + "\n\n" + change, _guest_html(coming, people, note))
