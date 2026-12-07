@@ -336,8 +336,8 @@ def _guest_html(coming, people, note="", updated=False):
   <div style="margin-top:8px;font:15px/1.5 {serif}"><a href="{abs_url('/map')}" style="color:{E};text-decoration:underline;text-decoration-color:#d9b46a;text-underline-offset:3px">175 King of Prussia Rd, Radnor, PA 19087</a></div>
   <div style="margin-top:18px;font:600 10.5px/1 {sans};letter-spacing:.26em;color:{G}">SAVE THE DATE</div>
   <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:10px auto 0"><tr>
-    <td style="padding:0 5px"><a href="{escape(GCAL_URL)}" style="display:inline-block;border:1px solid {G};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.06em;padding:11px 16px;border-radius:999px">&#128197; Google Calendar</a></td>
-    <td style="padding:0 5px"><a href="{abs_url('/wedding.ics')}" style="display:inline-block;border:1px solid {G};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.06em;padding:11px 16px;border-radius:999px">&#128467; Apple / Outlook</a></td>
+    <td style="padding:0 3px"><a href="{escape(GCAL_URL)}" style="display:inline-block;border:1px solid {G};color:{E};text-decoration:none;font:600 11.5px/1 {sans};letter-spacing:.02em;padding:10px 11px;border-radius:999px;white-space:nowrap">&#128197; Google Calendar</a></td>
+    <td style="padding:0 3px"><a href="{abs_url('/wedding.ics')}" style="display:inline-block;border:1px solid {G};color:{E};text-decoration:none;font:600 11.5px/1 {sans};letter-spacing:.02em;padding:10px 11px;border-radius:999px;white-space:nowrap">&#128467; Apple / Outlook</a></td>
   </tr></table>
 </td></tr>"""
     hotel = ""
@@ -352,6 +352,7 @@ def _guest_html(coming, people, note="", updated=False):
     rsvp = abs_url("/rsvp")
     iid = next((p.get("invitation_id") for p in people if p.get("invitation_id")), None) if people and hasattr(people[0], "get") else None
     change = abs_url(f"/invitation/{iid}") if iid else rsvp  # straight to their invitation; they confirm with a texted code
+    change_meal = abs_url(f"/invitation/{iid}?go=entree") if iid else rsvp
     return f"""<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"></head>
 <body style="margin:0;padding:0;background:#f4efe3">
@@ -372,7 +373,10 @@ def _guest_html(coming, people, note="", updated=False):
   </td></tr></table>
 </td></tr>{hotel}
 <tr><td align="center" style="padding:26px 32px 30px;font:14px/1.6 {serif};color:{SOFT}">
-  <a href="{change}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.16em;padding:14px 26px;border-radius:999px">CHANGE YOUR RSVP</a>
+  <table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr>
+    <td align="center" style="padding:0 5px 8px"><a href="{change}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 0;width:220px;text-align:center;border-radius:999px;white-space:nowrap">CHANGE YOUR RSVP</a></td></tr>
+    {f'<tr><td align="center" style="padding:0 5px 8px"><a href="{change_meal}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 0;width:220px;text-align:center;border-radius:999px;white-space:nowrap">CHANGE YOUR ENTR&Eacute;E</a></td></tr>' if coming else ''}
+  </table>
   <div style="margin-top:9px;font:12px/1.5 {sans};color:{SOFT};letter-spacing:.02em">Changes accepted until {escape(deadline_text())}</div>
 </td></tr>
 <tr><td align="center" style="background:#f6efdf;border-top:1px solid #e9dcbc;padding:16px 24px;font:12px/1.5 {sans};letter-spacing:.06em;color:{SOFT}">
@@ -421,6 +425,8 @@ def invitation_email(inv, people, updated=False):
                   "", f"Room block at The Radnor Hotel: {HOTEL_URL}"]
     iid = inv.get("id") or next((p.get("invitation_id") for p in people if hasattr(p, "get") and p.get("invitation_id")), None)
     change = f"Change your RSVP: {abs_url(f'/invitation/{iid}') if iid else abs_url('/rsvp')} (changes accepted until {deadline_text()})."
+    if coming:
+        change += f"\nChange your entrée: {abs_url(f'/invitation/{iid}?go=entree') if iid else abs_url('/rsvp')}"
     lead = "UPDATED RSVP: this replaces your earlier reply.\n\n" if updated else ""
     return (("Your updated RSVP" if updated else "Your RSVP") + " for Christopher & Victoria's wedding",
             lead + title + "\n\n" + "\n".join(lines) + "\n\n" + change, _guest_html(coming, people, note, updated))
@@ -543,9 +549,11 @@ def old_verify(gid):
 @app.get("/invitation/<int:iid>")
 def invitation(iid):
     inv = inv_by_id(iid) or abort(404)
+    if request.args.get("go") == "entree":  # from the email's "Change your entrée" button
+        session["after_verify"] = "entree"
     people = inv_people(iid)
     return render_template("verify.html", inv=inv, people=people, names=first_names(people),
-                           masked=sv.mask_phone(inv["phone"]), open=rsvp_open())
+                           masked=sv.mask_phone(inv["phone"]), open=rsvp_open(), entree=request.args.get("go") == "entree")
 
 
 def _code_key(iid):
@@ -592,6 +600,8 @@ def invitation_check(iid):
     session["inv_id"] = iid
     session["inv_until"] = time.time() + 3600
     nxt = session.pop("after_verify", "")
+    if nxt == "entree":
+        return jsonify(ok=True, next=url_for("rsvp") + "#whoComing")
     return jsonify(ok=True, next=nxt if nxt.startswith("/registry") else url_for("rsvp"))
 
 

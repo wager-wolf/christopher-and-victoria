@@ -15,7 +15,7 @@
       {% if inv.responded_at %}<p class="note">You replied before. Change anything below and send it again.</p>{% endif %}
       {% for e in errors %}<p class="err">{{ e }}</p>{% endfor %}
 
-      <fieldset class="field">
+      <fieldset class="field" id="whoComing" style="scroll-margin-top:90px">
         <legend>Who's coming?</legend>
         <div class="people">
         {% for p in people %}
