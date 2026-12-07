@@ -640,7 +640,6 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
     <button class="ix-open" type="button">Tap to open</button>
     <p class="ix-g-note">&#9835; best with sound on</p>
   </div>
-  <button class="ix-skip" type="button">Skip intro</button>
 </div>
 
 <nav><div class="in">
@@ -825,7 +824,6 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
   box.classList.add("gated");
   const skip = () => finish(true);
   box.querySelector(".ix-open").addEventListener("click", e => { e.stopPropagation(); open(); });
-  box.querySelector(".ix-skip").addEventListener("click", e => { e.stopPropagation(); skip(); });
   box.addEventListener("click", () => { if (box.classList.contains("go")) skip(); else open(); });
   addEventListener("keydown", e => {
     if (ended) return;
