@@ -136,7 +136,7 @@ def check_csrf():
             abort(400, "Your session expired. Please go back, refresh the page and try again.")
 
 
-RISKY = {"admin_list_delete", "admin_guest_delete", "admin_upload", "admin_import", "admin_list_save"}
+RISKY = {"admin_list_delete", "admin_guest_delete", "admin_party_remove", "admin_upload", "admin_import", "admin_list_save"}
 
 
 @app.before_request
@@ -1034,6 +1034,33 @@ def admin_guest_delete(gid):
     db.log("admin_delete", f"Removed {full_name(g)}", None, session["admin"])
     flash(f"Removed {full_name(g)}.")
     return redirect(url_for("admin_home"))
+
+
+@app.post("/admin/invitation/<int:iid>/remove")
+@admin_required
+def admin_party_remove(iid):
+    """Remove the chosen people from a party (everyone chosen = the whole party goes)."""
+    inv = db.query("SELECT * FROM invitations WHERE id = ?", (iid,), one=True) or abort(404)
+    members = db.query("SELECT * FROM guests WHERE invitation_id = ?", (iid,))
+    want = {int(x) for x in request.form.getlist("gid") if x.isdigit()}
+    gone = [m for m in members if m["id"] in want]
+    if not gone:
+        flash("Pick at least one person to remove.")
+        return redirect(request.referrer or url_for("admin_home"))
+    for m in gone:
+        db.execute("DELETE FROM guests WHERE id = ?", (m["id"],))
+    names = ", ".join(full_name(m) for m in gone)
+    if len(gone) == len(members):
+        db.execute("DELETE FROM invitations WHERE id = ?", (iid,))
+        db.log("admin_delete", f"Removed party: {inv['label']} ({names})", None, session["admin"])
+        flash(f"Removed \u201c{inv['label']}\u201d and everyone on it.")
+        return redirect(url_for("admin_home"))
+    db.log("admin_delete", f"Removed {names} from {inv['label']}", None, session["admin"])
+    flash(f"Removed {names}. The rest of the party is still on the list.")
+    left = [m for m in members if m["id"] not in want]
+    back = request.form.get("back", "")
+    stay = back.isdigit() and any(m["id"] == int(back) for m in left)
+    return redirect(url_for("admin_guest", gid=int(back)) if stay else url_for("admin_guest", gid=left[0]["id"]))
 
 
 def _name_key(first, last):
