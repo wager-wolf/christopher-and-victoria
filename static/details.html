@@ -818,12 +818,12 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
   const SONG_START = 8.5;
   const song = new Audio(); song.crossOrigin = "anonymous"; song.preload = "auto";
   song.src = "https://upload.wikimedia.org/wikipedia/commons/c/c6/Canon_in_D_Major_%28ISRC_USUAN1100301%29.mp3";
-  const start = () => { if (box.classList.contains("go")) return; box.classList.add("go"); timer = setTimeout(() => finish(false), 6000); };
+  const start = () => { if (box.classList.contains("go")) return; box.classList.add("go"); timer = setTimeout(() => finish(false), 350); };
   const open = () => { if (ended || box.classList.contains("go")) return; box.scrollTop = box.scrollLeft = 0; try { music = harp(); } catch (e) {} start(); };
   const img = box.querySelector(".ix-photo");
   img.addEventListener("error", () => finish(true), { once: true });
   box.classList.add("gated");
-  const skip = () => { if (music) music.fade(2); finish(true); };
+  const skip = () => finish(true);
   box.querySelector(".ix-open").addEventListener("click", e => { e.stopPropagation(); open(); });
   box.querySelector(".ix-skip").addEventListener("click", e => { e.stopPropagation(); skip(); });
   box.addEventListener("click", () => { if (box.classList.contains("go")) skip(); else open(); });
@@ -847,7 +847,6 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
       else { const v0 = a.volume, t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / (sec * 1000)); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(step); }; step(); }
       setTimeout(() => { a.pause(); try { ac && ac.close(); } catch (e) {} }, sec * 1000 + 300);
     };
-    setTimeout(() => fade(4.5), 5200);
     return { fade };
   }
 })();
