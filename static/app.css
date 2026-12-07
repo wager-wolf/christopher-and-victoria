@@ -552,3 +552,7 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 .done-h{margin:18px 0 6px;text-align:center;font:500 12px Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#a07a3a}
 .choices.three{display:grid;grid-template-columns:1fr;gap:10px;max-width:360px;margin-left:auto;margin-right:auto}.choices.three .btn{white-space:nowrap}
 @media(max-width:620px){.choices.three{grid-template-columns:1fr}}
+
+@media(max-width:600px){nav .in{flex-wrap:nowrap;justify-content:space-between;gap:10px;padding:10px 14px}nav .mono{display:inline-flex!important;margin-right:0;font-size:19px;gap:8px;white-space:nowrap}nav .mdate{padding-left:8px}nav .links{flex-wrap:nowrap;gap:0 12px}nav .links a{font-size:13px;padding:6px 0;white-space:nowrap}nav .links a.navbtn{padding:5px 13px}nav .lgw{display:none}}
+@media(max-width:350px){nav .mdate{display:none}}
+@media(max-width:520px){.welcome .w2{font-size:min(40px,9.6vw)!important;word-spacing:.08em}}

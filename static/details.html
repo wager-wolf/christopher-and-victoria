@@ -521,6 +521,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 @media(max-width:600px){.reg-copy{text-align:center}.reg-steps{text-align:left;max-width:320px;margin-left:auto;margin-right:auto}.reg-copy .reg-cta{text-align:center}}
 .credit .cr-link{color:inherit;text-decoration:none;border-bottom:1px solid rgba(217,180,106,.45);transition:color .2s,border-color .2s}
 .credit .cr-link:hover{color:#e8c983;border-bottom-color:#e8c983}
+@media(max-width:600px){nav .in{flex-wrap:nowrap;justify-content:space-between;gap:10px;padding:10px 14px}nav .mono{display:inline-flex!important;margin-right:0;font-size:19px;gap:8px;white-space:nowrap}nav .mdate{padding-left:8px}nav .links{flex-wrap:nowrap;gap:0 12px}nav .links a{font-size:13px;padding:6px 0;white-space:nowrap}nav .links a.navbtn{padding:5px 13px}nav .lgw{display:none}}
+@media(max-width:350px){nav .mdate{display:none}}
 /* travel: featured room block + others */
 #travelList{display:block;max-width:760px;margin:0 auto}
 .hotel.featured .btn.book{padding:13px 28px}
@@ -658,7 +660,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
 <nav><div class="in">
   <a class="mono" href="/" id="navMono">Chris &amp; Tori</a>
   <div class="links" id="navLinks">
-    <a href="/">Wedding Details</a><a href="/registry">Registry</a><a class="navbtn" href="/rsvp">RSVP</a>
+    <a href="/"><span class="lgw">Wedding </span>Details</a><a href="/registry">Registry</a><a class="navbtn" href="/rsvp">RSVP</a>
   </div>
 </div></nav>
 

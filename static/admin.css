@@ -578,3 +578,14 @@ aside .card+.card{margin-top:0}
   .fdrop>.chips .chip.on::before{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/13px no-repeat;border-color:var(--green)}
   .fdrop>.chips .chip.on i{color:var(--soft)}
 }
+/* guest rows: the name was picking up the header's account-chip style (pale gray); make it read like a name */
+.grow .who{display:grid!important;flex-direction:column!important;gap:1px;color:var(--ink);font:inherit;white-space:normal;align-items:start}
+.grow .who b{font-weight:500;font-size:15px;color:var(--ink)}
+.grow .who small{display:block}
+@media(max-width:600px){
+  .grow{padding:11px 4px}
+  .grow .what{flex:none}
+  .addrow2 input{height:48px;flex:none;width:100%;box-sizing:border-box}
+  .addrow2 .btn{min-height:46px}
+}
+@media(max-width:600px){#filter.search{width:100%;max-width:none;box-sizing:border-box;flex:1 0 100%}}
