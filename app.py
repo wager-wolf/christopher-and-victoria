@@ -764,12 +764,12 @@ def _analytics():
 @admin_required
 def admin_dashboard():
     ctx = _analytics()
-    notes = _notes(db.query("SELECT * FROM notifications ORDER BY id DESC LIMIT 200"))
+    notes = _notes(db.query("SELECT * FROM notifications ORDER BY id DESC LIMIT 2000"))
     total = (db.query("SELECT COUNT(*) AS n FROM notifications", one=True) or {}).get("n", 0)
     acts = db.query(ADMIN_ACTS + " ORDER BY a.id DESC LIMIT 10")
     acts_total = (db.query("SELECT COUNT(*) AS n FROM (" + ADMIN_ACTS + ") x", one=True) or {}).get("n", 0)
     fresh = [n for n in notes if n["fresh"]]
-    return render_template("admin/dashboard.html", notes=fresh, total=total, acts=acts, acts_total=acts_total,
+    return render_template("admin/dashboard.html", notes=fresh, older=[n for n in notes if not n["fresh"]], total=total, acts=acts, acts_total=acts_total,
                            fresh=len(fresh), **ctx)
 
 

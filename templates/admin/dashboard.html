@@ -40,6 +40,8 @@
         <button class="chip" data-k="decline">Declined</button>
         <button class="chip" data-k="hotel">Hotel</button>
       </div>
+    <label class="nsearch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="nq" placeholder="Search names in all replies" autocomplete="off" aria-label="Search replies by name"></label>
+
     </div>
     {% set empty = '<p><b>No new replies in the last 12 hours.</b></p><p class="muted">New RSVPs show here for 12 hours, highlighted, then move to the full log.</p>' if total else '<p><b>No replies yet.</b></p><p class="muted">Every RSVP lands here the moment it’s sent, with who’s coming, their entrées and the time. Each one stays here for 12 hours, then lives in the full log forever.</p>' %}
     {% include "admin/_notes.html" %}
@@ -100,11 +102,26 @@ const fmt = iso => { const d = new Date(iso); if (isNaN(d)) return iso;
   const abs = d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   return rel ? `${abs} · ${rel}` : abs; };
 document.querySelectorAll("time[data-abs]").forEach(t => t.textContent = fmt(t.dataset.abs));
-const items = [...document.querySelectorAll("#nlist .note")];
+const items = [...document.querySelectorAll("#nlist .note")], q = document.getElementById("nq"),
+  firstEmpty = document.querySelector("#nlist .nempty:not(.nomatch)"), noMatch = document.querySelector("#nlist .nomatch");
+let kind = "";
+const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const apply = () => {
+  const words = norm(q ? q.value : "").split(/\s+/).filter(Boolean);
+  let shown = 0;
+  items.forEach(li => {
+    const text = norm(li.textContent);
+    const ok = (!kind || li.dataset.k === kind) && words.every(w => text.includes(w)) && (words.length || !li.classList.contains("old"));
+    li.hidden = !ok; if (ok) shown++;
+  });
+  if (firstEmpty) firstEmpty.hidden = !!words.length;
+  if (noMatch) noMatch.hidden = !(words.length && !shown);
+};
 document.querySelectorAll(".notes .chip").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".notes .chip").forEach(x => x.classList.toggle("on", x === b));
-  items.forEach(li => li.hidden = !!b.dataset.k && li.dataset.k !== b.dataset.k);
+  kind = b.dataset.k; apply();
 }));
+if (q) q.addEventListener("input", apply);
 }
 </script>
 {% endblock %}
