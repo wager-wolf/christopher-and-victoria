@@ -546,3 +546,4 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 .credit .cr-link:hover{color:#e8c983;border-bottom-color:#e8c983}
 #rsvpForm .opt{letter-spacing:.06em;text-transform:none;font-weight:400;color:var(--soft);font-size:12.5px}
 .bookbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.actions.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.actions.two{grid-template-columns:1fr}}
