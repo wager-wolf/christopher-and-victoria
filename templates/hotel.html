@@ -25,12 +25,13 @@
         <p class="small center"><a href="https://www.google.com/maps/dir/?api=1&amp;origin=The+Radnor+Hotel,+591+E+Lancaster+Ave,+Wayne,+PA+19087&amp;destination=Pomme,+175+King+of+Prussia+Rd,+Radnor,+PA+19087" target="_blank" rel="noopener">Directions from the hotel to Pomme ↗</a></p>
       </section>
 
-      <form method="post" class="choices two">
+      <form method="post" class="choices three">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-        <button class="btn bookbtn" name="hotel" value="yes" id="bookRoom" data-url="{{ hotel_url }}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>Book your room</button>
+        <button class="btn bookbtn" name="hotel" value="yes" id="bookRoom" data-url="{{ hotel_url }}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>Book our hotel block</button>
+        <button class="btn ghost bookbtn" name="hotel" value="other" id="otherHotels" data-url="/#other-hotels">Other hotel options</button>
         <button class="btn ghost" name="hotel" value="no">No thanks, finish</button>
       </form>
-      <p class="small center">"Book your room" opens the hotel's booking page with our group rate in a new tab.</p>
+      <p class="small center">Both hotel buttons open in a new tab, so your RSVP stays right here.</p>
     </article>
   </div>
 </main>
@@ -38,6 +39,6 @@
 {% block scripts %}
 <script>
 // open the hotel's booking page in a new tab right away (still inside the tap, so it isn't blocked), then let the form carry on to the thank-you page
-document.getElementById("bookRoom").addEventListener("click", e => { window.open(e.currentTarget.dataset.url, "_blank", "noopener"); });
+["bookRoom", "otherHotels"].forEach(id => document.getElementById(id).addEventListener("click", e => { window.open(e.currentTarget.dataset.url, "_blank", "noopener"); }));
 </script>
 {% endblock %}

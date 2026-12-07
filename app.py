@@ -679,11 +679,11 @@ def rsvp_hotel():
     if not inv:
         return redirect(url_for("landing"))
     if request.method == "POST":
-        ans = "yes" if request.form.get("hotel") == "yes" else "no"
+        ans = {"yes": "yes", "other": "other"}.get(request.form.get("hotel"), "no")
         db.execute("UPDATE invitations SET hotel = ? WHERE id = ?", (ans, inv["id"]))
-        db.log("hotel", f"{inv['label']} · {'Yes, staying at the hotel' if ans == 'yes' else 'Not staying'}", None, "guest")
+        db.log("hotel", f"{inv['label']} · " + {"yes": "Yes, staying at the hotel", "other": "Looking at other hotels"}.get(ans, "Not staying"), None, "guest")
         try:
-            notify(dict(inv), "hotel", "Booking The Radnor Hotel" if ans == "yes" else "Not staying at the hotel", [], "the guest")
+            notify(dict(inv), "hotel", {"yes": "Booking The Radnor Hotel", "other": "Looking at other hotels"}.get(ans, "Not staying at the hotel"), [], "the guest")
         except Exception as e:
             log.warning("notification failed: %s", e)
         if ans == "yes":
@@ -1209,7 +1209,7 @@ def admin_export():
                     r["email"], label.get(r["status"], r["status"]), meal_name(r["meal"]), r["dietary"], r["song"],
                     r["note"], r["responded_at"] or "", r["responded_by"], r["verified_at"] or "",
                     r["address"] or "", r["city"] or "", r["state"] or "", r["zip"] or "",
-                    sv.pretty_phone(r["inv_phone"] or ""), r["inv_email"] or "", {"yes": "Yes", "no": "No"}.get(r["hotel"] or "", "")]])
+                    sv.pretty_phone(r["inv_phone"] or ""), r["inv_email"] or "", {"yes": "Yes", "no": "No", "other": "Other hotel"}.get(r["hotel"] or "", "")]])
     db.log("export", "Downloaded the guest list", None, session["admin"])
     stamp = datetime.now(TZ).strftime("%Y-%m-%d")
     return Response(out.getvalue(), mimetype="text/csv",
