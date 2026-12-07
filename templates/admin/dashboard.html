@@ -111,7 +111,8 @@ const apply = () => {
   let shown = 0;
   items.forEach(li => {
     const text = norm(li.textContent);
-    const ok = (!kind || li.dataset.k === kind) && words.every(w => text.includes(w)) && (words.length || !li.classList.contains("old"));
+    let ok = (!kind || li.dataset.k === kind) && words.every(w => text.includes(w)) && (words.length || !li.classList.contains("old"));
+    if (ok && !words.length && shown >= 5) ok = false; // the dashboard shows the 5 newest; the full log has the rest
     li.hidden = !ok; if (ok) shown++;
   });
   if (firstEmpty) firstEmpty.hidden = !!words.length;
@@ -122,6 +123,7 @@ document.querySelectorAll(".notes .chip").forEach(b => b.addEventListener("click
   kind = b.dataset.k; apply();
 }));
 if (q) q.addEventListener("input", apply);
+apply();
 }
 </script>
 {% endblock %}
