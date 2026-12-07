@@ -350,6 +350,8 @@ def _guest_html(coming, people, note="", updated=False):
     note_row = f'<tr><td style="padding:8px 0 0;font:italic 14px/1.5 {serif};color:{SOFT}" colspan="2">{escape(note)}</td></tr>' if note else ""
     photo = abs_url("/static/photos/email-couple.jpg")
     rsvp = abs_url("/rsvp")
+    iid = next((p.get("invitation_id") for p in people if p.get("invitation_id")), None) if people and hasattr(people[0], "get") else None
+    change = abs_url(f"/invitation/{iid}") if iid else rsvp  # straight to their invitation; they confirm with a texted code
     return f"""<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"></head>
 <body style="margin:0;padding:0;background:#f4efe3">
@@ -370,7 +372,8 @@ def _guest_html(coming, people, note="", updated=False):
   </td></tr></table>
 </td></tr>{hotel}
 <tr><td align="center" style="padding:26px 32px 30px;font:14px/1.6 {serif};color:{SOFT}">
-  Need to change something? Call or text Chris or Tori<br>before {escape(deadline_text())} and we&rsquo;ll update it for you.
+  <a href="{change}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.16em;padding:14px 26px;border-radius:999px">CHANGE YOUR RSVP</a>
+  <div style="margin-top:9px;font:12px/1.5 {sans};color:{SOFT};letter-spacing:.02em">Changes accepted until {escape(deadline_text())}</div>
 </td></tr>
 <tr><td align="center" style="background:#f6efdf;border-top:1px solid #e9dcbc;padding:16px 24px;font:12px/1.5 {sans};letter-spacing:.06em;color:{SOFT}">
   <a href="{abs_url('/')}" style="color:{G};text-decoration:none">happilyeverbolinger.com</a>
@@ -416,7 +419,8 @@ def invitation_email(inv, people, updated=False):
     if coming:
         lines += ["", f"Add it to Google Calendar: {GCAL_URL}", f"Add it to Apple or Outlook Calendar: {abs_url('/wedding.ics')}",
                   "", f"Room block at The Radnor Hotel: {HOTEL_URL}"]
-    change = f"Need to change something? Call or text Chris or Tori before {deadline_text()} and we'll update it for you."
+    iid = inv.get("id") or next((p.get("invitation_id") for p in people if hasattr(p, "get") and p.get("invitation_id")), None)
+    change = f"Change your RSVP: {abs_url(f'/invitation/{iid}') if iid else abs_url('/rsvp')} (changes accepted until {deadline_text()})."
     lead = "UPDATED RSVP: this replaces your earlier reply.\n\n" if updated else ""
     return (("Your updated RSVP" if updated else "Your RSVP") + " for Christopher & Victoria's wedding",
             lead + title + "\n\n" + "\n".join(lines) + "\n\n" + change, _guest_html(coming, people, note, updated))
