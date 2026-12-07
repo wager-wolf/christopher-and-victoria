@@ -804,6 +804,8 @@ def _notes(rows):
             n["headline"] = hl.split(" · ", 1)[1] if hl.startswith(("New RSVP · ", "Updated RSVP · ")) else hl
         else:
             n["phase"] = ""
+            if n["kind"] == "hotel" and not (n["headline"] or "").startswith("Booking"):
+                n["kind"] = "hotel-no"  # said no to the hotel: kept in the log, left out of the Hotel filter
     for n in rows:
         try:
             n["lines"] = json.loads(n["body"] or "[]")
