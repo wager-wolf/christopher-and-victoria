@@ -27,12 +27,17 @@
 
       <form method="post" class="choices two">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-        <button class="btn" name="hotel" value="yes">Book your room ↗</button>
+        <button class="btn bookbtn" name="hotel" value="yes" id="bookRoom" data-url="{{ hotel_url }}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>Book your room</button>
         <button class="btn ghost" name="hotel" value="no">No thanks, finish</button>
       </form>
-      <p class="small center">"Book your room" opens the hotel's booking page with our group rate.</p>
-      <p class="folio">— 4 —</p>
+      <p class="small center">"Book your room" opens the hotel's booking page with our group rate in a new tab.</p>
     </article>
   </div>
 </main>
+{% endblock %}
+{% block scripts %}
+<script>
+// open the hotel's booking page in a new tab right away (still inside the tap, so it isn't blocked), then let the form carry on to the thank-you page
+document.getElementById("bookRoom").addEventListener("click", e => { window.open(e.currentTarget.dataset.url, "_blank", "noopener"); });
+</script>
 {% endblock %}

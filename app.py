@@ -627,8 +627,7 @@ def rsvp_hotel():
         except Exception as e:
             log.warning("notification failed: %s", e)
         if ans == "yes":
-            session["booked"] = True
-            return redirect(HOTEL_URL)
+            session["booked"] = True  # the booking page opened in a new tab; this tab carries on to the thank-you page
         return redirect(url_for("rsvp_done"))
     return render_template("hotel.html", inv=inv, names=first_names(inv_people(inv["id"])), hotel_url=HOTEL_URL)
 
