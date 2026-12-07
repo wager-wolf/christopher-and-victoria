@@ -915,7 +915,7 @@ def admin_list_delete(iid):
     db.execute("DELETE FROM invitations WHERE id = ?", (iid,))
     db.log("admin_delete", f"Removed invitation: {inv['label']}", None, session["admin"])
     flash(f"Removed \u201c{inv['label']}\u201d and everyone on it.")
-    return redirect(url_for("admin_list"))
+    return redirect(url_for("admin_home") if request.form.get("next") == "guests" else url_for("admin_list"))
 
 
 @app.route("/admin/guest/new", methods=["GET", "POST"])
@@ -993,7 +993,7 @@ def admin_guest(gid=None):
                 sid = db.execute("INSERT INTO guests (invitation_id, first_name, last_name, status, responded_at, responded_by, updated_at, created_at) "
                                  "VALUES (?,?,?,?,?,?,?,?) RETURNING id",
                                  (inv_id, sf, sl, s_status, s_at, f"{who} (admin)" if s_at else "", db.now_iso(), db.now_iso()))
-                db.log("admin_add", f"Added to the party of {full_name(saved)}" + (" (plus-one)" if plus else ""), sid, who)
+                db.log("admin_add", f"to the party of {full_name(saved)}" + (" (plus-one)" if plus else ""), sid, who)
                 added.append((sf, sl, plus))
             if added and auto_label:
                 a_first, a_last = form["first_name"], form["last_name"]

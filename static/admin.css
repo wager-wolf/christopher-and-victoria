@@ -508,3 +508,9 @@ aside .card+.card{margin-top:0}
 .nsearch:focus-within{border-color:#b9975a;box-shadow:0 0 0 3px rgba(185,151,90,.15)}
 .nsearch input{flex:1;border:0;outline:0;background:none;padding:10px 0;font:inherit;font-size:14px;color:var(--ink);min-width:0}
 .note.old{opacity:.92}
+.rmcard form{display:grid;gap:6px;justify-items:start}
+.rmcard form+form{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.rmcard .btn.danger{background:var(--no)!important;border-color:var(--no)!important;color:#fff!important}
+.rmcard .btn.danger.ghosty{background:#fff!important;color:var(--no)!important}
+.rmcard .btn.danger.ghosty:hover{background:var(--no)!important;color:#fff!important}
+.rmcard p{margin:0}
