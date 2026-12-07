@@ -312,9 +312,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 /* phones + tablets: same "page floats over the photo" effect. iPhones ignore background-attachment:fixed, so the
    photo layer itself is pinned to the screen and each section clips it to its own box */
 @media(max-width:899px) and (prefers-reduced-motion:no-preference){
-  .band.moss,#details,#travel,#photos,.photo-break{clip-path:inset(0);-webkit-clip-path:inset(0)}
+  .band.moss,#details,#travel,#photos{clip-path:inset(0);-webkit-clip-path:inset(0)}
   .band.moss::before,#details::before,#travel::before,#photos::before{position:fixed;inset:0;height:100lvh;filter:none!important;-webkit-mask-image:none;mask-image:none}
-  .pb-img{position:fixed;inset:0;height:100lvh}
+  /* the engagement banner shows the whole photo on phones (pinning it zooms in too far to see us) */
+  .photo-break{min-height:0;aspect-ratio:1800/1500;place-items:end center;padding-bottom:9%}
+  .pb-img{background-position:center!important;background-size:cover!important}
   /* soft fade where each photo section meets the next (desktop does this with a mask) */
   .band.moss::after,#details::after,#travel::after,#photos::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
     background:linear-gradient(180deg,#26402f 0,rgba(38,64,47,0) 90px,rgba(38,64,47,0) calc(100% - 90px),#26402f 100%)}
