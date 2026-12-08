@@ -1,5 +1,5 @@
 <div class="gift{{ ' mine' if it.mine }}{{ ' flash' if claim == it.id }}" id="gift{{ it.id }}">
-  <div class="gpic"><span class="ph" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="18" width="34" height="23" rx="2"/><path d="M5 12h38v6H5zM24 12v29M24 12c-3-6-12-7-12-2s9 2 12 2zm0 0c3-6 12-7 12-2s-9 2-12 2z"/></svg></span>{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}</div>
+  <div class="gpic">{% if not it.mine %}<span class="gcheck" aria-hidden="true"></span>{% endif %}<span class="ph" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="18" width="34" height="23" rx="2"/><path d="M5 12h38v6H5zM24 12v29M24 12c-3-6-12-7-12-2s9 2 12 2zm0 0c3-6 12-7 12-2s-9 2-12 2z"/></svg></span>{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}</div>
   {% if it.mine %}<span class="gtag">You're getting this</span>{% endif %}
   {% if it.price %}<b class="gprice">{{ it.price }}</b>{% endif %}
   <span class="gname">{{ it.title }}</span>
@@ -10,7 +10,7 @@
     {% if it.mine %}
       {% if it.url %}<a class="gbuy" href="{{ it.url }}" target="_blank" rel="noopener">Buy gift</a>{% endif %}
     {% else %}
-      <form method="post" action="{{ url_for('registry_claim', iid=it.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="gbuy">I'll get this</button></form>
+      <form method="post" class="gpick" data-id="{{ it.id }}" action="{{ url_for('registry_claim', iid=it.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="gbuy" aria-pressed="false"><span class="gon">✓ Picked</span><span class="goff">I'll get this</span></button></form>
     {% endif %}
     {% if it.url or it.mine %}<details class="gmore"><summary aria-label="More options"><span></span><span></span><span></span></summary>
       <div class="gmenu">

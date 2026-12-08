@@ -13,7 +13,7 @@
       {% with msgs = get_flashed_messages() %}{% for m in msgs %}<p class="flashmsg" role="status">{{ m }}</p>{% endfor %}{% endwith %}
 
       {% if mine %}
-      <h2 class="regh">Gifts You're Bringing</h2>
+      <h2 class="regh" id="yours">Gifts You're Bringing</h2>
       <div class="gifts">
         {% for it in mine %}{% include "_gift.html" %}{% endfor %}
       </div>
@@ -28,14 +28,37 @@
       {% else %}
       <p class="note">Every gift has been claimed. Thank you all so much!</p>
       {% endif %}
-      <p class="small center">When you claim a gift, it comes off the list for everyone else so nobody doubles up. Your name stays private: we won't see who gave what until after the wedding. You'll confirm it's you with a quick text code.{% if g %} Signed in as {{ g.label }}.{% endif %}</p>
+      <p class="small center">Pick as many gifts as you like, then tap Claim at the bottom. When you claim a gift, it comes off the list for everyone else so nobody doubles up. Your name stays private: we won't see who gave what until after the wedding. You'll confirm it's you with a quick text code.{% if g %} Signed in as {{ g.label }}.{% endif %}</p>
     </article>
   </div>
+  <form class="pickbar" id="pickbar" method="post" action="{{ url_for('registry_claim_many') }}" hidden>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <span class="pbcount"><b id="pbn">0</b> <span id="pbw">gifts</span> picked</span>
+    <button type="button" class="pbclear" id="pbclear">Clear</button>
+    <button class="pbgo">Claim <span id="pbn2">0</span></button>
+  </form>
 </main>
 {% endblock %}
 {% block scripts %}
 <script>
-// close any open "…" menu when tapping elsewhere
 document.addEventListener("click", e => document.querySelectorAll("details.gmore[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+// pick as many gifts as you like, then claim them all at once
+(() => {
+  const bar = document.getElementById("pickbar"), picked = new Set({{ pick|tojson }}.map(String));
+  const forms = [...document.querySelectorAll("form.gpick")];
+  const draw = () => {
+    forms.forEach(f => { const on = picked.has(f.dataset.id); f.closest(".gift").classList.toggle("picked", on); f.querySelector("button").setAttribute("aria-pressed", on); });
+    [...picked].forEach(id => { if (!forms.some(f => f.dataset.id === id)) picked.delete(id); });
+    bar.querySelectorAll("input[name=ids]").forEach(i => i.remove());
+    picked.forEach(id => { const i = document.createElement("input"); i.type = "hidden"; i.name = "ids"; i.value = id; bar.appendChild(i); });
+    const n = picked.size; bar.hidden = !n; document.body.classList.toggle("haspick", n > 0);
+    document.getElementById("pbn").textContent = document.getElementById("pbn2").textContent = n;
+    document.getElementById("pbw").textContent = n === 1 ? "gift" : "gifts";
+  };
+  forms.forEach(f => f.addEventListener("submit", e => { e.preventDefault(); const id = f.dataset.id; picked.has(id) ? picked.delete(id) : picked.add(id); draw(); }));
+  document.querySelectorAll(".gift .gpic").forEach(p => { const f = p.closest(".gift").querySelector("form.gpick"); if (f) { p.style.cursor = "pointer"; p.addEventListener("click", () => f.requestSubmit()); } });
+  document.getElementById("pbclear").addEventListener("click", () => { picked.clear(); draw(); });
+  draw();
+})();
 </script>
 {% endblock %}

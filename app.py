@@ -1373,35 +1373,85 @@ def registry():
     g = verified_inv()
     items = registry_items(g["id"] if g else None)
     claim = request.args.get("claim", type=int)
+    pick = _ids(request.args.get("pick", ""))
     return render_template("registry.html", g=g, items=items, mine=[i for i in items if i["mine"]],
-                           open_items=[i for i in items if i["left"] > 0], claim=claim)
+                           open_items=[i for i in items if i["left"] > 0], claim=claim, pick=pick)
+
+
+def _claim_gifts(g, ids):
+    """Claim each gift for this party. Returns (claimed items, titles someone else just took)."""
+    got, gone = [], []
+    first = (inv_people(g["id"]) or [{"id": 0}])[0]["id"]
+    with REG_LOCK:
+        for iid in ids:
+            it = db.query("SELECT * FROM registry_items WHERE id = ?", (iid,), one=True)
+            if not it:
+                continue
+            taken = (db.query("SELECT COALESCE(SUM(qty), 0) AS n FROM registry_claims WHERE item_id = ?", (iid,), one=True) or {}).get("n", 0)
+            if taken >= it["qty"]:
+                gone.append(it["title"])
+                continue
+            db.execute("INSERT INTO registry_claims (item_id, guest_id, invitation_id, qty, created_at) VALUES (?, ?, ?, 1, ?)",
+                       (iid, first, g["id"], db.now_iso()))
+            got.append(it)
+    if not got:
+        return got, gone
+    for it in got:  # who stays private until after the wedding
+        db.log("gift_claimed", f"Someone claimed: {it['title'][:70]}", None, "guest")
+    notify({"id": None, "label": "Someone"}, "gift",
+           "Got a gift from your registry" if len(got) == 1 else f"Got {len(got)} gifts from your registry",
+           [it["title"][:120] for it in got], "the guest")
+    if g.get("email"):
+        subj = f"You're getting: {got[0]['title'][:60]}" if len(got) == 1 else f"You're getting {len(got)} gifts from our registry"
+        txt = "\n\n".join(f"{it['title']}\n{it['price']} at {it['store']}\nBuy it here: {it['url']}" for it in got)
+        lines = []
+        for it in got:
+            lines += [it["title"], f"{it['price']} at {it['store']}".strip()]
+        links = " &middot; ".join(f'<a href="{escape(it["url"])}">Buy {escape(it["title"][:40])}</a>' for it in got if it["url"])
+        sv.send_email(g["email"], subj,
+                      f"Thank you for claiming from our registry!\n\n{txt}\n\nYour name stays private: Chris and Tori won't see who gave what until after the wedding.\n\nChanged your mind? Release a gift at {abs_url('/registry')}",
+                      _html("Thank you!", lines + ["Your name stays private: we won't see who gave what until after the wedding."], links))
+    return got, gone
+
+
+def _claim_flash(got, gone):
+    if gone:
+        flash("Someone just claimed " + ", ".join(t[:50] for t in gone) + ". Please choose another!")
+    if got:
+        what = "It's yours!" if len(got) == 1 else f"All {len(got)} are yours!"
+        flash(f"{what} They're off the list for everyone else, and your name stays private: we won't see who gave what until after the wedding. Use the Buy gift buttons below.")
+
+
+def _ids(raw):
+    return list(dict.fromkeys(int(x) for x in re.findall(r"\d+", raw or "")))[:60]
 
 
 @app.post("/registry/<int:iid>/claim")
 def registry_claim(iid):
-    it = db.query("SELECT * FROM registry_items WHERE id = ?", (iid,), one=True) or abort(404)
+    db.query("SELECT id FROM registry_items WHERE id = ?", (iid,), one=True) or abort(404)
     g = verified_inv()
     if not g:
-        session["after_verify"] = f"/registry?claim={iid}#gift{iid}"
+        session["after_verify"] = f"/registry?pick={iid}"
         flash("Find your name first so we know who's bringing this gift.")
         return redirect(url_for("landing") + "?for=registry")
-    with REG_LOCK:
-        taken = (db.query("SELECT COALESCE(SUM(qty), 0) AS n FROM registry_claims WHERE item_id = ?", (iid,), one=True) or {}).get("n", 0)
-        if taken >= it["qty"]:
-            flash("Someone just claimed that gift. Please choose another!")
-            return redirect(url_for("registry"))
-        first = (inv_people(g["id"]) or [{"id": 0}])[0]["id"]
-        db.execute("INSERT INTO registry_claims (item_id, guest_id, invitation_id, qty, created_at) VALUES (?, ?, ?, 1, ?)",
-                   (iid, first, g["id"], db.now_iso()))
-    db.log("gift_claimed", f"Someone claimed: {it['title'][:70]}", None, "guest")  # who stays private until after the wedding
-    notify({"id": None, "label": "Someone"}, "gift", "Got a gift from your registry", [it["title"][:120]], "the guest")
-    if g.get("email"):
-        link = it["url"]
-        sv.send_email(g["email"], f"You're getting: {it['title'][:60]}",
-                      f"Thank you for claiming a gift from our registry!\n\n{it['title']}\n{it['price']} at {it['store']}\n\nBuy it here: {link}\n\nYour name stays private: Chris and Tori won't see who gave what until after the wedding.\n\nChanged your mind? Release it at {abs_url('/registry')}",
-                      _html("Thank you!", [it["title"], f"{it['price']} at {it['store']}".strip(), "Your name stays private: we won't see who gave what until after the wedding."], f'<a href="{escape(link)}">Buy it here</a>'))
-    flash("It's yours! It's off the list for everyone else, and your name stays private: we won't see who gave what until after the wedding. Use the button below to buy it.")
+    got, gone = _claim_gifts(g, [iid])
+    _claim_flash(got, gone)
     return redirect(url_for("registry") + f"#gift{iid}")
+
+
+@app.post("/registry/claim")
+def registry_claim_many():
+    ids = _ids(",".join(request.form.getlist("ids")))
+    if not ids:
+        return redirect(url_for("registry"))
+    g = verified_inv()
+    if not g:
+        session["after_verify"] = "/registry?pick=" + ",".join(map(str, ids))
+        flash("Find your name first so we know who's bringing these gifts.")
+        return redirect(url_for("landing") + "?for=registry")
+    got, gone = _claim_gifts(g, ids)
+    _claim_flash(got, gone)
+    return redirect(url_for("registry") + "#yours")
 
 
 @app.post("/registry/<int:iid>/release")
