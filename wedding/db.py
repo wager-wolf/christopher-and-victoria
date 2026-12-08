@@ -160,6 +160,18 @@ SCHEMA = [
         created_by TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL
     )""",
+    f"""CREATE TABLE IF NOT EXISTS outside_givers (
+        id {PK},
+        name TEXT NOT NULL,
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        address TEXT NOT NULL DEFAULT '',
+        city TEXT NOT NULL DEFAULT '',
+        state TEXT NOT NULL DEFAULT '',
+        zip TEXT NOT NULL DEFAULT '',
+        verified_at TEXT,
+        created_at TEXT NOT NULL
+    )""",
     f"""CREATE TABLE IF NOT EXISTS imports (
         id {PK},
         payload TEXT NOT NULL,
@@ -181,6 +193,7 @@ MIGRATIONS = [
     "ALTER TABLE invitations ADD COLUMN hotel TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE registry_claims ADD COLUMN invitation_id BIGINT",
     "ALTER TABLE guests ADD COLUMN vegan INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE registry_claims ADD COLUMN giver_id BIGINT",
 ]
 
 

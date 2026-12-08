@@ -526,7 +526,7 @@ def api_search():
         if g["invitation_id"] and g["invitation_id"] not in seen and sv.name_matches(q, g):
             seen.add(g["invitation_id"])
             group = [x for x in guests if x["invitation_id"] == g["invitation_id"]]
-            if all(x["status"] != "pending" for x in group):
+            if request.args.get("all") != "1" and all(x["status"] != "pending" for x in group):
                 replied = True  # parties that have already RSVP'd are hidden from search
                 continue
             out.append({"id": g["invitation_id"], "name": g["label"] or full_name(g),
@@ -754,9 +754,9 @@ def _analytics():
     hotel = db.query("SELECT label, hotel FROM invitations WHERE hotel = 'yes' ORDER BY label")
     diet = [g for g in guests if g["status"] == "yes" and g["dietary"]]
     gifts = db.query("SELECT c.created_at, r.title, r.id AS item_id, g.id AS guest_id, "
-                     "COALESCE(inv.label, g.first_name || ' ' || g.last_name) AS who FROM registry_claims c "
+                     "COALESCE(og.name, inv.label, g.first_name || ' ' || g.last_name) AS who FROM registry_claims c "
                      "JOIN registry_items r ON r.id = c.item_id LEFT JOIN guests g ON g.id = c.guest_id "
-                     "LEFT JOIN invitations inv ON inv.id = c.invitation_id ORDER BY c.id DESC")
+                     "LEFT JOIN invitations inv ON inv.id = c.invitation_id LEFT JOIN outside_givers og ON og.id = c.giver_id ORDER BY c.id DESC")
     if not gifts_revealed():
         for c in gifts:
             c["who"] = "Someone · name shown after the wedding"
@@ -842,9 +842,9 @@ def admin_home():
                     "WHERE a.kind <> 'admin_login' ORDER BY a.id DESC LIMIT 25")
     diet = [g for g in guests if g["status"] == "yes" and g["dietary"]]
     gifts = db.query("SELECT c.created_at, r.title, r.id AS item_id, g.id AS guest_id, "
-                     "COALESCE(inv.label, g.first_name || ' ' || g.last_name) AS who FROM registry_claims c "
+                     "COALESCE(og.name, inv.label, g.first_name || ' ' || g.last_name) AS who FROM registry_claims c "
                      "JOIN registry_items r ON r.id = c.item_id LEFT JOIN guests g ON g.id = c.guest_id "
-                     "LEFT JOIN invitations inv ON inv.id = c.invitation_id ORDER BY c.id DESC")
+                     "LEFT JOIN invitations inv ON inv.id = c.invitation_id LEFT JOIN outside_givers og ON og.id = c.giver_id ORDER BY c.id DESC")
     if not gifts_revealed():
         for c in gifts:
             c["who"] = "Someone · name shown after the wedding"
@@ -1352,14 +1352,34 @@ def _mail_address(inv):
     return "\n".join(x for x in ((inv.get("address") or "").strip(), line2) if x)
 
 
-def registry_items(viewer_inv=None):
+def reg_claimer():
+    """Who is claiming gifts in this browser: a verified guest-list party, or a verified gift-giver
+    who isn't on the guest list. None until they confirm with a texted code."""
+    g = verified_inv()
+    if g:
+        return {"kind": "inv", "id": g["id"], "label": g["label"], "email": g.get("email", "")}
+    gid = session.get("giver_id")
+    if gid and session.get("giver_until", 0) > time.time():
+        o = db.query("SELECT * FROM outside_givers WHERE id = ?", (gid,), one=True)
+        if o:
+            return {"kind": "giver", "id": o["id"], "label": o["name"], "email": o["email"]}
+    return None
+
+
+def _is_mine(c, who):
+    if not who:
+        return False
+    return (c.get("giver_id") == who["id"]) if who["kind"] == "giver" else (c.get("invitation_id") == who["id"] and not c.get("giver_id"))
+
+
+def registry_items(who=None):
     """Items with how many are still available. Fully claimed items are hidden from everyone
-    except the guest(s) who claimed them."""
+    except the person who claimed them."""
     items = db.query("SELECT * FROM registry_items ORDER BY sort, id")
-    claims = db.query("SELECT item_id, guest_id, invitation_id, qty FROM registry_claims")
+    claims = db.query("SELECT item_id, guest_id, invitation_id, giver_id, qty FROM registry_claims")
     out = []
     for it in items:
-        mine = sum(c["qty"] for c in claims if c["item_id"] == it["id"] and viewer_inv and c["invitation_id"] == viewer_inv)
+        mine = sum(c["qty"] for c in claims if c["item_id"] == it["id"] and _is_mine(c, who))
         taken = sum(c["qty"] for c in claims if c["item_id"] == it["id"])
         it["left"] = max(it["qty"] - taken, 0)
         it["mine"] = mine
@@ -1370,18 +1390,51 @@ def registry_items(viewer_inv=None):
 
 @app.get("/registry")
 def registry():
-    g = verified_inv()
-    items = registry_items(g["id"] if g else None)
+    who = reg_claimer()
+    items = registry_items(who)
     claim = request.args.get("claim", type=int)
     pick = _ids(request.args.get("pick", ""))
-    return render_template("registry.html", g=g, items=items, mine=[i for i in items if i["mine"]],
+    return render_template("registry.html", g=who, items=items, mine=[i for i in items if i["mine"]],
                            open_items=[i for i in items if i["left"] > 0], claim=claim, pick=pick)
 
 
-def _claim_gifts(g, ids):
-    """Claim each gift for this party. Returns (claimed items, titles someone else just took)."""
+def _gift_email(name, got):
+    """Thank-you email listing the gifts they claimed, each with a button to buy it."""
+    E, G, INK, SOFT, CREAM = "#1f3a2e", "#b08a46", "#2c3a2f", "#6c6a5a", "#fffdf7"
+    serif, sans = "Georgia,'Times New Roman',serif", "'Helvetica Neue',Helvetica,Arial,sans-serif"
+    rows = ""
+    for it in got:
+        img = (f'<img src="{escape(it["image"])}" width="72" height="72" alt="" style="display:block;width:72px;height:72px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee5d3">'
+               if (it.get("image") or "").startswith("http") else "")
+        meta = " at ".join(x for x in (it.get("price") or "", it.get("store") or "") if x)
+        buy = (f'<a href="{escape(it["url"])}" style="display:inline-block;margin-top:8px;background:{E};color:{CREAM};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.08em;padding:10px 18px;border-radius:999px">BUY GIFT{(" AT " + str(escape(it["store"])).upper()) if it.get("store") else ""}</a>'
+               if it.get("url") else "")
+        rows += (f'<tr><td width="84" valign="top" style="padding:14px 12px 14px 0;border-bottom:1px solid #efe5cf">{img}</td>'
+                 f'<td valign="top" style="padding:14px 0;border-bottom:1px solid #efe5cf"><div style="font:17px/1.35 {serif};color:{INK}">{escape(it["title"])}</div>'
+                 f'<div style="font:14px/1.5 {sans};color:{SOFT}">{escape(meta)}</div>{buy}</td></tr>')
+    first = (name or "").strip()
+    return f"""<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>
+<body style="margin:0;padding:0;background:#f4efe3">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe3"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:{CREAM};border:1px solid #e2d4b7;border-radius:16px;overflow:hidden">
+<tr><td align="center" style="padding:30px 28px 6px"><div style="font:600 11px/1 {sans};letter-spacing:.3em;color:{G}">CHRIS &amp; TORI&rsquo;S REGISTRY</div>
+<div style="margin-top:14px;font:italic 30px/1.2 {serif};color:{E}">Thank you{(", " + str(escape(first))) if first else ""}!</div>
+<div style="margin-top:10px;font:16px/1.55 {serif};color:{INK}">{"This gift is" if len(got) == 1 else "These gifts are"} set aside for you, so nobody else will buy {"it" if len(got) == 1 else "them"}. Use the {"button" if len(got) == 1 else "buttons"} below to buy {"it" if len(got) == 1 else "them"}.</div></td></tr>
+<tr><td style="padding:10px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table></td></tr>
+<tr><td align="center" style="padding:22px 28px 6px;font:italic 14px/1.6 {serif};color:{SOFT}">Your name stays private: we won&rsquo;t see who gave what until after the wedding.</td></tr>
+<tr><td align="center" style="padding:14px 28px 30px"><a href="{abs_url('/registry')}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 26px;border-radius:999px">VIEW OUR REGISTRY</a>
+<div style="margin-top:10px;font:12px/1.5 {sans};color:{SOFT}">Changed your mind? You can release a gift from the registry page.</div></td></tr>
+<tr><td align="center" style="background:#f6efdf;border-top:1px solid #e9dcbc;padding:16px 24px;font:12px/1.5 {sans};letter-spacing:.06em"><a href="{abs_url('/')}" style="color:{G};text-decoration:none">happilyeverbolinger.com</a></td></tr>
+</table></td></tr></table></body></html>"""
+
+
+def _claim_gifts(who, ids):
+    """Claim each gift for this person. Returns (claimed items, titles someone else just took)."""
     got, gone = [], []
-    first = (inv_people(g["id"]) or [{"id": 0}])[0]["id"]
+    if who["kind"] == "inv":
+        guest_id, inv_id, giver_id = (inv_people(who["id"]) or [{"id": 0}])[0]["id"], who["id"], None
+    else:
+        guest_id, inv_id, giver_id = 0, None, who["id"]
     with REG_LOCK:
         for iid in ids:
             it = db.query("SELECT * FROM registry_items WHERE id = ?", (iid,), one=True)
@@ -1391,8 +1444,8 @@ def _claim_gifts(g, ids):
             if taken >= it["qty"]:
                 gone.append(it["title"])
                 continue
-            db.execute("INSERT INTO registry_claims (item_id, guest_id, invitation_id, qty, created_at) VALUES (?, ?, ?, 1, ?)",
-                       (iid, first, g["id"], db.now_iso()))
+            db.execute("INSERT INTO registry_claims (item_id, guest_id, invitation_id, giver_id, qty, created_at) VALUES (?, ?, ?, ?, 1, ?)",
+                       (iid, guest_id, inv_id, giver_id, db.now_iso()))
             got.append(it)
     if not got:
         return got, gone
@@ -1401,42 +1454,32 @@ def _claim_gifts(g, ids):
     notify({"id": None, "label": "Someone"}, "gift",
            "Got a gift from your registry" if len(got) == 1 else f"Got {len(got)} gifts from your registry",
            [it["title"][:120] for it in got], "the guest")
-    if g.get("email"):
-        subj = f"You're getting: {got[0]['title'][:60]}" if len(got) == 1 else f"You're getting {len(got)} gifts from our registry"
+    if who.get("email"):
+        subj = f"Your gift for Chris & Tori: {got[0]['title'][:50]}" if len(got) == 1 else f"Your {len(got)} gifts for Chris & Tori"
         txt = "\n\n".join(f"{it['title']}\n{it['price']} at {it['store']}\nBuy it here: {it['url']}" for it in got)
-        lines = []
-        for it in got:
-            lines += [it["title"], f"{it['price']} at {it['store']}".strip()]
-        links = " &middot; ".join(f'<a href="{escape(it["url"])}">Buy {escape(it["title"][:40])}</a>' for it in got if it["url"])
-        sv.send_email(g["email"], subj,
-                      f"Thank you for claiming from our registry!\n\n{txt}\n\nYour name stays private: Chris and Tori won't see who gave what until after the wedding.\n\nChanged your mind? Release a gift at {abs_url('/registry')}",
-                      _html("Thank you!", lines + ["Your name stays private: we won't see who gave what until after the wedding."], links))
+        sv.send_email(who["email"], subj,
+                      f"Thank you for choosing a gift from our registry!\n\n{txt}\n\nYour name stays private: Chris and Tori won't see who gave what until after the wedding.\n\nView the registry: {abs_url('/registry')}",
+                      _gift_email(who["label"], got))
     return got, gone
-
-
-def _claim_flash(got, gone):
-    if gone:
-        flash("Someone just claimed " + ", ".join(t[:50] for t in gone) + ". Please choose another!")
-    if got:
-        what = "It's yours!" if len(got) == 1 else f"All {len(got)} are yours!"
-        flash(f"{what} They're off the list for everyone else, and your name stays private: we won't see who gave what until after the wedding. Use the Buy gift buttons below.")
 
 
 def _ids(raw):
     return list(dict.fromkeys(int(x) for x in re.findall(r"\d+", raw or "")))[:60]
 
 
+def _claim_and_thank(who, ids):
+    got, gone = _claim_gifts(who, ids)
+    session["reg_last"] = {"got": [it["id"] for it in got], "gone": gone[:10]}
+    return redirect(url_for("registry_thanks"))
+
+
 @app.post("/registry/<int:iid>/claim")
 def registry_claim(iid):
     db.query("SELECT id FROM registry_items WHERE id = ?", (iid,), one=True) or abort(404)
-    g = verified_inv()
-    if not g:
-        session["after_verify"] = f"/registry?pick={iid}"
-        flash("Find your name first so we know who's bringing this gift.")
-        return redirect(url_for("landing") + "?for=registry")
-    got, gone = _claim_gifts(g, [iid])
-    _claim_flash(got, gone)
-    return redirect(url_for("registry") + f"#gift{iid}")
+    who = reg_claimer()
+    if not who:
+        return redirect(url_for("registry_checkout", pick=str(iid)))
+    return _claim_and_thank(who, [iid])
 
 
 @app.post("/registry/claim")
@@ -1444,20 +1487,117 @@ def registry_claim_many():
     ids = _ids(",".join(request.form.getlist("ids")))
     if not ids:
         return redirect(url_for("registry"))
-    g = verified_inv()
-    if not g:
-        session["after_verify"] = "/registry?pick=" + ",".join(map(str, ids))
-        flash("Find your name first so we know who's bringing these gifts.")
-        return redirect(url_for("landing") + "?for=registry")
-    got, gone = _claim_gifts(g, ids)
-    _claim_flash(got, gone)
-    return redirect(url_for("registry") + "#yours")
+    who = reg_claimer()
+    if not who:
+        return redirect(url_for("registry_checkout", pick=",".join(map(str, ids))))
+    return _claim_and_thank(who, ids)
+
+
+@app.get("/registry/checkout")
+def registry_checkout():
+    ids = _ids(request.args.get("pick", ""))
+    items = [it for it in registry_items() if it["id"] in ids and it["left"] > 0]
+    if not items:
+        flash("Those gifts were just claimed by someone else. Please pick again!" if ids else "Pick a gift first.")
+        return redirect(url_for("registry"))
+    return render_template("reg_checkout.html", items=items, ids=",".join(str(it["id"]) for it in items))
+
+
+def _giver_code_key(phone):
+    return {"id": -(20_000_000_000 + int(re.sub(r"\D", "", phone)[-10:] or 0))}
+
+
+@app.post("/registry/checkout/send")
+def registry_checkout_send():
+    f = request.form
+    mode = f.get("mode")
+    email = f.get("email", "").strip()[:200]
+    phone = sv.normalize_phone(f.get("phone", ""))
+    addr = {k: f.get(k, "").strip()[:200] for k in ("address", "city", "state", "zip")}
+    if mode == "guest":
+        inv = inv_by_id(f.get("inv", type=int) or 0)
+        if not inv:
+            return jsonify(ok=False, error="Please look up your name and choose it from the list."), 400
+        name = inv["label"]
+    elif mode == "other":
+        name = re.sub(r"\s+", " ", f.get("name", "")).strip()[:120]
+        if len(name) < 2:
+            return jsonify(ok=False, error="Please enter your name."), 400
+        inv = None
+    else:
+        return jsonify(ok=False, error="Please choose one of the two options above."), 400
+    if not phone:
+        return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        return jsonify(ok=False, error="Please enter a valid email so we can send you the gift links."), 400
+    if not (addr["address"] and addr["city"] and addr["state"] and addr["zip"]):
+        return jsonify(ok=False, error="Please enter your full mailing address so we can send a thank-you note."), 400
+    key = _code_key(inv["id"]) if inv else _giver_code_key(phone)
+    if not (sv.allow(f"sms:reg{key['id']}", 5, 3600) and sv.allow(f"smsip:{client_ip()}", 15, 3600)):
+        return jsonify(ok=False, error="Too many codes sent. Please wait a bit and try again."), 429
+    ok, dev_code = sv.send_code(key, phone)
+    if not ok:
+        return jsonify(ok=False, error="We couldn't send a text to that number. Check it and try again."), 502
+    session["reg_pending"] = {"mode": mode, "inv": inv["id"] if inv else None, "name": name, "phone": phone,
+                              "email": email, "key": key["id"], "ids": _ids(f.get("ids", "")), **addr}
+    db.log("code_sent", f"Registry · {name}", None, "guest")
+    return jsonify(ok=True, masked=sv.mask_phone(phone), dev_code=dev_code)
+
+
+@app.post("/registry/checkout/check")
+def registry_checkout_check():
+    p = session.get("reg_pending") or {}
+    if not p:
+        return jsonify(ok=False, error="Please request a code first."), 400
+    if not sv.allow(f"check:reg{p['key']}", 10, 900):
+        return jsonify(ok=False, error="Too many tries. Please request a new code in a few minutes."), 429
+    if not sv.check_code({"id": p["key"]}, request.form.get("code", ""), p["phone"]):
+        return jsonify(ok=False, error="That code didn't match. Check the text and try again."), 400
+    now = db.now_iso()
+    if p["mode"] == "guest":
+        iid = p["inv"]
+        db.execute("UPDATE invitations SET phone = ?, email = ?, address = ?, city = ?, state = ?, zip = ?, verified_at = ? WHERE id = ?",
+                   (p["phone"], p["email"], p["address"], p["city"], p["state"], p["zip"], now, iid))
+        db.log("verified", f"{p['name']} (registry)", None, "guest")
+        session["inv_id"], session["inv_until"] = iid, time.time() + 3600
+        who = reg_claimer()
+    else:
+        old = db.query("SELECT id FROM outside_givers WHERE phone = ? ORDER BY id DESC", (p["phone"],), one=True)
+        vals = (p["name"], p["email"], p["address"], p["city"], p["state"], p["zip"], now)
+        if old:
+            db.execute("UPDATE outside_givers SET name = ?, email = ?, address = ?, city = ?, state = ?, zip = ?, verified_at = ? WHERE id = ?", vals + (old["id"],))
+            gid = old["id"]
+        else:
+            db.execute("INSERT INTO outside_givers (name, email, address, city, state, zip, verified_at, phone, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                       vals + (p["phone"], now))
+            gid = db.query("SELECT id FROM outside_givers WHERE phone = ? ORDER BY id DESC", (p["phone"],), one=True)["id"]
+        db.log("verified", "A gift-giver not on the guest list (registry)", None, "guest")
+        session["giver_id"], session["giver_until"] = gid, time.time() + 3600
+        who = reg_claimer()
+    session.pop("reg_pending", None)
+    got, gone = _claim_gifts(who, p.get("ids") or [])
+    session["reg_last"] = {"got": [it["id"] for it in got], "gone": gone[:10]}
+    return jsonify(ok=True, next=url_for("registry_thanks"))
+
+
+@app.get("/registry/thanks")
+def registry_thanks():
+    who = reg_claimer()
+    last = session.get("reg_last") or {}
+    if not who or not last:
+        return redirect(url_for("registry"))
+    items = {it["id"]: it for it in db.query("SELECT * FROM registry_items")}
+    got = [items[i] for i in last.get("got", []) if i in items]
+    return render_template("reg_thanks.html", who=who, got=got, gone=last.get("gone", []))
 
 
 @app.post("/registry/<int:iid>/release")
 def registry_release(iid):
-    g = verified_inv() or abort(403)
-    db.execute("DELETE FROM registry_claims WHERE item_id = ? AND invitation_id = ?", (iid, g["id"]))
+    who = reg_claimer() or abort(403)
+    if who["kind"] == "giver":
+        db.execute("DELETE FROM registry_claims WHERE item_id = ? AND giver_id = ?", (iid, who["id"]))
+    else:
+        db.execute("DELETE FROM registry_claims WHERE item_id = ? AND invitation_id = ? AND giver_id IS NULL", (iid, who["id"]))
     db.log("gift_released", "Someone released a gift", None, "guest")
     flash("Released. Someone else can claim it now.")
     return redirect(url_for("registry"))
@@ -1533,9 +1673,11 @@ def admin_registry():
             flash("Removed from your thank-you list.")
             return redirect(url_for("admin_registry") + "#thanks")
     items = db.query("SELECT * FROM registry_items ORDER BY sort, id")
-    claims = db.query("SELECT c.*, COALESCE(i.label, g.first_name || ' ' || g.last_name) AS who, "
-                      "i.address, i.city, i.state, i.zip FROM registry_claims c "
-                      "LEFT JOIN invitations i ON i.id = c.invitation_id LEFT JOIN guests g ON g.id = c.guest_id ORDER BY c.id")
+    claims = db.query("SELECT c.*, COALESCE(og.name, i.label, g.first_name || ' ' || g.last_name) AS who, "
+                      "COALESCE(og.address, i.address) AS address, COALESCE(og.city, i.city) AS city, "
+                      "COALESCE(og.state, i.state) AS state, COALESCE(og.zip, i.zip) AS zip FROM registry_claims c "
+                      "LEFT JOIN invitations i ON i.id = c.invitation_id LEFT JOIN guests g ON g.id = c.guest_id "
+                      "LEFT JOIN outside_givers og ON og.id = c.giver_id ORDER BY c.id")
     shown = gifts_revealed()
     for c in claims:
         c["mail"] = _mail_address(c) if shown else ""

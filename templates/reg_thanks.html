@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Thank You · BOLINGER-PERKO WEDDING June 11th 2027{% endblock %}
+{% block bodyclass %}guided{% endblock %}
+{% block content %}
+<main class="stage ffz regstage">
+  {% include "_stage.html" %}
+  <div class="panel">
+    <article class="page regpage rc">
+      <h1 class="script">Thank You!</h1>
+      <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+      {% if gone %}<p class="flashmsg" role="status">Someone else just claimed {{ gone|join(', ') }}, so {{ 'it is' if gone|length == 1 else 'they are' }} not on your list.</p>{% endif %}
+      {% if got %}
+      <p class="rc-lead center">{{ 'This gift is' if got|length == 1 else 'These ' ~ got|length ~ ' gifts are' }} set aside for you, so nobody else will buy {{ 'it' if got|length == 1 else 'them' }}.{% if who.email %} We emailed the links to <b>{{ who.email }}</b>.{% endif %}</p>
+      <ul class="rc-gifts rc-buy">
+        {% for it in got %}
+        <li><span class="rc-th">{% if it.image %}<img src="{{ it.image }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}</span>
+          <span class="rc-t"><b>{{ it.title }}</b><small>{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}</small>
+          {% if it.url %}<a class="gbuy" href="{{ it.url }}" target="_blank" rel="noopener">Buy gift{{ ' at ' ~ it.store if it.store }}</a>{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="rc-lead center">Those gifts were claimed by someone else a moment ago. Please pick again!</p>
+      {% endif %}
+      <p class="rc-small rc-priv">Your name stays private: we won't see who gave what until after the wedding.</p>
+      <div class="rc-btns">
+        <a class="rc-ghost" href="{{ url_for('registry') }}">Back to Registry</a>
+        <a class="rc-ghost" href="/">Wedding Details</a>
+      </div>
+    </article>
+  </div>
+</main>
+{% endblock %}

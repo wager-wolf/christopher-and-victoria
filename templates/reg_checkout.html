@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Claim Your Gifts · BOLINGER-PERKO WEDDING June 11th 2027{% endblock %}
+{% block bodyclass %}guided{% endblock %}
+{% block content %}
+<main class="stage ffz regstage">
+  {% include "_stage.html" %}
+  <div class="panel">
+    <article class="page regpage rc">
+      <h1 class="script">Claim Your Gifts</h1>
+      <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
+
+      <ul class="rc-gifts">
+        {% for it in items %}
+        <li><span class="rc-th">{% if it.image %}<img src="{{ it.image }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}</span>
+          <span class="rc-t"><b>{{ it.title }}</b><small>{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}</small></span></li>
+        {% endfor %}
+      </ul>
+      <p class="rc-edit"><a href="{{ url_for('registry') }}?pick={{ ids }}">Change my picks</a></p>
+
+      <div id="s1">
+        <h2 class="rc-h">Who's giving?</h2>
+        <div class="rc-mode" role="radiogroup" aria-label="Who's giving">
+          <button type="button" role="radio" aria-checked="false" data-mode="guest">I'm on the guest list</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="other">I'm not on the guest list</button>
+        </div>
+
+        <div class="rc-sec" id="mGuest" hidden>
+          <label for="q">Look up your name</label>
+          <input id="q" type="search" placeholder="Your first and last name" autocomplete="name" autocapitalize="words" spellcheck="false">
+          <ul class="rc-results" id="results" aria-live="polite"></ul>
+          <p class="rc-picked" id="picked" hidden></p>
+        </div>
+        <div class="rc-sec" id="mOther" hidden>
+          <label for="name">Your name</label>
+          <input id="name" autocomplete="name" autocapitalize="words" placeholder="First and last name">
+        </div>
+
+        <div class="rc-sec" id="info" hidden>
+          <label for="phone">Mobile number <span class="req">*</span></label>
+          <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(610) 555-0123">
+          <label for="email">Email <span class="req">*</span></label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+          <label for="address">Mailing address <span class="req">*</span></label>
+          <input id="address" autocomplete="address-line1" placeholder="Street address">
+          <div class="rc-row">
+            <input id="city" autocomplete="address-level2" placeholder="City" aria-label="City">
+            <input id="state" autocomplete="address-level1" placeholder="State" aria-label="State" maxlength="20">
+            <input id="zip" autocomplete="postal-code" inputmode="numeric" placeholder="ZIP" aria-label="ZIP code" maxlength="10">
+          </div>
+          <p class="rc-why">We'll text you a code to confirm it's you, and email you the links to buy your gifts. Your address is only for our thank-you note.</p>
+          <button class="gbuy rc-go" id="send" type="button">Text me a code</button>
+          <p class="err" id="err1" role="alert"></p>
+        </div>
+      </div>
+
+      <form id="s2" hidden>
+        <h2 class="rc-h">Enter your code</h2>
+        <p class="rc-lead">We texted a code to <b id="sentTo"></b>.</p>
+        <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••" aria-label="6-digit code">
+        <p class="devcode" id="devcode" hidden></p>
+        <button class="gbuy rc-go" id="check" type="submit">Confirm my gifts</button>
+        <p class="err" id="err2" role="alert"></p>
+        <p class="rc-small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span> · <button type="button" class="link" id="back">Change my details</button></p>
+      </form>
+
+      <p class="rc-small rc-priv">Your name stays private: we won't see who gave what until after the wedding.</p>
+    </article>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+const $ = s => document.querySelector(s), csrf = document.querySelector("meta[name=csrf]").content, ids = {{ ids|tojson }};
+const post = (url, data) => fetch(url, { method: "POST", headers: { "X-CSRF": csrf }, body: new URLSearchParams(data) }).then(r => r.json()).catch(() => ({ ok: false, error: "Connection problem. Please try again." }));
+let mode = "", inv = null, timer, cool;
+
+document.querySelectorAll(".rc-mode button").forEach(b => b.onclick = () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll(".rc-mode button").forEach(x => x.setAttribute("aria-checked", x === b));
+  $("#mGuest").hidden = mode !== "guest"; $("#mOther").hidden = mode !== "other";
+  $("#info").hidden = mode === "guest" && !inv; $("#err1").textContent = "";
+  (mode === "guest" ? (inv ? $("#phone") : $("#q")) : $("#name")).focus();
+});
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const search = async () => {
+  const v = $("#q").value.trim(), ul = $("#results");
+  if (v.length < 3) { ul.innerHTML = ""; return; }
+  const d = await fetch("/api/search?all=1&q=" + encodeURIComponent(v)).then(r => r.json()).catch(() => ({ results: [] }));
+  ul.innerHTML = d.results.length ? d.results.map(r => `<li><button type="button" data-id="${r.id}">${esc(r.name)}</button></li>`).join("")
+    : `<li class="none">${esc(d.error || "We couldn't find that name. Try your last name, or choose “I'm not on the guest list”.")}</li>`;
+  ul.querySelectorAll("button").forEach(b => b.onclick = () => {
+    inv = b.dataset.id; ul.innerHTML = ""; $("#q").closest(".rc-sec").classList.add("chosen");
+    $("#picked").hidden = false; $("#picked").innerHTML = `Giving as <b>${esc(b.textContent)}</b> · <button type="button" class="link" id="unpick">Not you?</button>`;
+    $("#unpick").onclick = () => { inv = null; $("#picked").hidden = true; $("#info").hidden = true; $("#q").value = ""; $("#q").closest(".rc-sec").classList.remove("chosen"); $("#q").focus(); };
+    $("#info").hidden = false; $("#phone").focus();
+  });
+};
+$("#q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(search, 250); });
+
+const cooldown = () => {
+  let n = 30; $("#resend").disabled = true; clearInterval(cool);
+  cool = setInterval(() => { n--; $("#wait").textContent = n > 0 ? `(in ${n}s)` : ""; if (n <= 0) { clearInterval(cool); $("#resend").disabled = false; } }, 1000);
+};
+const send = async (btn, err) => {
+  const v = id => $("#" + id).value.trim();
+  const need = mode === "other" && v("name").length < 2 ? ["name", "Please enter your name."]
+    : v("phone").replace(/\D/g, "").length < 10 ? ["phone", "Please enter your mobile number."]
+    : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email")) ? ["email", "Please enter your email address."]
+    : !v("address") ? ["address", "Please enter your street address."]
+    : !v("city") ? ["city", "Please enter your city."] : !v("state") ? ["state", "Please enter your state."] : !v("zip") ? ["zip", "Please enter your ZIP code."] : null;
+  if (need) { err.textContent = need[1]; $("#" + need[0]).focus(); return; }
+  btn.disabled = true; err.textContent = "";
+  const d = await post("/registry/checkout/send", { mode, inv: inv || "", name: v("name"), phone: v("phone"), email: v("email"),
+    address: v("address"), city: v("city"), state: v("state"), zip: v("zip"), ids });
+  btn.disabled = false;
+  if (!d.ok) { err.textContent = d.error; return; }
+  $("#sentTo").textContent = d.masked; $("#s1").hidden = true; $("#s2").hidden = false; $("#code").focus(); cooldown();
+  if (d.dev_code) { $("#devcode").hidden = false; $("#devcode").textContent = "Test mode: your code is " + d.dev_code; }
+};
+$("#send").onclick = () => send($("#send"), $("#err1"));
+$("#resend").onclick = () => send($("#resend"), $("#err2"));
+$("#back").onclick = () => { $("#s2").hidden = true; $("#s1").hidden = false; };
+$("#s2").onsubmit = async e => {
+  e.preventDefault();
+  const btn = $("#check"); btn.disabled = true; $("#err2").textContent = "";
+  const d = await post("/registry/checkout/check", { code: $("#code").value });
+  if (d.ok) { location.href = d.next; return; }
+  btn.disabled = false; $("#err2").textContent = d.error;
+};
+$("#code").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); if (e.target.value.length === 6) $("#s2").requestSubmit(); });
+}
+</script>
+{% endblock %}
