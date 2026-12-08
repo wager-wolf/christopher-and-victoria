@@ -1421,7 +1421,7 @@ def _gift_email(name, got):
 <div style="margin-top:14px;font:italic 30px/1.2 {serif};color:{E}">Thank you{(", " + str(escape(first))) if first else ""}!</div>
 <div style="margin-top:10px;font:16px/1.55 {serif};color:{INK}">{"This gift is" if len(got) == 1 else "These gifts are"} set aside for you, so nobody else will buy {"it" if len(got) == 1 else "them"}. Use the {"button" if len(got) == 1 else "buttons"} below to buy {"it" if len(got) == 1 else "them"}.</div></td></tr>
 <tr><td style="padding:10px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table></td></tr>
-<tr><td align="center" style="padding:22px 28px 6px;font:italic 14px/1.6 {serif};color:{SOFT}">Your name stays private: we won&rsquo;t see who gave what until after the wedding.</td></tr>
+<tr><td align="center" style="padding:22px 28px 6px;font:italic 14px/1.6 {serif};color:{SOFT}">We won&rsquo;t know who bought what until after the wedding is over.</td></tr>
 <tr><td align="center" style="padding:14px 28px 30px"><a href="{abs_url('/registry')}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 26px;border-radius:999px">VIEW OUR REGISTRY</a>
 <div style="margin-top:10px;font:12px/1.5 {sans};color:{SOFT}">Changed your mind? You can release a gift from the registry page.</div></td></tr>
 <tr><td align="center" style="background:#f6efdf;border-top:1px solid #e9dcbc;padding:16px 24px;font:12px/1.5 {sans};letter-spacing:.06em"><a href="{abs_url('/')}" style="color:{G};text-decoration:none">happilyeverbolinger.com</a></td></tr>
@@ -1458,7 +1458,7 @@ def _claim_gifts(who, ids):
         subj = f"Your gift for Chris & Tori: {got[0]['title'][:50]}" if len(got) == 1 else f"Your {len(got)} gifts for Chris & Tori"
         txt = "\n\n".join(f"{it['title']}\n{it['price']} at {it['store']}\nBuy it here: {it['url']}" for it in got)
         sv.send_email(who["email"], subj,
-                      f"Thank you for choosing a gift from our registry!\n\n{txt}\n\nYour name stays private: Chris and Tori won't see who gave what until after the wedding.\n\nView the registry: {abs_url('/registry')}",
+                      f"Thank you for choosing a gift from our registry!\n\n{txt}\n\nChris and Tori won't know who bought what until after the wedding is over.\n\nView the registry: {abs_url('/registry')}",
                       _gift_email(who["label"], got))
     return got, gone
 
