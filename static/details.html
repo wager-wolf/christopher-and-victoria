@@ -316,8 +316,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
   .band.moss,#details,#travel,#photos{clip-path:inset(0);-webkit-clip-path:inset(0)}
   .band.moss::before,#details::before,#travel::before,#photos::before{position:fixed;inset:0;height:100lvh;filter:none!important;-webkit-mask-image:none;mask-image:none}
   /* the engagement banner shows the whole photo on phones (pinning it zooms in too far to see us) */
-  .photo-break{min-height:0;aspect-ratio:1800/1500;place-items:end center;padding-bottom:9%}
-  .pb-img{background-position:center!important;background-size:cover!important}
+  /* engagement banner: pinned like the others, but in a band through the middle of the screen (not the full height)
+     so it only crops a little at the sides and keeps both of us in frame */
+  .photo-break{min-height:62lvh;clip-path:inset(0);-webkit-clip-path:inset(0);place-items:end center;padding-bottom:9lvh}
+  .pb-img{position:fixed;left:0;right:0;top:19lvh;bottom:auto;height:62lvh;background-position:18% center!important;background-size:cover!important;-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent)}
   /* soft fade where each photo section meets the next (desktop does this with a mask) */
   .band.moss::after,#details::after,#travel::after,#photos::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
     background:linear-gradient(180deg,#26402f 0,rgba(38,64,47,0) 90px,rgba(38,64,47,0) calc(100% - 90px),#26402f 100%)}
@@ -526,6 +528,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .credit .cr-link:hover{color:#e8c983;border-bottom-color:#e8c983}
 @media(max-width:600px){nav .in{flex-wrap:nowrap;justify-content:space-between;gap:10px;padding:10px 14px}nav .mono{display:inline-flex!important;margin-right:0;font-size:19px;gap:8px;white-space:nowrap}nav .mdate{padding-left:8px}nav .links{flex-wrap:nowrap;gap:0 12px}nav .links a{font-size:13px;padding:6px 0;white-space:nowrap}nav .links a.navbtn{padding:5px 13px}nav .lgw{display:none}}
 @media(max-width:350px){nav .mdate{display:none}}
+/* phones: the day counter sits a little higher, clear of the browser bar at the bottom */
+@media(max-width:600px){.count{bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}}
 /* travel: featured room block + others */
 #travelList{display:block;max-width:760px;margin:0 auto}
 .hotel.featured .btn.book{padding:13px 28px}
@@ -959,6 +963,7 @@ document.querySelectorAll(".corner").forEach(s => s.innerHTML = corner);
 /* text */
 if (C.heroPhoto) $("#heroBg").innerHTML = `<img src="${esc(C.heroPhoto)}" alt="">`;
 $("#n1").textContent = C.names.one; $("#n2").textContent = C.names.two; $("#s1").textContent = C.names.last1 || ""; $("#s2").textContent = C.names.last2 || "";
+(() => { const n = document.querySelector("nav"); const set = () => document.documentElement.style.setProperty("--navH", n.offsetHeight + "px"); set(); addEventListener("resize", set); })();
 $("#navMono").innerHTML = `Chris &amp; Tori<span class="mdate">6/11/27</span>`;
 document.title = "BOLINGER-PERKO WEDDING June 11th 2027";
 $("#when").textContent = C.dateText;
