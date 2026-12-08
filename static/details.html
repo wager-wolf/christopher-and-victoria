@@ -318,7 +318,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
   /* the engagement banner shows the whole photo on phones (pinning it zooms in too far to see us) */
   /* engagement banner: pinned like the others, but in a band through the middle of the screen (not the full height)
      so it only crops a little at the sides and keeps both of us in frame */
-  .photo-break{min-height:62lvh;clip-path:inset(0);-webkit-clip-path:inset(0);place-items:end center;padding-bottom:9lvh}
+  .photo-break{min-height:62lvh;clip-path:inset(0);-webkit-clip-path:inset(0);place-items:center;padding:0 16px;text-align:center}
   .pb-img{position:fixed;left:0;right:0;top:19lvh;bottom:auto;height:62lvh;background-position:18% center!important;background-size:cover!important;-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent)}
   /* soft fade where each photo section meets the next (desktop does this with a mask) */
   .band.moss::after,#details::after,#travel::after,#photos::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
