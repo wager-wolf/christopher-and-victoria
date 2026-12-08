@@ -1629,6 +1629,16 @@ def registry_release(iid):
     return redirect(url_for("registry"))
 
 
+@app.post("/admin/registry/order")
+@admin_required
+def admin_registry_order():
+    """Save the order the couple dragged the gifts into; guests see the registry in this order."""
+    ids = [int(x) for x in request.form.get("ids", "").split(",") if x.strip().isdigit()][:500]
+    for n, iid in enumerate(ids, 1):
+        db.execute("UPDATE registry_items SET sort = ? WHERE id = ?", (n, iid), sync=(n == len(ids)))
+    return jsonify(ok=True)
+
+
 @app.route("/admin/registry", methods=["GET", "POST"])
 @admin_required
 def admin_registry():
@@ -1669,7 +1679,7 @@ def admin_registry():
                            "VALUES (?,?,?,?,?,?,?, (SELECT COALESCE(MAX(sort), 0) + 1 FROM registry_items), ?)",
                            vals + (db.now_iso(),))
                 db.log("registry_add", vals[1][:80], None, session["admin"])
-            flash(f"Saved “{vals[1][:60]}”.")
+            flash(f"Saved “{vals[1] if len(vals[1]) <= 90 else vals[1][:88].rstrip() + '…'}”.")
             return redirect(url_for("admin_registry"))
         elif action == "edit":
             draft = db.query("SELECT * FROM registry_items WHERE id = ?", (f.get("id", type=int),), one=True)

@@ -24,7 +24,7 @@
     <a href="{{ url_for('admin_settings') }}" class="{{ 'on' if request.endpoint == 'admin_settings' }}">Settings</a>
   </nav>
   <div class="acct">
-    <a class="sitebtn" href="/" target="_blank" rel="noopener">View site <span aria-hidden="true">↗</span></a>
+    <a class="sitebtn" href="/" target="_blank" rel="noopener">View site</a>
     <form method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="who" title="Sign out {{ admin }}"><i aria-hidden="true">{{ admin[:1] }}</i><span>Sign out</span></button></form>
   </div>
 </div></header>

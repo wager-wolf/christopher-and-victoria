@@ -1,13 +1,14 @@
 {% extends "admin/base.html" %}
 {% block title %}Registry{% endblock %}
+
 {% block content %}
 {% set claimed = items|selectattr('claims')|list|length %}
 <header class="dash-head">
   <div>
     <h1>Registry</h1>
-    <p class="muted">{{ items|length }} {{ 'gift' if items|length == 1 else 'gifts' }} · {{ claimed }} claimed · guests claim gifts at <a href="/registry" target="_blank" rel="noopener">/registry</a> with a text code, and a claimed gift disappears for everyone else.</p>
+    <p class="muted">{{ items|length }} {{ 'gift' if items|length == 1 else 'gifts' }} · {{ claimed }} claimed</p>
   </div>
-  <div class="quick"><a class="btn ghost" href="/registry" target="_blank" rel="noopener">View guest registry ↗</a></div>
+  <div class="quick"><a class="btn ghost" href="/registry" target="_blank" rel="noopener">View guest registry</a></div>
 </header>
 
 {% if draft %}
@@ -49,11 +50,13 @@
 </section>
 {% endif %}
 
-<section class="ggrid">
+{% if items|length > 1 %}<p class="reg-hint muted">Drag gifts to change the order guests see them in. <span id="ordSaved" class="ord-saved" hidden>Order saved</span></p>{% endif %}
+<section class="ggrid" id="ggrid">
   {% for it in items %}
-  <article class="gcard{{ ' gone' if not it.left }}">
-    <div class="gpic">{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy">{% else %}<span>No photo</span>{% endif %}
-      <span class="gav pill {{ 'pending' if it.left else 'yes' }}">{{ ('%d of %d left'|format(it.left, it.qty)) if it.qty > 1 else ('Available' if it.left else 'Claimed') }}</span></div>
+  <article class="gcard{{ ' gone' if not it.left }}" data-id="{{ it.id }}">
+    <div class="gpic">{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy" draggable="false">{% else %}<span>No photo</span>{% endif %}
+      <span class="gav pill {{ 'pending' if it.left else 'yes' }}">{{ ('%d of %d left'|format(it.left, it.qty)) if it.qty > 1 else ('Available' if it.left else 'Claimed') }}</span>
+      {% if items|length > 1 %}<span class="grip" title="Drag to reorder" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>{% endif %}</div>
     <div class="gbody">
       <b class="gtitle" title="{{ it.title }}">{{ it.title }}</b>
       <small class="gmeta">{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}</small>
@@ -67,7 +70,7 @@
     </div>
     <form method="post" class="gfoot"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ it.id }}">
       <button class="glink" name="action" value="edit">Edit</button>
-      {% if it.url %}<a class="glink" href="{{ it.url }}" target="_blank" rel="noopener">View ↗</a>{% endif %}
+      {% if it.url %}<a class="glink" href="{{ it.url }}" target="_blank" rel="noopener">View</a>{% endif %}
       <button class="glink del" name="action" value="delete" data-msg="Remove {{ it.title[:40] }} from the registry?" onclick="return confirm(this.dataset.msg)">Remove</button>
     </form>
   </article>
@@ -105,4 +108,43 @@
     </form>
   </details>
 </section>
+{% endblock %}
+{% block scripts %}
+<script>
+// drag a gift card (mouse or finger) to reorder; the new order saves on drop
+(() => {
+  const grid = document.getElementById("ggrid"); if (!grid) return;
+  const csrf = document.querySelector("input[name=csrf]").value, saved = document.getElementById("ordSaved");
+  let drag = null, start = null, moved = false, timer;
+  const cards = () => [...grid.querySelectorAll(".gcard")];
+  const order = () => cards().map(c => c.dataset.id).join(",");
+  grid.addEventListener("pointerdown", e => {
+    const card = e.target.closest(".gcard");
+    if (!card || e.button > 0 || e.target.closest("button,a,input,form.claim")) return;
+    if (e.pointerType !== "mouse" && !e.target.closest(".grip")) return;  // on phones, drag by the handle so the page still scrolls
+    drag = card; start = order(); moved = false;
+    card.setPointerCapture(e.pointerId);
+  });
+  grid.addEventListener("pointermove", e => {
+    if (!drag) return;
+    if (!moved) { moved = true; drag.classList.add("dragging"); document.body.classList.add("sorting"); }
+    drag.style.pointerEvents = "none";
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest(".gcard");
+    drag.style.pointerEvents = "";
+    if (!over || over === drag) return;
+    const r = over.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2;
+    grid.insertBefore(drag, after ? over.nextSibling : over);
+  });
+  const end = () => {
+    if (!drag) return;
+    drag.classList.remove("dragging"); document.body.classList.remove("sorting"); drag = null;
+    const now = order();
+    if (moved && now !== start) {
+      fetch("{{ url_for('admin_registry_order') }}", { method: "POST", headers: { "X-CSRF": csrf }, body: new URLSearchParams({ ids: now }) })
+        .then(r => r.json()).then(d => { if (d.ok && saved) { saved.hidden = false; clearTimeout(timer); timer = setTimeout(() => saved.hidden = true, 1800); } });
+    }
+  };
+  grid.addEventListener("pointerup", end); grid.addEventListener("pointercancel", end);
+})();
+</script>
 {% endblock %}

@@ -602,3 +602,19 @@ aside .card+.card{margin-top:0}
 .gvform .btn{justify-self:start}
 .gvform input,.gvform textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
 @media(max-width:600px){.gvform{grid-template-columns:1fr}.tytable thead{display:none}.tytable tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid #f0ece2}.tytable td{border:0;padding:2px 4px}.tytable td:nth-child(2),.tytable td:nth-child(3){grid-column:1/-1}}
+/* registry admin: tidier cards + drag to reorder */
+.reg-hint{margin:18px 0 10px;font-size:14px;display:flex;align-items:center;gap:12px}
+.ord-saved{color:var(--yes);font-weight:500}
+.ggrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.gcard{border-radius:14px;cursor:grab;user-select:none;-webkit-user-select:none}
+.gcard .gpic{background:#fff;border-bottom:1px solid #f2eee5;padding:18px}
+.gav{top:12px;left:12px;padding:3px 10px!important}
+.grip{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.92);box-shadow:0 1px 3px rgba(0,0,0,.12);display:grid;grid-template-columns:repeat(2,4px);gap:3px 4px;place-content:center;cursor:grab;touch-action:none;opacity:.75}
+.grip i{width:4px;height:4px;border-radius:50%;background:#7b7a6c}
+.gcard:hover .grip{opacity:1}
+.gcard.dragging{opacity:.55;box-shadow:0 0 0 2px var(--green),0 14px 30px rgba(30,45,35,.18);cursor:grabbing;transform:scale(.98)}
+body.sorting,body.sorting *{cursor:grabbing!important}
+.gbody{padding:14px 16px 8px}
+.gtitle{font-size:15px}
+.gfoot{gap:18px;padding:10px 16px 14px;border-top:1px solid #f2eee5}
+@media(pointer:coarse){.gcard{cursor:auto}.grip{opacity:1;width:36px;height:36px}}
