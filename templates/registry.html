@@ -56,7 +56,6 @@ document.addEventListener("click", e => document.querySelectorAll("details.gmore
     document.getElementById("pbw").textContent = n === 1 ? "gift" : "gifts";
   };
   forms.forEach(f => f.addEventListener("submit", e => { e.preventDefault(); const id = f.dataset.id; picked.has(id) ? picked.delete(id) : picked.add(id); draw(); }));
-  document.querySelectorAll(".gift .gpic").forEach(p => { const f = p.closest(".gift").querySelector("form.gpick"); if (f) { p.style.cursor = "pointer"; p.addEventListener("click", () => f.requestSubmit()); } });
   document.getElementById("pbclear").addEventListener("click", () => { picked.clear(); draw(); });
   draw();
 })();
