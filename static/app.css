@@ -626,3 +626,8 @@ body.haspick footer{padding-bottom:84px}
 .rc .err{color:#a0372a;font-size:14px;text-align:center;min-height:1em}
 @media(max-width:600px){.rc-mode button{font-size:13.5px}.rc-row{grid-template-columns:1fr 70px 88px}}
 .rc form{background:none!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+a.gpic{text-decoration:none;cursor:pointer}
+a.gpic img{transition:transform .25s}
+a.gpic:hover img{transform:scale(1.03)}
+a.gname{text-decoration:none}
+a.gname:hover{text-decoration:underline;text-underline-offset:3px}
