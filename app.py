@@ -1503,6 +1503,25 @@ def registry_checkout():
     return render_template("reg_checkout.html", items=items, ids=",".join(str(it["id"]) for it in items))
 
 
+def _mask_email(e):
+    if "@" not in (e or ""):
+        return ""
+    user, dom = e.split("@", 1)
+    return user[:1] + "•••@" + dom
+
+
+@app.get("/registry/checkout/party/<int:iid>")
+def registry_checkout_party(iid):
+    """What we already have on file for a guest-list party, masked so the page never shows anyone's details."""
+    if not sv.allow(f"party:{client_ip()}", 60, 600):
+        return jsonify(ok=False), 429
+    inv = inv_by_id(iid) or abort(404)
+    has_addr = all((inv.get(k) or "").strip() for k in ("address", "city", "state", "zip"))
+    return jsonify(ok=True, phone=sv.mask_phone(inv.get("phone")) if sv.normalize_phone(inv.get("phone") or "") else "",
+                   email=_mask_email(inv.get("email")),
+                   address=", ".join(x for x in ((inv.get("city") or "").strip(), (inv.get("state") or "").strip()) if x) if has_addr else "")
+
+
 def _giver_code_key(phone):
     return {"id": -(20_000_000_000 + int(re.sub(r"\D", "", phone)[-10:] or 0))}
 
@@ -1519,6 +1538,13 @@ def registry_checkout_send():
         if not inv:
             return jsonify(ok=False, error="Please look up your name and choose it from the list."), 400
         name = inv["label"]
+        # anything left blank is what we already have on file
+        if not f.get("phone", "").strip():
+            phone = sv.normalize_phone(inv.get("phone") or "")
+        if not email:
+            email = (inv.get("email") or "").strip()
+        if not any(addr.values()):
+            addr = {k: (inv.get(k) or "").strip() for k in addr}
     elif mode == "other":
         name = re.sub(r"\s+", " ", f.get("name", "")).strip()[:120]
         if len(name) < 2:

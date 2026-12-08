@@ -20,8 +20,8 @@
       <div id="s1">
         <h2 class="rc-h">Who's giving?</h2>
         <div class="rc-mode" role="radiogroup" aria-label="Who's giving">
-          <button type="button" role="radio" aria-checked="false" data-mode="guest">I'm on the guest list</button>
-          <button type="button" role="radio" aria-checked="false" data-mode="other">I'm not on the guest list</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="guest">I'm attending the wedding</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="other">I won't be at the wedding</button>
         </div>
 
         <div class="rc-sec" id="mGuest" hidden>
@@ -36,17 +36,25 @@
         </div>
 
         <div class="rc-sec" id="info" hidden>
-          <label for="phone">Mobile number <span class="req">*</span></label>
-          <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(610) 555-0123">
-          <label for="email">Email <span class="req">*</span></label>
-          <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-          <label for="address">Mailing address <span class="req">*</span></label>
-          <input id="address" autocomplete="address-line1" placeholder="Street address">
-          <div class="rc-row">
-            <input id="city" autocomplete="address-level2" placeholder="City" aria-label="City">
-            <input id="state" autocomplete="address-level1" placeholder="State" aria-label="State" maxlength="20">
-            <input id="zip" autocomplete="postal-code" inputmode="numeric" placeholder="ZIP" aria-label="ZIP code" maxlength="10">
+          <ul class="rc-onfile" id="onfile" hidden></ul>
+          <div class="rc-f" data-f="phone">
+            <label for="phone">Mobile number <span class="req">*</span></label>
+            <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(610) 555-0123">
           </div>
+          <div class="rc-f" data-f="email">
+            <label for="email">Email <span class="req">*</span></label>
+            <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="rc-f" data-f="address">
+            <label for="address">Mailing address <span class="req">*</span></label>
+            <input id="address" autocomplete="address-line1" placeholder="Street address">
+            <div class="rc-row">
+              <input id="city" autocomplete="address-level2" placeholder="City" aria-label="City">
+              <input id="state" autocomplete="address-level1" placeholder="State" aria-label="State" maxlength="20">
+              <input id="zip" autocomplete="postal-code" inputmode="numeric" placeholder="ZIP" aria-label="ZIP code" maxlength="10">
+            </div>
+          </div>
+          <p class="rc-need" id="needmore" hidden>Just a little more info and you're all set.</p>
           <p class="rc-why">We'll text you a code to confirm it's you, and email you the links to buy your gifts. Your address is only for our thank-you note.</p>
           <button class="gbuy rc-go" id="send" type="button">Text me a code</button>
           <p class="err" id="err1" role="alert"></p>
@@ -73,13 +81,28 @@
 {
 const $ = s => document.querySelector(s), csrf = document.querySelector("meta[name=csrf]").content, ids = {{ ids|tojson }};
 const post = (url, data) => fetch(url, { method: "POST", headers: { "X-CSRF": csrf }, body: new URLSearchParams(data) }).then(r => r.json()).catch(() => ({ ok: false, error: "Connection problem. Please try again." }));
-let mode = "", inv = null, timer, cool;
+let mode = "", inv = null, timer, cool, onfile = {};
+const FIELDS = { phone: "Mobile", email: "Email", address: "Mailing address" };
+// show only the fields we still need; what's on file shows masked with a "Change" link
+const showFields = () => {
+  const ul = $("#onfile"), items = [];
+  Object.keys(FIELDS).forEach(k => {
+    const have = mode === "guest" && onfile[k];
+    document.querySelector(`.rc-f[data-f=${k}]`).hidden = !!have;
+    if (have) items.push(`<li><span>${FIELDS[k]}</span><b>${esc(onfile[k])}</b><button type="button" class="link" data-ch="${k}">Change</button></li>`);
+  });
+  ul.innerHTML = items.length ? `<li class="rc-ofh">We have this on file</li>` + items.join("") : "";
+  ul.hidden = !items.length;
+  ul.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => { delete onfile[b.dataset.ch]; showFields(); document.querySelector(`.rc-f[data-f=${b.dataset.ch}] input`).focus(); });
+  const left = Object.keys(FIELDS).filter(k => !(mode === "guest" && onfile[k]));
+  $("#needmore").hidden = !(mode === "guest" && left.length && items.length);
+};
 
 document.querySelectorAll(".rc-mode button").forEach(b => b.onclick = () => {
   mode = b.dataset.mode;
   document.querySelectorAll(".rc-mode button").forEach(x => x.setAttribute("aria-checked", x === b));
   $("#mGuest").hidden = mode !== "guest"; $("#mOther").hidden = mode !== "other";
-  $("#info").hidden = mode === "guest" && !inv; $("#err1").textContent = "";
+  $("#info").hidden = mode === "guest" && !inv; $("#err1").textContent = ""; showFields();
   (mode === "guest" ? (inv ? $("#phone") : $("#q")) : $("#name")).focus();
 });
 
@@ -93,8 +116,11 @@ const search = async () => {
   ul.querySelectorAll("button").forEach(b => b.onclick = () => {
     inv = b.dataset.id; ul.innerHTML = ""; $("#q").closest(".rc-sec").classList.add("chosen");
     $("#picked").hidden = false; $("#picked").innerHTML = `Giving as <b>${esc(b.textContent)}</b> · <button type="button" class="link" id="unpick">Not you?</button>`;
-    $("#unpick").onclick = () => { inv = null; $("#picked").hidden = true; $("#info").hidden = true; $("#q").value = ""; $("#q").closest(".rc-sec").classList.remove("chosen"); $("#q").focus(); };
-    $("#info").hidden = false; $("#phone").focus();
+    $("#unpick").onclick = () => { inv = null; onfile = {}; $("#picked").hidden = true; $("#info").hidden = true; $("#q").value = ""; $("#q").closest(".rc-sec").classList.remove("chosen"); $("#q").focus(); };
+    onfile = {}; showFields(); $("#info").hidden = false;
+    fetch(`/registry/checkout/party/${inv}`).then(r => r.json()).then(d => { if (d.ok) { onfile = { phone: d.phone, email: d.email, address: d.address }; Object.keys(onfile).forEach(k => { if (!onfile[k]) delete onfile[k]; }); } }).catch(() => {}).finally(() => {
+      showFields(); const f = [...document.querySelectorAll(".rc-f")].find(x => !x.hidden); if (f) f.querySelector("input").focus();
+    });
   });
 };
 $("#q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(search, 250); });
@@ -104,15 +130,17 @@ const cooldown = () => {
   cool = setInterval(() => { n--; $("#wait").textContent = n > 0 ? `(in ${n}s)` : ""; if (n <= 0) { clearInterval(cool); $("#resend").disabled = false; } }, 1000);
 };
 const send = async (btn, err) => {
-  const v = id => $("#" + id).value.trim();
-  const need = mode === "other" && v("name").length < 2 ? ["name", "Please enter your name."]
-    : v("phone").replace(/\D/g, "").length < 10 ? ["phone", "Please enter your mobile number."]
-    : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email")) ? ["email", "Please enter your email address."]
+  const have = k => mode === "guest" && onfile[k];
+  const v = id => (have(id === "city" || id === "state" || id === "zip" ? "address" : id) ? "" : $("#" + id).value.trim());
+  const need = mode === "other" && $("#name").value.trim().length < 2 ? ["name", "Please enter your name."]
+    : !have("phone") && v("phone").replace(/\D/g, "").length < 10 ? ["phone", "Please enter your mobile number."]
+    : !have("email") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email")) ? ["email", "Please enter your email address."]
+    : have("address") ? null
     : !v("address") ? ["address", "Please enter your street address."]
     : !v("city") ? ["city", "Please enter your city."] : !v("state") ? ["state", "Please enter your state."] : !v("zip") ? ["zip", "Please enter your ZIP code."] : null;
   if (need) { err.textContent = need[1]; $("#" + need[0]).focus(); return; }
   btn.disabled = true; err.textContent = "";
-  const d = await post("/registry/checkout/send", { mode, inv: inv || "", name: v("name"), phone: v("phone"), email: v("email"),
+  const d = await post("/registry/checkout/send", { mode, inv: inv || "", name: $("#name").value.trim(), phone: v("phone"), email: v("email"),
     address: v("address"), city: v("city"), state: v("state"), zip: v("zip"), ids });
   btn.disabled = false;
   if (!d.ok) { err.textContent = d.error; return; }
