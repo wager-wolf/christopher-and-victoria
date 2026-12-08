@@ -60,8 +60,8 @@
       {% if it.note %}<small class="gnote">{{ it.note }}</small>{% endif %}
       {% for c in it.claims %}
         <form method="post" class="claim"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="claim_id" value="{{ c.id }}">
-          <span>🎁 {{ c.who }}</span>
-          <button class="linkbtn2" name="action" value="unclaim" data-msg="Remove the claim from {{ c.who }} so others can claim this gift?" onclick="return confirm(this.dataset.msg)">undo</button>
+          <span>🎁 {{ c.who }}{% if not revealed %} <em class="muted">· name shown {{ reveal_text }}</em>{% endif %}</span>
+          <button class="linkbtn2" name="action" value="unclaim" data-msg="Remove this claim so others can claim this gift?" onclick="return confirm(this.dataset.msg)">undo</button>
         </form>
       {% endfor %}
     </div>
@@ -74,5 +74,35 @@
   {% else %}
   <p class="muted">No gifts yet. Paste your first link above.</p>
   {% endfor %}
+</section>
+
+<section class="card thanks" id="thanks">
+  <h2>Thank-you list</h2>
+  {% if revealed %}
+  <p class="muted">Everyone who gave you a gift, with their mailing address for thank-you cards.</p>
+  {% else %}
+  <p class="muted">Who claimed each registry gift stays private until <b>{{ reveal_text }}</b>, two days after the wedding. Then their names and mailing addresses appear here.{% if hidden_count %} So far, <b>{{ hidden_count }}</b> {{ 'gift has' if hidden_count == 1 else 'gifts have' }} been claimed.{% endif %}</p>
+  {% endif %}
+  <table class="tytable">
+    <thead><tr><th>From</th><th>Gift</th><th>Mailing address</th><th></th></tr></thead>
+    <tbody>
+      {% for t in thanks %}<tr><td><b>{{ t.name }}</b><small class="muted">Registry</small></td><td>{{ t.gift }}</td><td class="addr">{{ t.address or '—' }}</td><td></td></tr>{% endfor %}
+      {% for gv in givers %}<tr><td><b>{{ gv.name }}</b><small class="muted">Added by {{ gv.created_by }}</small></td><td>{{ gv.gift or '—' }}{% if gv.note %}<small class="muted">{{ gv.note }}</small>{% endif %}</td><td class="addr">{{ gv.address or '—' }}</td>
+        <td><form method="post" data-msg="Remove {{ gv.name }} from the thank-you list?" onsubmit="return confirm(this.dataset.msg)"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="giver_id" value="{{ gv.id }}"><button class="glink del" name="action" value="giver_delete">Remove</button></form></td></tr>{% endfor %}
+      {% if not thanks and not givers %}<tr><td colspan="4" class="muted">No one on the list yet.</td></tr>{% endif %}
+    </tbody>
+  </table>
+  <details class="giveradd"{{ ' open' if not givers }}>
+    <summary class="btn small ghost">+ Add someone who gave a gift</summary>
+    <form method="post" class="gvform">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <p class="muted small">For gifts that didn't come through the registry, like a card in the mail from someone who couldn't come.</p>
+      <label>Name<input name="g_name" required placeholder="e.g. Aunt Linda & Uncle Joe"></label>
+      <label>Gift<input name="g_gift" placeholder="e.g. Card with a check, Le Creuset pot"></label>
+      <label class="wide">Mailing address<textarea name="g_address" rows="2" placeholder="Street&#10;City, State ZIP"></textarea></label>
+      <label class="wide">Note<input name="g_note" placeholder="Optional"></label>
+      <button class="btn" name="action" value="giver_add">Add to thank-you list</button>
+    </form>
+  </details>
 </section>
 {% endblock %}

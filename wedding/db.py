@@ -151,6 +151,15 @@ SCHEMA = [
         qty INTEGER NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL
     )""",
+    f"""CREATE TABLE IF NOT EXISTS gift_givers (
+        id {PK},
+        name TEXT NOT NULL,
+        address TEXT NOT NULL DEFAULT '',
+        gift TEXT NOT NULL DEFAULT '',
+        note TEXT NOT NULL DEFAULT '',
+        created_by TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL
+    )""",
     f"""CREATE TABLE IF NOT EXISTS imports (
         id {PK},
         payload TEXT NOT NULL,

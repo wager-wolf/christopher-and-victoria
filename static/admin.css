@@ -589,3 +589,16 @@ aside .card+.card{margin-top:0}
   .addrow2 .btn{min-height:46px}
 }
 @media(max-width:600px){#filter.search{width:100%;max-width:none;box-sizing:border-box;flex:1 0 100%}}
+.thanks{margin-top:20px}
+.tytable{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 16px}
+.tytable th{text-align:left;font:500 11.5px Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);padding:8px 10px;border-bottom:1px solid var(--line)}
+.tytable td{padding:10px;border-bottom:1px solid #f0ece2;vertical-align:top}
+.tytable td small{display:block;font-size:12px}
+.tytable .addr{white-space:pre-line}
+.giveradd>summary{list-style:none;display:inline-flex;cursor:pointer}.giveradd>summary::-webkit-details-marker{display:none}
+.gvform{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:12px;max-width:640px}
+.gvform label{display:grid;gap:4px;font-size:13px;font-weight:500}
+.gvform .wide,.gvform p,.gvform .btn{grid-column:1/-1}
+.gvform .btn{justify-self:start}
+.gvform input,.gvform textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
+@media(max-width:600px){.gvform{grid-template-columns:1fr}.tytable thead{display:none}.tytable tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid #f0ece2}.tytable td{border:0;padding:2px 4px}.tytable td:nth-child(2),.tytable td:nth-child(3){grid-column:1/-1}}

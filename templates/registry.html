@@ -28,8 +28,17 @@
       {% else %}
       <p class="note">Every gift has been claimed. Thank you all so much!</p>
       {% endif %}
-      <p class="small center">When you claim a gift, it's hidden from everyone else so nobody doubles up. You'll confirm it's you with a quick text code.{% if g %} Signed in as {{ g.label }}.{% endif %}</p>
+      <p class="small center">When you claim a gift, it comes off the list for everyone else so nobody doubles up. Your name stays private: we won't see who gave what until after the wedding. You'll confirm it's you with a quick text code.{% if g %} Signed in as {{ g.label }}.{% endif %}</p>
     </article>
   </div>
 </main>
+{% endblock %}
+{% block scripts %}
+<script>
+// computers: every gift shows open as a card; phones: each gift is a bar you tap to open
+(() => { const mq = matchMedia("(min-width: 601px)"), all = [...document.querySelectorAll("details.gift")];
+  const fit = () => all.forEach(d => { if (mq.matches) d.open = true; else if (!d.classList.contains("flash")) d.open = false; });
+  mq.addEventListener("change", fit); fit();
+  all.forEach(d => d.querySelector("summary").addEventListener("click", e => { if (mq.matches) e.preventDefault(); })); })();
+</script>
 {% endblock %}

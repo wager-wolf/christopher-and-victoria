@@ -556,3 +556,34 @@ body.guided .stage:not(.regstage) .panel{padding-top:clamp(44px,6vw,80px)}
 @media(max-width:600px){nav .in{flex-wrap:nowrap;justify-content:space-between;gap:10px;padding:10px 14px}nav .mono{display:inline-flex!important;margin-right:0;font-size:19px;gap:8px;white-space:nowrap}nav .mdate{padding-left:8px}nav .links{flex-wrap:nowrap;gap:0 12px}nav .links a{font-size:13px;padding:6px 0;white-space:nowrap}nav .links a.navbtn{padding:5px 13px}nav .lgw{display:none}}
 @media(max-width:350px){nav .mdate{display:none}}
 @media(max-width:520px){.welcome .w2{font-size:min(40px,9.6vw)!important;word-spacing:.08em}}
+/* registry gifts: a card on computers, a tap-to-open bar on phones */
+details.gift{display:block}
+.gift>summary{list-style:none;cursor:pointer}
+.gift>summary::-webkit-details-marker{display:none}
+.gsum{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.gthumb{flex:none;width:52px;height:52px;border-radius:8px;background:#fff;border:1px solid #efe5cf;overflow:hidden;display:grid;place-items:center}
+.gthumb img{width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box}
+.gst{flex:1;min-width:0;display:grid;gap:2px}
+.gst b{font:500 18px/1.25 "Cormorant Garamond",serif;color:#1f2b22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gst small{font-size:13px;color:#8a6a2c}
+.gchev{flex:none;width:9px;height:9px;border-right:2px solid #b08a46;border-bottom:2px solid #b08a46;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+details.gift[open] .gchev{transform:rotate(-135deg) translateX(-2px)}
+details.gift[open]>.gsum{border-bottom:1px solid #efe5cf}
+.gbody .gtitle-full{display:none}
+@media(max-width:600px){
+  .gifts{grid-template-columns:1fr;gap:10px}
+  details.gift .gpic{aspect-ratio:auto;max-height:240px}
+  details.gift .gpic img{max-height:240px}
+  details.gift .gbody .gmeta{display:none}
+  .gbody .gtitle-full{display:block;font:500 17px/1.3 "Cormorant Garamond",serif}
+  details.gift .gbtns .btn{flex:1;justify-content:center;text-align:center}
+}
+@media(min-width:601px){
+  .gsum{cursor:default;padding:14px 16px 10px;order:2}
+  .gthumb,.gchev{display:none}
+  details.gift[open]>.gsum{border-bottom:0}
+  details.gift .gbody .gmeta{display:none}
+  .gst b{-webkit-line-clamp:3}
+}
+.gift>summary::after,.gift>summary::before{content:none!important;display:none!important}
+@media(max-width:600px){details.gift .gpic{min-height:170px}.gbody .gtitle-full{display:none}}

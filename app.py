@@ -757,6 +757,10 @@ def _analytics():
                      "COALESCE(inv.label, g.first_name || ' ' || g.last_name) AS who FROM registry_claims c "
                      "JOIN registry_items r ON r.id = c.item_id LEFT JOIN guests g ON g.id = c.guest_id "
                      "LEFT JOIN invitations inv ON inv.id = c.invitation_id ORDER BY c.id DESC")
+    if not gifts_revealed():
+        for c in gifts:
+            c["who"] = "Someone · name shown after the wedding"
+            c["guest_id"] = None
     gift_total = (db.query("SELECT COUNT(*) AS n FROM registry_items", one=True) or {}).get("n", 0)
     hour = datetime.now(TZ).hour
     return dict(guests=guests, s=stats(), diet=diet, gifts=gifts, gift_total=gift_total, hotel=hotel,
@@ -841,6 +845,10 @@ def admin_home():
                      "COALESCE(inv.label, g.first_name || ' ' || g.last_name) AS who FROM registry_claims c "
                      "JOIN registry_items r ON r.id = c.item_id LEFT JOIN guests g ON g.id = c.guest_id "
                      "LEFT JOIN invitations inv ON inv.id = c.invitation_id ORDER BY c.id DESC")
+    if not gifts_revealed():
+        for c in gifts:
+            c["who"] = "Someone · name shown after the wedding"
+            c["guest_id"] = None
     gift_total = (db.query("SELECT COUNT(*) AS n FROM registry_items", one=True) or {}).get("n", 0)
     hour = datetime.now(TZ).hour
     greeting = "Good morning" if hour < 12 else "Good afternoon" if hour < 17 else "Good evening"
@@ -1330,6 +1338,20 @@ def admin_test_email():
 
 # ------------------------------------------------------------------ registry
 
+GIFT_REVEAL = date(2027, 6, 13)  # two days after the wedding: who gave what becomes visible to the couple
+
+
+def gifts_revealed():
+    return datetime.now(TZ).date() >= GIFT_REVEAL
+
+
+def _mail_address(inv):
+    if not inv:
+        return ""
+    line2 = " ".join(x for x in (", ".join(x for x in ((inv.get("city") or "").strip(), (inv.get("state") or "").strip()) if x), (inv.get("zip") or "").strip()) if x)
+    return "\n".join(x for x in ((inv.get("address") or "").strip(), line2) if x)
+
+
 def registry_items(viewer_inv=None):
     """Items with how many are still available. Fully claimed items are hidden from everyone
     except the guest(s) who claimed them."""
@@ -1371,13 +1393,14 @@ def registry_claim(iid):
         first = (inv_people(g["id"]) or [{"id": 0}])[0]["id"]
         db.execute("INSERT INTO registry_claims (item_id, guest_id, invitation_id, qty, created_at) VALUES (?, ?, ?, 1, ?)",
                    (iid, first, g["id"], db.now_iso()))
-    db.log("gift_claimed", f"{g['label']} · {it['title'][:70]}", None, "guest")
+    db.log("gift_claimed", f"Someone claimed: {it['title'][:70]}", None, "guest")  # who stays private until after the wedding
+    notify({"id": None, "label": "Someone"}, "gift", "Got a gift from your registry", [it["title"][:120]], "the guest")
     if g.get("email"):
         link = it["url"]
         sv.send_email(g["email"], f"You're getting: {it['title'][:60]}",
-                      f"Thank you for claiming a gift from our registry!\n\n{it['title']}\n{it['price']} at {it['store']}\n\nBuy it here: {link}\n\nChanged your mind? Release it at {abs_url('/registry')}",
-                      _html("Thank you!", [it["title"], f"{it['price']} at {it['store']}".strip()], f'<a href="{escape(link)}">Buy it here</a>'))
-    flash("It's yours! The gift is now hidden from everyone else. Use the button below to buy it.")
+                      f"Thank you for claiming a gift from our registry!\n\n{it['title']}\n{it['price']} at {it['store']}\n\nBuy it here: {link}\n\nYour name stays private: Chris and Tori won't see who gave what until after the wedding.\n\nChanged your mind? Release it at {abs_url('/registry')}",
+                      _html("Thank you!", [it["title"], f"{it['price']} at {it['store']}".strip(), "Your name stays private: we won't see who gave what until after the wedding."], f'<a href="{escape(link)}">Buy it here</a>'))
+    flash("It's yours! It's off the list for everyone else, and your name stays private: we won't see who gave what until after the wedding. Use the button below to buy it.")
     return redirect(url_for("registry") + f"#gift{iid}")
 
 
@@ -1385,7 +1408,7 @@ def registry_claim(iid):
 def registry_release(iid):
     g = verified_inv() or abort(403)
     db.execute("DELETE FROM registry_claims WHERE item_id = ? AND invitation_id = ?", (iid, g["id"]))
-    db.log("gift_released", g["label"], None, "guest")
+    db.log("gift_released", "Someone released a gift", None, "guest")
     flash("Released. Someone else can claim it now.")
     return redirect(url_for("registry"))
 
@@ -1444,13 +1467,38 @@ def admin_registry():
             db.execute("DELETE FROM registry_claims WHERE id = ?", (f.get("claim_id", type=int),))
             flash("Claim removed. The gift is available again.")
             return redirect(url_for("admin_registry"))
+        elif action == "giver_add":
+            name = f.get("g_name", "").strip()[:120]
+            if not name:
+                flash("Add the person's name.")
+            else:
+                db.execute("INSERT INTO gift_givers (name, address, gift, note, created_by, created_at) VALUES (?,?,?,?,?,?)",
+                           (name, f.get("g_address", "").strip()[:400], f.get("g_gift", "").strip()[:200], f.get("g_note", "").strip()[:300],
+                            session["admin"], db.now_iso()))
+                db.log("registry_add", f"Gift from {name}", None, session["admin"])
+                flash(f"Added {name} to your thank-you list.")
+            return redirect(url_for("admin_registry") + "#thanks")
+        elif action == "giver_delete":
+            db.execute("DELETE FROM gift_givers WHERE id = ?", (f.get("giver_id", type=int),))
+            flash("Removed from your thank-you list.")
+            return redirect(url_for("admin_registry") + "#thanks")
     items = db.query("SELECT * FROM registry_items ORDER BY sort, id")
-    claims = db.query("SELECT c.*, COALESCE(i.label, g.first_name || ' ' || g.last_name) AS who FROM registry_claims c "
+    claims = db.query("SELECT c.*, COALESCE(i.label, g.first_name || ' ' || g.last_name) AS who, "
+                      "i.address, i.city, i.state, i.zip FROM registry_claims c "
                       "LEFT JOIN invitations i ON i.id = c.invitation_id LEFT JOIN guests g ON g.id = c.guest_id ORDER BY c.id")
+    shown = gifts_revealed()
+    for c in claims:
+        c["mail"] = _mail_address(c) if shown else ""
+        if not shown:
+            c["who"] = "Someone"  # private until two days after the wedding
     for it in items:
         it["claims"] = [c for c in claims if c["item_id"] == it["id"]]
         it["left"] = max(it["qty"] - sum(c["qty"] for c in it["claims"]), 0)
-    return render_template("admin/registry.html", items=items, draft=draft)
+    titles = {it["id"]: it["title"] for it in items}
+    thanks = [{"name": c["who"], "address": c["mail"], "gift": titles.get(c["item_id"], "Registry gift"), "src": "registry"} for c in claims] if shown else []
+    givers = db.query("SELECT * FROM gift_givers ORDER BY id DESC")
+    return render_template("admin/registry.html", items=items, draft=draft, revealed=shown, reveal_text="June 13, 2027",
+                           thanks=thanks, givers=givers, hidden_count=0 if shown else len(claims))
 
 
 
