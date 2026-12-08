@@ -5,7 +5,6 @@
   {% if it.url %}<a class="gname" href="{{ it.url }}" target="_blank" rel="noopener">{{ it.title }}</a>{% else %}<span class="gname">{{ it.title }}</span>{% endif %}
   {% if it.store %}<span class="gstore">{{ it.store }}</span>{% endif %}
   {% if it.note %}<span class="gnote">{{ it.note }}</span>{% endif %}
-  {% if not it.mine %}<span class="gleft">{{ it.left if it.qty > 1 else 1 }} needed</span>{% endif %}
   <div class="gbtns">
     {% if it.mine %}
       {% if it.url %}<a class="gbuy" href="{{ it.url }}" target="_blank" rel="noopener">Buy gift</a>{% endif %}
