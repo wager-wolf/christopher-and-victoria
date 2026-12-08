@@ -112,7 +112,7 @@ const search = async () => {
   if (v.length < 3) { ul.innerHTML = ""; return; }
   const d = await fetch("/api/search?all=1&q=" + encodeURIComponent(v)).then(r => r.json()).catch(() => ({ results: [] }));
   ul.innerHTML = d.results.length ? d.results.map(r => `<li><button type="button" data-id="${r.id}">${esc(r.name)}</button></li>`).join("")
-    : `<li class="none">${esc(d.error || "We couldn't find that name. Try your last name, or choose “I'm not on the guest list”.")}</li>`;
+    : `<li class="none">${esc(d.error || "We couldn't find that name. Try your last name, or choose “I won't be attending the wedding”.")}</li>`;
   ul.querySelectorAll("button").forEach(b => b.onclick = () => {
     inv = b.dataset.id; ul.innerHTML = ""; $("#q").closest(".rc-sec").classList.add("chosen");
     $("#picked").hidden = false; $("#picked").innerHTML = `Giving as <b>${esc(b.textContent)}</b> · <button type="button" class="link" id="unpick">Not you?</button>`;
