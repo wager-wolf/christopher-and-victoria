@@ -35,10 +35,7 @@
 {% endblock %}
 {% block scripts %}
 <script>
-// computers: every gift shows open as a card; phones: each gift is a bar you tap to open
-(() => { const mq = matchMedia("(min-width: 601px)"), all = [...document.querySelectorAll("details.gift")];
-  const fit = () => all.forEach(d => { if (mq.matches) d.open = true; else if (!d.classList.contains("flash")) d.open = false; });
-  mq.addEventListener("change", fit); fit();
-  all.forEach(d => d.querySelector("summary").addEventListener("click", e => { if (mq.matches) e.preventDefault(); })); })();
+// close any open "…" menu when tapping elsewhere
+document.addEventListener("click", e => document.querySelectorAll("details.gmore[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 </script>
 {% endblock %}
