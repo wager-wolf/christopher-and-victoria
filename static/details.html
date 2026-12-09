@@ -19,7 +19,7 @@
    ============================================================ */
 const CONFIG = {
   draft: false,                    // true shows a "draft" ribbon. Set false before sharing.
-  names: { one: "Christopher", two: "Victoria", last1: "Bolinger", last2: "Perko", full: "Christopher Bolinger & Victoria Perko" },
+  names: { one: "Victoria", two: "Christopher", last1: "Perko", last2: "Bolinger", full: "Victoria Perko & Christopher Bolinger" },
   dateISO: "2027-06-11T17:30:00",  // ceremony start, local time
   dateText: "Friday, June 11, 2027",
   place: "Pomme · Radnor",
@@ -667,7 +667,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
 </div>
 
 <nav><div class="in">
-  <a class="mono" href="/" id="navMono">Chris &amp; Tori</a>
+  <a class="mono" href="/" id="navMono">Tori &amp; Chris</a>
   <div class="links" id="navLinks">
     <a href="/"><span class="lgw">Wedding </span>Details</a><a href="/registry">Registry</a><a class="navbtn" href="/rsvp">RSVP</a>
   </div>
@@ -686,7 +686,7 @@ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.ge
       </svg>
       <div class="txt">
         <div class="kicker"><span class="join">The Wedding of</span></div>
-        <h1 class="names"><span class="nm"><span id="n1">Christopher</span><span class="sur" id="s1">Bolinger</span></span><span class="amp">&amp;</span><span class="nm"><span id="n2">Victoria</span><span class="sur" id="s2">Perko</span></span></h1>
+        <h1 class="names"><span class="nm"><span id="n1">Victoria</span><span class="sur" id="s1">Perko</span></span><span class="amp">&amp;</span><span class="nm"><span id="n2">Christopher</span><span class="sur" id="s2">Bolinger</span></span></h1>
         <div class="when" id="when"></div>
       </div>
     </div>
@@ -966,7 +966,7 @@ document.querySelectorAll(".corner").forEach(s => s.innerHTML = corner);
 if (C.heroPhoto) $("#heroBg").innerHTML = `<img src="${esc(C.heroPhoto)}" alt="">`;
 $("#n1").textContent = C.names.one; $("#n2").textContent = C.names.two; $("#s1").textContent = C.names.last1 || ""; $("#s2").textContent = C.names.last2 || "";
 (() => { const n = document.querySelector("nav"); const set = () => document.documentElement.style.setProperty("--navH", n.offsetHeight + "px"); set(); addEventListener("resize", set); })();
-$("#navMono").innerHTML = `Chris &amp; Tori<span class="mdate">6/11/27</span>`;
+$("#navMono").innerHTML = `Tori &amp; Chris<span class="mdate">6/11/27</span>`;
 document.title = "BOLINGER-PERKO WEDDING June 11th 2027";
 $("#when").textContent = C.dateText;
 $("#faqList").innerHTML = (C.faq || []).map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
