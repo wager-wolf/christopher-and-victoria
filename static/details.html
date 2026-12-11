@@ -186,7 +186,9 @@ nav .links a.navbtn:hover{color:var(--gold,#b08a46);background:color-mix(in srgb
 .hero .btn::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid rgba(240,214,152,.7);animation:rsvpRing 2.6s ease-out 2s infinite;pointer-events:none}
 @keyframes rsvpRing{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.28,1.6);opacity:0}}
 @media(prefers-reduced-motion:reduce){.hero .btn::after{animation:none;opacity:0}}
-@media(max-width:480px){.hero .btn{min-height:52px;padding:0 44px;font-size:16px}}
+/* phones: fill exactly the visible screen under the top bar, so the wreath loads centered (svh = the screen with Safari's bars showing) */
+@media(max-width:899px){.hero{min-height:calc(100vh - 55px);min-height:calc(100svh - 55px);padding:14px 16px 22px;align-content:center}}
+@media(max-width:480px){.hero .btn{min-height:52px;padding:0 34px;font-size:16px}}
 
 .story p{font-family:"Cormorant Garamond",serif;font-size:clamp(20px,2.4vw,24px);line-height:1.5;text-align:center;margin:0 0 18px}
 
