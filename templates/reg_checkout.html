@@ -133,7 +133,7 @@ const send = async (btn, err) => {
   const have = k => mode === "guest" && onfile[k];
   const v = id => (have(id === "city" || id === "state" || id === "zip" ? "address" : id) ? "" : $("#" + id).value.trim());
   const need = mode === "other" && $("#name").value.trim().length < 2 ? ["name", "Please enter your name."]
-    : !have("phone") && v("phone").replace(/\D/g, "").length < 10 ? ["phone", "Please enter your mobile number."]
+    : !have("phone") && !phoneOk(v("phone")) ? ["phone", "Please enter your mobile number."]
     : !have("email") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email")) ? ["email", "Please enter your email address."]
     : have("address") ? null
     : !v("address") ? ["address", "Please enter your street address."]

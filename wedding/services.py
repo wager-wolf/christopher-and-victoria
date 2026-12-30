@@ -30,6 +30,8 @@ def normalize_phone(raw):
     if not raw:
         return ""
     digits = re.sub(r"\D", "", raw)
+    if raw.startswith("00"):   # international dialled with 00 instead of +
+        raw, digits = "+" + digits[2:], digits[2:]
     if raw.startswith("+") and 8 <= len(digits) <= 15:
         return "+" + digits
     if len(digits) == 10:
