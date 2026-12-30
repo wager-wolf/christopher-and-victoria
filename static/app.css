@@ -646,3 +646,8 @@ a.gname:hover{text-decoration:underline;text-underline-offset:3px}
 .fhint{margin:6px 0 0;font:14px/1.4 system-ui,-apple-system,sans-serif;color:#a0372a;text-align:left}
 .fhint-fix{background:none;border:0;padding:0;font:inherit;font-weight:600;color:#2c4636;text-decoration:underline;cursor:pointer}
 input[aria-invalid="true"]{border-color:#c0645a!important}
+/* browser autofill: keep our cream fields instead of the browser's grey/blue shading */
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill,select:-webkit-autofill{
+  -webkit-box-shadow:0 0 0 1000px #fffdf5 inset!important;box-shadow:0 0 0 1000px #fffdf5 inset!important;
+  -webkit-text-fill-color:#1f2b22!important;caret-color:#1f2b22;transition:background-color 9999s ease-out 0s}
+input:autofill{background:#fffdf5!important;color:#1f2b22!important}
