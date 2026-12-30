@@ -91,7 +91,7 @@ const showFields = () => {
     document.querySelector(`.rc-f[data-f=${k}]`).hidden = !!have;
     if (have) items.push(`<li><span>${FIELDS[k]}</span><b>${esc(onfile[k])}</b><button type="button" class="link" data-ch="${k}">Change</button></li>`);
   });
-  ul.innerHTML = items.length ? `<li class="rc-ofh">We have this on file</li>` + items.join("") : "";
+  ul.innerHTML = items.join("");
   ul.hidden = !items.length;
   ul.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => { delete onfile[b.dataset.ch]; showFields(); document.querySelector(`.rc-f[data-f=${b.dataset.ch}] input`).focus(); });
   const left = Object.keys(FIELDS).filter(k => !(mode === "guest" && onfile[k]));
