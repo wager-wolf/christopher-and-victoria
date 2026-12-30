@@ -458,7 +458,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .hotel .btn.book{display:inline-flex;margin-top:14px;padding:13px 28px;border-radius:999px;border:0;background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b;font-weight:600;letter-spacing:.04em;box-shadow:0 8px 22px rgba(199,159,85,.35);text-decoration:none}
 .hotel .btn.book:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(199,159,85,.5)}
 /* timeline: stand-out pass */
-.sched::before{width:2px;left:30.5px;background:linear-gradient(180deg,transparent,#e2c27d 6%,#c79f55 50%,#e2c27d 94%,transparent);opacity:1;box-shadow:0 0 10px rgba(226,194,125,.45)}
+.sched::before{width:2px;left:30.5px;bottom:var(--rail-b,30px);background:linear-gradient(180deg,transparent,#e2c27d 6%,#c79f55 50%,#e2c27d);opacity:1;box-shadow:0 0 10px rgba(226,194,125,.45)}
 .sched .ico{color:#f3d98f;background:radial-gradient(circle at 50% 30%,light-dark(#fffaf0,#2c4a37),light-dark(#f1e2c0,#15261c));border:1.5px solid #d9b46a;box-shadow:0 0 0 5px light-dark(#f8f4ea,#111a15),0 0 0 6px rgba(217,180,106,.35),0 0 22px rgba(232,201,132,.35),0 8px 22px rgba(0,0,0,.3)}
 .sched .ico svg{stroke-width:1.6}
 .sched .ev{position:relative;overflow:hidden;padding:18px 22px 20px;border:1px solid rgba(217,180,106,.45);background:radial-gradient(120% 140% at 0% 0%,rgba(232,201,132,.14),transparent 55%),linear-gradient(160deg,light-dark(#fffdf6,#1f3528),light-dark(#f6eedb,#15241b) 70%,light-dark(#f3e9d4,#211c22));box-shadow:0 14px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,240,200,.12)}
@@ -998,6 +998,18 @@ $("#sched").innerHTML = C.events.map(e => `<li>
   <div class="ev"><div class="ev-txt"><div class="t">${esc(e.time)}<small>${esc(e.ampm || "")}</small></div>
   <h3>${esc(e.title)}</h3>${e.range ? `<p class="rng">${esc(e.range)}</p>` : ""}${e.note ? `<p class="nt">${esc(e.note)}</p>` : ""}</div>${e.img ? `<figure class="ev-pic"><img src="${esc(e.img)}" alt="${esc(e.alt || "")}" loading="lazy"></figure>` : ""}</div></li>`).join("");
 
+/* the timeline's line ends at the last icon instead of running past it */
+(() => {
+  const ul = $("#sched"); if (!ul) return;
+  const fit = () => {
+    const ico = ul.querySelector("li:last-child .ico");
+    if (!ico || !ico.offsetHeight) return;
+    const b = ul.getBoundingClientRect().bottom - (ico.getBoundingClientRect().top + ico.offsetHeight / 2);
+    ul.style.setProperty("--rail-b", Math.max(0, Math.round(b)) + "px");
+  };
+  fit(); addEventListener("resize", fit); addEventListener("load", fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(ul);
+})();
 if ($("#rsvpLede")) $("#rsvpLede").textContent = `Kindly reply by ${C.rsvpBy}.`;
 if (C.draft) document.body.insertAdjacentHTML("beforeend", `<div class="ribbon">Draft — sample details</div>`);
 
