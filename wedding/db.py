@@ -194,6 +194,9 @@ MIGRATIONS = [
     "ALTER TABLE registry_claims ADD COLUMN invitation_id BIGINT",
     "ALTER TABLE guests ADD COLUMN vegan INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE registry_claims ADD COLUMN giver_id BIGINT",
+    "ALTER TABLE invitations ADD COLUMN addr_verified INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE outside_givers ADD COLUMN addr_verified INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE gift_givers ADD COLUMN addr_verified INTEGER NOT NULL DEFAULT 0",
 ]
 
 

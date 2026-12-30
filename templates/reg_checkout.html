@@ -47,7 +47,8 @@
           </div>
           <div class="rc-f" data-f="address">
             <label for="address">Mailing address <span class="req">*</span></label>
-            <input id="address" autocomplete="address-line1" placeholder="Street address">
+            <input id="address" placeholder="Start typing your street address" data-addr data-city="#city" data-state="#state" data-zip="#zip" data-verified="#addrVerified">
+            <input type="hidden" id="addrVerified" value="">
             <div class="rc-row">
               <input id="city" autocomplete="address-level2" placeholder="City" aria-label="City">
               <input id="state" autocomplete="address-level1" placeholder="State" aria-label="State" maxlength="20">
@@ -55,7 +56,7 @@
             </div>
           </div>
           <p class="rc-need" id="needmore" hidden>Just a little more info and you're all set.</p>
-          <p class="rc-why">We'll text you a code to confirm it's you, and email you the links to buy your gifts. Your address is only for our thank-you note.</p>
+          <p class="rc-why">We'll text you a code to confirm it's you, and email you the link to buy your gift(s). Your address is only for our thank-you note.</p>
           <button class="gbuy rc-go" id="send" type="button">Text me a code</button>
           <p class="err" id="err1" role="alert"></p>
         </div>
@@ -77,6 +78,7 @@
 </main>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='address.js') }}"></script>
 <script>
 {
 const $ = s => document.querySelector(s), csrf = document.querySelector("meta[name=csrf]").content, ids = {{ ids|tojson }};
@@ -141,7 +143,7 @@ const send = async (btn, err) => {
   if (need) { err.textContent = need[1]; $("#" + need[0]).focus(); return; }
   btn.disabled = true; err.textContent = "";
   const d = await post("/registry/checkout/send", { mode, inv: inv || "", name: $("#name").value.trim(), phone: v("phone"), email: v("email"),
-    address: v("address"), city: v("city"), state: v("state"), zip: v("zip"), ids });
+    address: v("address"), city: v("city"), state: v("state"), zip: v("zip"), verified: have("address") ? "" : $("#addrVerified").value, ids });
   btn.disabled = false;
   if (!d.ok) { err.textContent = d.error; return; }
   $("#sentTo").textContent = d.masked; $("#s1").hidden = true; $("#s2").hidden = false; $("#code").focus(); cooldown();

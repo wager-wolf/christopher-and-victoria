@@ -1518,6 +1518,56 @@ def _mask_email(e):
     return user[:1] + "•••@" + dom
 
 
+_ADDR_CACHE = {}
+
+
+def _census_lookup(q):
+    """Real, matched US street addresses from the U.S. Census Bureau's geocoder (free, no key) -
+    the same lookup Roof Report Buddy uses. Only addresses the Census can match come back."""
+    import urllib.request
+    key = q.lower()
+    hit = _ADDR_CACHE.get(key)
+    if hit and hit[0] > time.time():
+        return hit[1]
+    u = ("https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?benchmark=Public_AR_Current&format=json&address="
+         + urllib.parse.quote(q))
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "happilyeverbolinger.com"}), timeout=7) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:  # noqa: BLE001 - a lookup failure just means no suggestions
+        logging.warning("address lookup failed: %s", e)
+        return []
+    nice = lambda t: re.sub(r"\b(Ne|Nw|Se|Sw|N|S|E|W)\b", lambda m: m.group(0).upper(), (t or "").title())
+    out, seen = [], set()
+    for m in ((data.get("result") or {}).get("addressMatches") or [])[:8]:
+        full = m.get("matchedAddress") or ""
+        if not full or full in seen:
+            continue
+        seen.add(full)
+        parts = [x.strip() for x in full.split(",")]
+        c = m.get("addressComponents") or {}
+        street = nice(parts[0])
+        city = nice(c.get("city") or (parts[1] if len(parts) > 1 else ""))
+        state = (c.get("state") or (parts[2] if len(parts) > 2 else "")).upper()
+        zp = c.get("zip") or (parts[3] if len(parts) > 3 else "")
+        out.append({"street": street, "city": city, "state": state, "zip": zp, "l1": street, "l2": f"{city}, {state} {zp}".strip()})
+    _ADDR_CACHE[key] = (time.time() + 3600, out)
+    if len(_ADDR_CACHE) > 2000:
+        _ADDR_CACHE.clear()
+    return out
+
+
+@app.get("/api/address")
+def api_address():
+    """Address suggestions while someone types a mailing address."""
+    q = re.sub(r"\s+", " ", request.args.get("q", "")).strip()[:200]
+    if len(q) < 6 or not re.search(r"\d", q):
+        return jsonify([])
+    if not sv.allow(f"addr:{client_ip()}", 120, 600):
+        return jsonify([])
+    return jsonify(_census_lookup(q))
+
+
 @app.get("/registry/checkout/party/<int:iid>")
 def registry_checkout_party(iid):
     """What we already have on file for a guest-list party, masked so the page never shows anyone's details."""
@@ -1572,8 +1622,9 @@ def registry_checkout_send():
     ok, dev_code = sv.send_code(key, phone)
     if not ok:
         return jsonify(ok=False, error="We couldn't send a text to that number. Check it and try again."), 502
+    verified = 1 if f.get("verified") == "1" else (inv or {}).get("addr_verified", 0) if inv and not any(f.get(k, "").strip() for k in ("address", "city", "state", "zip")) else 0
     session["reg_pending"] = {"mode": mode, "inv": inv["id"] if inv else None, "name": name, "phone": phone,
-                              "email": email, "key": key["id"], "ids": _ids(f.get("ids", "")), **addr}
+                              "email": email, "key": key["id"], "ids": _ids(f.get("ids", "")), "verified": verified, **addr}
     db.log("code_sent", f"Registry · {name}", None, "guest")
     return jsonify(ok=True, masked=sv.mask_phone(phone), dev_code=dev_code)
 
@@ -1590,8 +1641,8 @@ def registry_checkout_check():
     now = db.now_iso()
     if p["mode"] == "guest":
         iid = p["inv"]
-        db.execute("UPDATE invitations SET phone = ?, email = ?, address = ?, city = ?, state = ?, zip = ?, verified_at = ? WHERE id = ?",
-                   (p["phone"], p["email"], p["address"], p["city"], p["state"], p["zip"], now, iid))
+        db.execute("UPDATE invitations SET phone = ?, email = ?, address = ?, city = ?, state = ?, zip = ?, addr_verified = ?, verified_at = ? WHERE id = ?",
+                   (p["phone"], p["email"], p["address"], p["city"], p["state"], p["zip"], p.get("verified", 0), now, iid))
         db.log("verified", f"{p['name']} (registry)", None, "guest")
         session["inv_id"], session["inv_until"] = iid, time.time() + 3600
         who = reg_claimer()
@@ -1600,11 +1651,13 @@ def registry_checkout_check():
         vals = (p["name"], p["email"], p["address"], p["city"], p["state"], p["zip"], now)
         if old:
             db.execute("UPDATE outside_givers SET name = ?, email = ?, address = ?, city = ?, state = ?, zip = ?, verified_at = ? WHERE id = ?", vals + (old["id"],))
+            db.execute("UPDATE outside_givers SET addr_verified = ? WHERE id = ?", (p.get("verified", 0), old["id"]))
             gid = old["id"]
         else:
             db.execute("INSERT INTO outside_givers (name, email, address, city, state, zip, verified_at, phone, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
                        vals + (p["phone"], now))
             gid = db.query("SELECT id FROM outside_givers WHERE phone = ? ORDER BY id DESC", (p["phone"],), one=True)["id"]
+            db.execute("UPDATE outside_givers SET addr_verified = ? WHERE id = ?", (p.get("verified", 0), gid))
         db.log("verified", "A gift-giver not on the guest list (registry)", None, "guest")
         session["giver_id"], session["giver_until"] = gid, time.time() + 3600
         who = reg_claimer()
@@ -1706,9 +1759,9 @@ def admin_registry():
             if not name:
                 flash("Add the person's name.")
             else:
-                db.execute("INSERT INTO gift_givers (name, address, gift, note, created_by, created_at) VALUES (?,?,?,?,?,?)",
+                db.execute("INSERT INTO gift_givers (name, address, gift, note, created_by, created_at, addr_verified) VALUES (?,?,?,?,?,?,?)",
                            (name, f.get("g_address", "").strip()[:400], f.get("g_gift", "").strip()[:200], f.get("g_note", "").strip()[:300],
-                            session["admin"], db.now_iso()))
+                            session["admin"], db.now_iso(), 1 if f.get("g_verified") == "1" else 0))
                 db.log("registry_add", f"Gift from {name}", None, session["admin"])
                 flash(f"Added {name} to your thank-you list.")
             return redirect(url_for("admin_registry") + "#thanks")

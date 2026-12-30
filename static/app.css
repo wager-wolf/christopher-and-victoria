@@ -613,7 +613,7 @@ body.haspick footer{padding-bottom:84px}
 .rc-results .none{font-size:14px;color:var(--soft);padding:6px 2px}
 .rc-sec.chosen label,.rc-sec.chosen #q{display:none}
 .rc-picked{margin:0;padding:12px 14px;border-radius:10px;background:#eef4ec;color:#2c4636;font:15px system-ui,-apple-system,sans-serif}
-.rc-why{font-size:13.5px;color:var(--soft);line-height:1.5;margin:10px 0 4px}
+.rc-why{font-size:13.5px;color:var(--soft);line-height:1.5;margin:10px 0 4px;text-align:center}
 .rc-go{width:100%;min-height:48px;margin-top:6px;font-size:15.5px}
 .rc-lead{font-size:16px;line-height:1.55;color:#2c3a2f;text-align:center}
 .rc .code{display:block;margin:6px auto 4px}

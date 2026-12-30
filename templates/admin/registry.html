@@ -102,7 +102,9 @@
       <p class="muted small">For gifts that didn't come through the registry, like a card in the mail from someone who couldn't come.</p>
       <label>Name<input name="g_name" required placeholder="e.g. Aunt Linda & Uncle Joe"></label>
       <label>Gift<input name="g_gift" placeholder="e.g. Card with a check, Le Creuset pot"></label>
-      <label class="wide">Mailing address<textarea name="g_address" rows="2" placeholder="Street&#10;City, State ZIP"></textarea></label>
+      <label class="wide">Find their address<input id="gSearch" placeholder="Start typing the street address" data-addr data-fill="#gAddr" data-verified="#gVer"></label>
+      <label class="wide">Mailing address<textarea id="gAddr" name="g_address" rows="2" placeholder="Street&#10;City, State ZIP"></textarea></label>
+      <input type="hidden" id="gVer" name="g_verified" value="">
       <label class="wide">Note<input name="g_note" placeholder="Optional"></label>
       <button class="btn" name="action" value="giver_add">Add to thank-you list</button>
     </form>
@@ -110,6 +112,7 @@
 </section>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='address.js') }}"></script>
 <script>
 // drag a gift card (mouse or finger) to reorder; the new order saves on drop
 (() => {

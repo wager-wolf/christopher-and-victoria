@@ -860,6 +860,7 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
   function harp() {
     const AC = window.AudioContext || window.webkitAudioContext;
     const a = song; a.currentTime = SONG_START;
+    a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = true; a.playbackRate = 0.88;  // a touch slower, same key
     let ac = null, g = null;
     try { ac = new AC(); const src = ac.createMediaElementSource(a); g = ac.createGain(); g.gain.value = 0.0001; src.connect(g); g.connect(ac.destination);
       const t = ac.currentTime; g.gain.exponentialRampToValueAtTime(0.9, t + 1.2); } catch (e) { a.volume = .9; }
