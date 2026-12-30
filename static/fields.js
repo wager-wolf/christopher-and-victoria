@@ -27,6 +27,20 @@
     if (d[0] === "1") d = d.slice(1);
     return d.length === 10;
   }
+  var EMAIL = /^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
+  function emailOk(v) { return EMAIL.test(String(v || "").trim()); }
+  // common slips in the provider part -> the address they meant
+  var FIX = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmal.com": "gmail.com", "gamil.com": "gmail.com", "gnail.com": "gmail.com",
+    "gmail.co": "gmail.com", "gmail.con": "gmail.com", "gmail.cm": "gmail.com", "gmail.om": "gmail.com", "gmail.comm": "gmail.com",
+    "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com", "yahoo.con": "yahoo.com", "yahoo.co": "yahoo.com",
+    "hotmal.com": "hotmail.com", "hotmial.com": "hotmail.com", "hotmail.con": "hotmail.com", "hotmail.co": "hotmail.com",
+    "outlok.com": "outlook.com", "outlook.con": "outlook.com", "iclod.com": "icloud.com", "icloud.con": "icloud.com",
+    "aol.con": "aol.com", "comcast.ner": "comcast.net", "verizon.ner": "verizon.net" };
+  function emailFix(v) {
+    var m = String(v || "").trim().toLowerCase().match(/^(.+)@(.+)$/);
+    return m && FIX[m[2]] ? m[1] + "@" + FIX[m[2]] : "";
+  }
+  window.emailOk = emailOk; window.emailFix = emailFix;
   window.fmtPhone = fmtPhone;
   window.phoneOk = phoneOk;
 
@@ -61,7 +75,25 @@
         var v = el.value.replace(/\s+/g, "");
         if (v !== el.value) el.value = v;
       });
-      el.addEventListener("blur", function () { el.value = el.value.trim().toLowerCase(); });
+      var hint = document.createElement("p");
+      hint.className = "fhint"; hint.setAttribute("aria-live", "polite"); hint.hidden = true;
+      el.insertAdjacentElement("afterend", hint);
+      var check = function () {
+        var v = el.value.trim();
+        hint.hidden = true; hint.textContent = ""; el.removeAttribute("aria-invalid");
+        if (!v) return;
+        var fix = emailFix(v);
+        if (fix) {
+          hint.hidden = false; hint.innerHTML = 'Did you mean <button type="button" class="fhint-fix"></button>?';
+          var b = hint.querySelector("button"); b.textContent = fix;
+          b.addEventListener("click", function () { el.value = fix; check(); el.focus(); });
+        } else if (!emailOk(v)) {
+          hint.hidden = false; el.setAttribute("aria-invalid", "true");
+          hint.textContent = "Please enter a valid email address, like name@gmail.com.";
+        }
+      };
+      el.addEventListener("blur", function () { el.value = el.value.trim().toLowerCase(); check(); });
+      el.addEventListener("input", function () { if (!hint.hidden && emailOk(el.value)) { hint.hidden = true; el.removeAttribute("aria-invalid"); } });
     }
   }
   function scan() { document.querySelectorAll('input[type="tel"], input[type="email"]').forEach(wire); }

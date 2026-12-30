@@ -641,3 +641,8 @@ a.gname:hover{text-decoration:underline;text-underline-offset:3px}
 .rc-need{margin:4px 0 0;font-size:14px;color:#2c4636}
 @media(max-width:600px){.rc-onfile li span{width:86px}}
 .reg-priv{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;margin:4px auto 22px;padding:9px 18px;border-radius:999px;background:#eef4ec;color:#2c4636;font:500 14.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+
+/* email hint under the field */
+.fhint{margin:6px 0 0;font:14px/1.4 system-ui,-apple-system,sans-serif;color:#a0372a;text-align:left}
+.fhint-fix{background:none;border:0;padding:0;font:inherit;font-weight:600;color:#2c4636;text-decoration:underline;cursor:pointer}
+input[aria-invalid="true"]{border-color:#c0645a!important}

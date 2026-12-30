@@ -75,6 +75,14 @@ DEFAULT_MEALS = [
     {"id": "black-bean-croquette", "name": "Black bean croquette", "silent": True, "tags": ["Vegan", "Gluten free"],
      "desc": "Sweet potato hash, avocado mousse, pepita salsa macha"},
 ]
+
+EMAIL_RE = re.compile(r"[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,24}")
+
+
+def _email_ok(e):
+    """name@provider.com: an @, a provider name and a real-looking ending (.com, .net, .co.uk ...)."""
+    return bool(EMAIL_RE.fullmatch((e or "").strip()))
+
 def _unseed_album():
     """Engagement photos live on the details page, not in the downloadable album: remove any copies added earlier."""
     names = ["01-ring.jpg", "02-coca-cola.jpg", "03-sunlit-hug.jpg", "04-piggyback.jpg", "05-prize-wall.jpg"]
@@ -560,8 +568,8 @@ def _code_key(iid):
 def invitation_send(iid):
     inv = inv_by_id(iid) or abort(404)
     email = request.form.get("email", "").strip()
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
-        return jsonify(ok=False, error="Please enter a valid email so we can send your confirmation."), 400
+    if not _email_ok(email):
+        return jsonify(ok=False, error="Please enter a valid email address, like name@gmail.com."), 400
     phone = sv.normalize_phone(request.form.get("phone", ""))  # asked every time; saved once the code is confirmed
     if not phone:
         return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
@@ -887,7 +895,7 @@ def admin_list_save(iid=None):
     if phone_raw and not phone:
         flash(f"\u201c{phone_raw}\u201d doesn't look like a phone number, so nothing was saved.")
         return redirect(url_for("admin_list") + (f"#i{iid}" if iid else ""))
-    if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+    if email and not _email_ok(email):
         flash(f"\u201c{email}\u201d doesn't look like an email, so nothing was saved.")
         return redirect(url_for("admin_list") + (f"#i{iid}" if iid else ""))
     firsts, lasts, ids = f.getlist("first"), f.getlist("last"), f.getlist("gid")
@@ -967,7 +975,7 @@ def admin_guest(gid=None):
             errors["phone"] = "That phone number doesn't look right."
         if form["status"] not in ("pending", "yes", "no"):
             errors["status"] = "Choose a status."
-        if form["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", form["email"]):
+        if form["email"] and not _email_ok(form["email"]):
             errors["email"] = "That email doesn't look right."
         inv_choice = f.get("invitation", "")
         new_label = f.get("new_invitation", "").strip()
@@ -1317,7 +1325,7 @@ def admin_settings():
 @admin_required
 def admin_test_email():
     to = request.form.get("to", "").strip()
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", to):
+    if not _email_ok(to):
         flash("Enter a valid email address for the test.")
         return redirect(url_for("admin_settings"))
     ms = meals()
@@ -1554,8 +1562,8 @@ def registry_checkout_send():
         return jsonify(ok=False, error="Please choose one of the two options above."), 400
     if not phone:
         return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
-        return jsonify(ok=False, error="Please enter a valid email so we can send you the gift links."), 400
+    if not _email_ok(email):
+        return jsonify(ok=False, error="Please enter a valid email address, like name@gmail.com."), 400
     if not (addr["address"] and addr["city"] and addr["state"] and addr["zip"]):
         return jsonify(ok=False, error="Please enter your full mailing address so we can send a thank-you note."), 400
     key = _code_key(inv["id"]) if inv else _giver_code_key(phone)

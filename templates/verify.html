@@ -49,7 +49,7 @@ const cooldown = () => {
 const send = async (btn, errEl) => {
   const ph = document.getElementById("phone"), em = document.getElementById("email");
   if (ph && !phoneOk(ph.value)) { errEl.textContent = "Please enter your mobile number."; ph.focus(); return; }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim())) { errEl.textContent = "Please enter your email address."; em.focus(); return; }
+  if (!emailOk(em.value)) { errEl.textContent = "Please enter a valid email address, like name@gmail.com."; em.focus(); return; }
   btn.disabled = true; errEl.textContent = "";
   const d = await post(`/invitation/${iid}/send`, Object.assign({ email: em.value }, ph ? { phone: ph.value } : {}));
   btn.disabled = false;
