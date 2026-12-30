@@ -1557,15 +1557,75 @@ def _census_lookup(q):
     return out
 
 
+_US_STATES = {"alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO", "connecticut": "CT",
+    "delaware": "DE", "district of columbia": "DC", "florida": "FL", "georgia": "GA", "hawaii": "HI", "idaho": "ID", "illinois": "IL",
+    "indiana": "IN", "iowa": "IA", "kansas": "KS", "kentucky": "KY", "louisiana": "LA", "maine": "ME", "maryland": "MD",
+    "massachusetts": "MA", "michigan": "MI", "minnesota": "MN", "mississippi": "MS", "missouri": "MO", "montana": "MT", "nebraska": "NE",
+    "nevada": "NV", "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY", "north carolina": "NC",
+    "north dakota": "ND", "ohio": "OH", "oklahoma": "OK", "oregon": "OR", "pennsylvania": "PA", "rhode island": "RI",
+    "south carolina": "SC", "south dakota": "SD", "tennessee": "TN", "texas": "TX", "utah": "UT", "vermont": "VT", "virginia": "VA",
+    "washington": "WA", "west virginia": "WV", "wisconsin": "WI", "wyoming": "WY", "puerto rico": "PR"}
+
+
+def _photon_lookup(q):
+    """As-you-type suggestions from partial input (OpenStreetMap via Photon, free, no key),
+    weighted toward the Philadelphia area. Only full street addresses come back."""
+    import urllib.request
+    u = ("https://photon.komoot.io/api/?limit=8&lang=en&lat=40.04&lon=-75.36&location_bias_scale=0.3&q=" + urllib.parse.quote(q))
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "happilyeverbolinger.com"}), timeout=6) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:  # noqa: BLE001
+        logging.warning("address suggest failed: %s", e)
+        return []
+    out = []
+    for f in data.get("features") or []:
+        pr = f.get("properties") or {}
+        if not (pr.get("housenumber") and pr.get("street")):
+            continue
+        cc = (pr.get("countrycode") or "").upper()
+        city = pr.get("city") or pr.get("town") or pr.get("village") or pr.get("district") or pr.get("county") or ""
+        st = pr.get("state") or ""
+        st = _US_STATES.get(st.lower(), st) if cc == "US" else st
+        zp = (pr.get("postcode") or "").split(";")[0]
+        street = f"{pr['housenumber']} {pr['street']}"
+        l2 = ", ".join(x for x in (city, f"{st} {zp}".strip()) if x)
+        if cc and cc != "US":
+            l2 = f"{l2}, {pr.get('country') or cc}".strip(", ")
+        out.append({"street": street, "city": city, "state": st, "zip": zp, "l1": street, "l2": l2, "verified": False, "_cc": cc})
+    return out
+
+
 @app.get("/api/address")
 def api_address():
-    """Address suggestions while someone types a mailing address."""
+    """Address suggestions while someone types a mailing address. Census matches are verified
+    addresses; partial-input suggestions fill the gaps and are checked against the Census on pick."""
     q = re.sub(r"\s+", " ", request.args.get("q", "")).strip()[:200]
-    if len(q) < 6 or not re.search(r"\d", q):
+    if len(q) < 5 or not re.search(r"\d", q):
         return jsonify([])
-    if not sv.allow(f"addr:{client_ip()}", 120, 600):
+    if not sv.allow(f"addr:{client_ip()}", 150, 600):
         return jsonify([])
-    return jsonify(_census_lookup(q))
+    out, seen = [], set()
+    for a in _census_lookup(q):
+        a = dict(a, verified=True)
+        out.append(a); seen.add((a["street"].lower(), a["zip"]))
+    if len(out) < 3:
+        for a in _photon_lookup(q):
+            k = (a["street"].lower(), a["zip"])
+            if k in seen:
+                continue
+            seen.add(k); a.pop("_cc", None); out.append(a)
+    return jsonify(out[:8])
+
+
+@app.get("/api/address/verify")
+def api_address_verify():
+    """Check one picked address against the Census; returns the standardized address if it matches."""
+    q = re.sub(r"\s+", " ", request.args.get("q", "")).strip()[:250]
+    if len(q) < 8 or not sv.allow(f"addrv:{client_ip()}", 60, 600):
+        return jsonify(ok=False)
+    m = _census_lookup(q)
+    return jsonify(ok=bool(m), match=m[0] if m else None)
 
 
 @app.get("/registry/checkout/party/<int:iid>")

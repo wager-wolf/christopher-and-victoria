@@ -55,13 +55,26 @@
       if (state) state.value = a.state;
       if (zip) zip.value = a.zip;
       if (target) target.value = a.street + "\n" + a.l2;
-      picked = el.value; setVerified(true); close();
+      picked = el.value; close();
+      if (a.verified) { setVerified(true); }
+      else {
+        setVerified(false);
+        // a suggestion from partial typing: confirm it with the Census before calling it verified
+        fetch("/api/address/verify?q=" + encodeURIComponent([a.street, a.city, a.state, a.zip].filter(Boolean).join(", ")))
+          .then(function (r) { return r.json(); }).then(function (d) {
+            if (!d || !d.ok || picked !== el.value) return;
+            var m = d.match; el.value = m.street; picked = el.value;
+            if (city) city.value = m.city; if (state) state.value = m.state; if (zip) zip.value = m.zip;
+            if (target) target.value = m.street + "\n" + m.l2;
+            setVerified(true);
+          }).catch(function () {});
+      }
       [el, city, state, zip, target].forEach(function (x) { if (x) x.dispatchEvent(new Event("change", { bubbles: true })); });
     };
     var look = function () {
       var q = el.value.trim();
       if (city && city.value && !picked) q += " " + city.value;
-      if (q.length < 6 || !/\d/.test(q) || q === last) return;
+      if (q.length < 5 || !/\d/.test(q) || q === last) return;
       last = q;
       fetch("/api/address?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
         if (el.value.trim() === "" ) return;
