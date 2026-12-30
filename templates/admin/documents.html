@@ -1,0 +1,103 @@
+{% extends "admin/base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Contracts &amp; documents</h2>
+  <p class="hint">Private to you two: only someone signed in to this dashboard can open these. Files are kept in cloud storage (Cloudflare R2). PDF, JPG, PNG or Word, up to 40 MB each. You can select many at once.</p>
+  <label class="drop" id="drop">
+    <input type="file" id="pick" accept="application/pdf,image/jpeg,image/png,.docx" multiple>
+    <b>Choose files</b><span>or drag them here</span>
+  </label>
+  <div id="prog" class="prog" hidden><div class="bar"><i id="bar"></i></div><p id="progText"></p><ul id="errs" class="errs"></ul></div>
+</section>
+
+{% for cat in cats %}{% set rows = docs|selectattr('category', 'equalto', cat)|list %}{% if rows %}
+<section class="card">
+  <h2>{{ 'Insurance' if cat == 'Insurance' else cat ~ 's' }} <i class="count">{{ rows|length }}</i></h2>
+  <ul class="doclist">
+    {% for d in rows %}
+    <li class="doc" id="d{{ d.id }}">
+      <div class="dhead">
+        <span class="dicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
+        <div class="dmain">
+          <a class="dtitle" href="{{ url_for('admin_document_file', did=d.id) }}" target="_blank" rel="noopener">{{ d.title }}</a>
+          <span class="dmeta">{% if d.vendor %}{{ d.vendor }} · {% endif %}{{ d.mime.split('/')[-1]|upper if d.mime != 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' else 'DOCX' }} · {{ '%.0f'|format(d.bytes / 1024) }} KB · added {{ d.created_at[:10] }}</span>
+          {% if d.notes %}<p class="dnotes">{{ d.notes }}</p>{% endif %}
+        </div>
+        <div class="dbtns">
+          <a class="btn ghost sm" href="{{ url_for('admin_document_file', did=d.id) }}" target="_blank" rel="noopener">Open</a>
+          <a class="btn ghost sm" href="{{ url_for('admin_document_file', did=d.id, dl=1) }}">Download</a>
+        </div>
+      </div>
+      <details class="dedit"><summary>Edit details</summary>
+        <form method="post" action="{{ url_for('admin_document_edit', did=d.id) }}" class="dform">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <label>Title<input name="title" value="{{ d.title }}" maxlength="120"></label>
+          <label>Vendor<input name="vendor" value="{{ d.vendor }}" maxlength="120"></label>
+          <label>Type<select name="category">{% for c in cats %}<option {{ 'selected' if c == d.category }}>{{ c }}</option>{% endfor %}</select></label>
+          <label class="full">Notes (key dates, amounts, contacts)<textarea name="notes" rows="5" maxlength="4000">{{ d.notes }}</textarea></label>
+          <div class="full drow">
+            <button class="btn sm" name="action" value="save">Save</button>
+            <button class="btn ghost sm" name="action" value="up" aria-label="Move up">&uarr;</button>
+            <button class="btn ghost sm" name="action" value="down" aria-label="Move down">&darr;</button>
+            <button class="btn ghost sm danger" name="action" value="delete" onclick="return confirm('Remove this document?')">Remove</button>
+          </div>
+        </form>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}{% endfor %}
+{% if not docs %}<section class="card"><p class="muted">No documents yet.</p></section>{% endif %}
+<style>
+.doclist{list-style:none;margin:0;padding:0}
+.doc{border-top:1px solid rgba(0,0,0,.08);padding:14px 0}
+.doc:first-child{border-top:0}
+.dhead{display:flex;gap:12px;align-items:flex-start}
+.dicon{color:#4f6b52;margin-top:2px}
+.dmain{flex:1;min-width:0}
+.dtitle{font-weight:600;font-size:16px;text-decoration:none;color:inherit}
+.dtitle:hover{text-decoration:underline}
+.dmeta{display:block;font-size:13px;opacity:.65;margin-top:2px}
+.dnotes{white-space:pre-line;font-size:14px;margin:8px 0 0;line-height:1.5}
+.dbtns{display:flex;gap:6px;flex-shrink:0}
+.dedit{margin:8px 0 0 34px}
+.dedit summary{cursor:pointer;font-size:13px;opacity:.7}
+.dform{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.dform label{display:flex;flex-direction:column;font-size:13px;gap:4px}
+.dform .full{grid-column:1/-1}
+.drow{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:640px){.dhead{flex-wrap:wrap}.dbtns{width:100%;padding-left:34px}.dform{grid-template-columns:1fr}.dedit{margin-left:0}}
+</style>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+const csrf = document.querySelector("meta[name=csrf]").content;
+const pick = document.getElementById("pick"), drop = document.getElementById("drop");
+async function upload(files) {
+  files = [...files];
+  if (!files.length) return;
+  const prog = document.getElementById("prog"), bar = document.getElementById("bar"), txt = document.getElementById("progText"), errs = document.getElementById("errs");
+  prog.hidden = false; errs.innerHTML = ""; let done = 0, bad = 0;
+  for (const f of files) {
+    txt.textContent = `Uploading ${done + 1} of ${files.length}: ${f.name}`;
+    const fd = new FormData(); fd.append("file", f);
+    let d;
+    if (f.size > 40 * 1024 * 1024) d = { ok: false, error: "Larger than 40 MB." };
+    else d = await fetch("/admin/documents/upload", { method: "POST", headers: { "X-CSRF": csrf }, body: fd })
+      .then(r => r.json()).catch(() => ({ ok: false, error: "Upload failed (connection or file too large)." }));
+    if (!d.ok) { bad++; const li = document.createElement("li"); li.textContent = `${f.name}: ${d.error}`; errs.appendChild(li); }
+    done++; bar.style.width = (100 * done / files.length) + "%";
+  }
+  txt.textContent = `Uploaded ${done - bad} of ${files.length} files.` + (bad ? " See the problems below." : " Refreshing…");
+  setTimeout(() => location.reload(), bad ? 4000 : 700);
+}
+pick.addEventListener("change", () => upload(pick.files));
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => upload(e.dataTransfer.files));
+}
+</script>
+{% endblock %}

@@ -24,6 +24,7 @@ from markupsafe import escape
 
 from wedding import photos as ph
 from wedding import db, preview, r2, services as sv
+from wedding import docs as dx
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("wedding")
@@ -2031,6 +2032,78 @@ def admin_photo_edit(pid):
             for n, r in enumerate(rows):
                 db.execute("UPDATE photos SET sort = ? WHERE id = ?", (n + 1, r["id"]))
     return redirect(url_for("admin_photos") + f"#p{pid}")
+
+
+DOC_CATS = ["Contract", "Insurance", "Receipt", "Other"]
+
+
+@app.get("/admin/documents")
+@admin_required
+def admin_documents():
+    items = db.query("SELECT * FROM documents ORDER BY sort, id")
+    return render_template("admin/documents.html", docs=items, cats=DOC_CATS)
+
+
+@app.post("/admin/documents/upload")
+@admin_required
+def admin_documents_upload():
+    f = request.files.get("file")
+    if not f:
+        return jsonify(ok=False, error="No file received."), 400
+    try:
+        data = f.read()
+        token, mime = dx.save(data, f.mimetype or "")
+    except ValueError as e:
+        return jsonify(ok=False, error=str(e)), 400
+    except Exception:
+        log.exception("document upload failed")
+        return jsonify(ok=False, error="Upload failed. Please try again."), 500
+    top = db.query("SELECT COALESCE(MAX(sort), 0) AS m FROM documents", one=True)["m"]
+    title = dx.nice_title(f.filename)
+    cat = "Insurance" if "insurance" in title.lower() else "Contract" if "contract" in title.lower() else "Other"
+    did = db.execute("INSERT INTO documents (token, title, category, filename, bytes, mime, sort, created_at) "
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                     (token, title, cat, (f.filename or "")[:160], len(data), mime, top + 1, db.now_iso()))
+    return jsonify(ok=True, id=did)
+
+
+@app.get("/admin/documents/<int:did>/file")
+@admin_required
+def admin_document_file(did):
+    d = db.query("SELECT * FROM documents WHERE id = ?", (did,), one=True) or abort(404)
+    ext = dx.TYPES.get(d["mime"], "bin")
+    name = re.sub(r"[^A-Za-z0-9 &()\-]+", "", d["title"]).strip() or "document"
+    resp = send_file(io.BytesIO(dx.get(d["token"], d["mime"])), mimetype=d["mime"],
+                     as_attachment=request.args.get("dl") == "1", download_name=f"{name}.{ext}")
+    resp.headers["Cache-Control"] = "private, no-store"
+    return resp
+
+
+@app.post("/admin/documents/<int:did>")
+@admin_required
+def admin_document_edit(did):
+    d = db.query("SELECT * FROM documents WHERE id = ?", (did,), one=True) or abort(404)
+    act = request.form.get("action")
+    if act == "delete":
+        dx.delete(d["token"], d["mime"])
+        db.execute("DELETE FROM documents WHERE id = ?", (did,))
+        flash("Document removed.")
+        return redirect(url_for("admin_documents"))
+    if act == "save":
+        cat = request.form.get("category", "")
+        db.execute("UPDATE documents SET title = ?, vendor = ?, category = ?, notes = ? WHERE id = ?",
+                   ((request.form.get("title", "").strip() or d["title"])[:120], request.form.get("vendor", "").strip()[:120],
+                    cat if cat in DOC_CATS else d["category"], request.form.get("notes", "").strip()[:4000], did))
+        flash("Saved.")
+    elif act in ("up", "down"):
+        rows = db.query("SELECT id FROM documents ORDER BY sort, id")
+        i = next(n for n, r in enumerate(rows) if r["id"] == did)
+        j = i - 1 if act == "up" else i + 1
+        if 0 <= j < len(rows):
+            rows[i], rows[j] = rows[j], rows[i]
+            for n, r in enumerate(rows):
+                db.execute("UPDATE documents SET sort = ? WHERE id = ?", (n + 1, r["id"]))
+    return redirect(url_for("admin_documents") + f"#d{did}")
 
 
 @app.errorhandler(404)
