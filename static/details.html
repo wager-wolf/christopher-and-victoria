@@ -178,7 +178,7 @@ nav .links a.navbtn:hover{color:var(--gold,#b08a46);background:color-mix(in srgb
 .count div{display:grid}
 .count b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(30px,5vw,42px);line-height:1;font-variant-numeric:tabular-nums}
 .count span{font-size:13px;color:var(--soft)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 30px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:400 15px Jost,sans-serif;text-decoration:none;cursor:pointer;transition:.2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 30px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:400 15px Jost,sans-serif;text-decoration:none;cursor:pointer;transition:.2s}
 .btn:hover{background:transparent;color:var(--ink)}
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn.ghost:hover{background:var(--ink);color:var(--bg)}
@@ -435,7 +435,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 #intro.go .ix-glow{animation:ixGlow 10s ease-in forwards}
 @keyframes ixGlow{0%,55%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(2.6)}}
 #intro.ix-out{transition:opacity 1.8s ease,filter 1.8s ease,visibility 0s 1.8s;opacity:0;filter:blur(8px);visibility:hidden}
-.ix-skip{position:absolute;right:18px;bottom:18px;z-index:6;border:1px solid rgba(240,225,180,.55);background:rgba(10,20,14,.45);color:#f1e4c2;font:500 12px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:9px 16px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)}
+.ix-skip{position:absolute;right:18px;bottom:18px;z-index:6;border:1px solid rgba(240,225,180,.55);background:rgba(10,20,14,.45);color:#f1e4c2;font:500 12px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:9px 16px;border-radius:4px;cursor:pointer;backdrop-filter:blur(4px)}
 .ix-skip:hover{background:rgba(10,20,14,.7)}
 .intro-hero:not(.hero-go) .hero .wreath,.intro-hero:not(.hero-go) .hero .txt>*,.intro-hero:not(.hero-go) .hero .where,.intro-hero:not(.hero-go) .hero .count,.intro-hero:not(.hero-go) .hero .btn{opacity:0}
 .hero-go .hero .wreath{animation:heroIn 1.5s cubic-bezier(.2,.7,.2,1) .2s both}
@@ -454,7 +454,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .an-body{margin:0 auto;max-width:42ch;color:#4a5248;font-size:16.5px;line-height:1.6}
 .an-rule{display:flex;align-items:center;justify-content:center;gap:10px;color:#b8924a;font-size:11px;margin-top:14px}
 .an-rule::before,.an-rule::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,#b8924a,transparent)}
-.hotel .btn.book{display:inline-flex;margin-top:14px;padding:13px 28px;border-radius:999px;border:0;background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b;font-weight:600;letter-spacing:.04em;box-shadow:0 8px 22px rgba(199,159,85,.35);text-decoration:none}
+.hotel .btn.book{display:inline-flex;margin-top:14px;padding:13px 28px;border-radius:4px;border:0;background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b;font-weight:600;letter-spacing:.04em;box-shadow:0 8px 22px rgba(199,159,85,.35);text-decoration:none}
 .hotel .btn.book:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(199,159,85,.5)}
 /* timeline: stand-out pass */
 .sched::before{width:2px;left:30.5px;bottom:var(--rail-b,30px);background:linear-gradient(180deg,transparent,#e2c27d 6%,#c79f55 50%,#e2c27d);opacity:1;box-shadow:0 0 10px rgba(226,194,125,.45)}
@@ -509,7 +509,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .sched .ev::after{display:none}
 .ev-pic img,.sched li:hover .ev-pic img{transform:none!important;transition:none!important}
 .reg-cta{text-align:center;margin-top:clamp(24px,3vw,36px)}
-.reg-cta .btn.book{display:inline-flex;padding:15px 34px;border-radius:999px;border:0;background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b;font:600 16px Jost,sans-serif;letter-spacing:.04em;box-shadow:0 8px 22px rgba(199,159,85,.35);text-decoration:none}
+.reg-cta .btn.book{display:inline-flex;padding:15px 34px;border-radius:4px;border:0;background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b;font:600 16px Jost,sans-serif;letter-spacing:.04em;box-shadow:0 8px 22px rgba(199,159,85,.35);text-decoration:none}
 .reg-cta .btn.book:hover{box-shadow:0 10px 26px rgba(199,159,85,.5)}
 .pola.solo{width:clamp(190px,30vw,300px)!important}
 #intro .ix-motes,#intro .ix-burst{display:none!important}
@@ -550,7 +550,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .h-sub{text-align:center;color:var(--soft);font-size:14.5px;margin:6px 0 16px}
 .h-others ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .h-others a{text-decoration:underline}
-.h-others a.h-site{display:inline-flex;margin-top:10px;padding:8px 16px;border-radius:999px;border:1px solid #d9b46a;color:light-dark(#8a6a2c,#f0d898);font:600 12.5px Jost,sans-serif;letter-spacing:.06em;text-decoration:none;transition:background .2s}
+.h-others a.h-site{display:inline-flex;margin-top:10px;padding:8px 16px;border-radius:4px;border:1px solid #d9b46a;color:light-dark(#8a6a2c,#f0d898);font:600 12.5px Jost,sans-serif;letter-spacing:.06em;text-decoration:none;transition:background .2s}
 .h-others a.h-site:hover{background:rgba(217,180,106,.14)}
 .h-others li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:light-dark(#fffdf6,#1a2c22)}
 .h-num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid #d9b46a;color:#d9b46a;font:500 18px "Cormorant Garamond",serif}
