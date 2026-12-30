@@ -38,7 +38,8 @@ const CONFIG = {
     { time: "5:00", ampm: "pm", title: "Guests arrive", img: "/static/photos/pomme-fountain.jpg", alt: "The fountain in Pomme's garden", range: "5:00 – 5:30 pm", note: "Please allow time for parking and finding your seat.", icon: "arch" },
     { time: "5:30", ampm: "pm", title: "Wedding Ceremony", img: "/static/photos/pomme-garden.jpg", alt: "Pomme's ceremony garden with a white arbor", range: "5:30 – 6:00 pm", note: "Beneath the trees in Pomme's garden.", icon: "rings" },
     { time: "6:00", ampm: "pm", title: "Cocktail Hour", img: "/static/photos/pomme-cocktails.jpg", alt: "Grilled shrimp hors d\'oeuvres on lemon slices", range: "6:00 – 7:00 pm", note: "Drinks and hors d'oeuvres to start the celebration.", icon: "glasses" },
-    { time: "7:00", ampm: "pm", title: "Reception", img: "/static/photos/pomme-reception.jpg", alt: "Pomme's candlelit reception room", range: "7:00 – 11:00 pm", note: "Dinner, toasts, and dancing into the night.", icon: "music" }
+    { time: "7:00", ampm: "pm", title: "Reception", img: "/static/photos/pomme-reception.jpg", alt: "Pomme's candlelit reception room", range: "7:00 – 11:00 pm", note: "Dinner, toasts, and dancing into the night.", icon: "music" },
+    { time: "9:30", ampm: "pm", title: "Shuttle to The Radnor Hotel", img: "/static/photos/hotels/radnor.jpg", alt: "The Radnor Hotel", range: "9:30 – 11:30 pm", note: "Rides from Pomme back to The Radnor Hotel for guests staying in our room block.", icon: "bus" }
   ],
   mapQuery: "Pomme, 175 King of Prussia Rd, Radnor, PA 19087",  // pinned on the map
   dressCode: "Formal Attire",
@@ -53,7 +54,7 @@ const CONFIG = {
   travel: [
     { name: "The Radnor Hotel", featured: true, rating: "4.3", reviews: "1,148", img: "/static/photos/hotels/radnor.jpg", address: "591 E Lancaster Ave, Wayne, PA 19087", phone: "610-688-5800",
       detail: "Just a few minutes from Pomme. We've reserved a block of rooms for the nights of June 10 and 11, and the hotel is offering our guests a discounted group rate. Please book by May 10, 2027.",
-      shuttle: "A shuttle will run from Pomme to The Radnor Hotel after the reception, so guests staying with us have a safe ride back.",
+      shuttle: "A shuttle will run from Pomme to The Radnor Hotel from 9:30 to 11:30 pm, so guests staying with us have a safe ride back.",
       link: "https://www.reseze.net/servlet/SendPage?hotelid=1823&skipfirstpage=true&page=67656", linkText: "Book your room" },
     { name: "The Brandywine, Radnor", rating: "4.2", reviews: "40", img: "/static/photos/hotels/brandywine.jpg", note: "A Tribute Portfolio Hotel", address: "165 King of Prussia Rd, Radnor, PA 19087", phone: "484-584-0445", dist: "Next door to Pomme", walk: "Walkable", site: "https://www.marriott.com/PHLTR" },
     { name: "The Inn at Villanova University", rating: "4.6", reviews: "357", img: "/static/photos/hotels/inn-at-villanova.jpg", address: "601 County Line Rd, Wayne, PA 19087", phone: "610-519-8000", dist: "About 1 mile from Pomme", site: "https://theinnatvillanova.com/" },
@@ -66,7 +67,7 @@ const CONFIG = {
     { q: "When should I arrive?", a: "Guests arrive at 5:00 pm and the ceremony begins at 5:30 pm. Please allow a little time for parking and finding your seat." },
     { q: "What should I wear?", a: "The dress code is formal attire. The ceremony is outdoors in Pomme's garden, so consider comfortable shoes for grass and a light layer for the evening." },
     { q: "Where should I stay?", a: "We have a room block at The Radnor Hotel with a discounted group rate. Please book by May 10, 2027. The Brandywine is right next door to Pomme if you'd like to walk." },
-    { q: "Will there be transportation?", a: "Yes. A shuttle will run from Pomme back to The Radnor Hotel after the reception so everyone gets home safely." },
+    { q: "Will there be transportation?", a: "Yes. A shuttle will run from Pomme back to The Radnor Hotel from 9:30 to 11:30 pm so everyone gets home safely." },
     { q: "When is the RSVP deadline?", a: "Please RSVP by May 1, 2027. Tap RSVP at the top of the page and search your name to find your invitation." },
     { q: "Can I change my RSVP?", a: "Yes. Search your name again on the RSVP page before the deadline and update your answers." },
     { q: "Is there a vegan option?", a: "Yes. When you RSVP, check the vegan option for anyone who'd like it. Let us know about any allergies in the dietary notes." },
@@ -977,7 +978,8 @@ const ICONS = {
   arch: '<path d="M6 21V11a6 6 0 0 1 12 0v10M3 21h18M9 21v-6a3 3 0 0 1 6 0v6"/><path d="M12 2.5l.6 1.3 1.4.2-1 1 .2 1.4-1.2-.7-1.2.7.2-1.4-1-1 1.4-.2z"/>',
   rings: '<circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="M13.2 4.5l1.8-2 1.8 2-1.8 2z"/>',
   glasses: '<path d="M5 3h5l-.5 6a2 2 0 0 1-4 0zM14 3h5l-.5 6a2 2 0 0 1-4 0zM7.5 11v8M16.5 11v8M5 19h5M14 19h5"/><path d="M11.2 5.5l1.6-1M11.4 8l1.4.3"/>',
-  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  bus: '<rect x="4" y="3" width="16" height="14" rx="2.5"/><path d="M4 11h16M8 3v8M16 3v8M6 17v3M18 17v3"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/>'
 };
 (() => { const c = document.getElementById("count"); if (c) document.body.appendChild(c); })();
 (() => { const n = document.querySelector("nav"); const f = () => n && document.documentElement.style.setProperty("--navh", n.offsetHeight + "px"); f(); addEventListener("resize", f); })();
