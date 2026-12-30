@@ -651,3 +651,6 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
   -webkit-box-shadow:0 0 0 1000px #fffdf5 inset!important;box-shadow:0 0 0 1000px #fffdf5 inset!important;
   -webkit-text-fill-color:#1f2b22!important;caret-color:#1f2b22;transition:background-color 9999s ease-out 0s}
 input:autofill{background:#fffdf5!important;color:#1f2b22!important}
+
+.rc-manual{justify-self:start;margin-top:2px;font:13.5px system-ui,-apple-system,sans-serif;color:#2c4636;background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer}
+.rc-row[hidden]{display:none}

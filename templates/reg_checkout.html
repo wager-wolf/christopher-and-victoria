@@ -47,9 +47,11 @@
           </div>
           <div class="rc-f" data-f="address">
             <label for="address">Mailing address <span class="req">*</span></label>
-            <input id="address" placeholder="Start typing your street address" data-addr data-city="#city" data-state="#state" data-zip="#zip" data-verified="#addrVerified">
+            <input id="address" placeholder="Start typing your address" data-addr data-street="#street" data-city="#city" data-state="#state" data-zip="#zip" data-verified="#addrVerified">
+            <input type="hidden" id="street" value="">
             <input type="hidden" id="addrVerified" value="">
-            <div class="rc-row">
+            <button type="button" class="link rc-manual" id="manualBtn">Can't find it? Enter it manually</button>
+            <div class="rc-row" id="addrRow" hidden>
               <input id="city" autocomplete="address-level2" placeholder="City" aria-label="City">
               <input id="state" autocomplete="address-level1" placeholder="State" aria-label="State" maxlength="20">
               <input id="zip" autocomplete="postal-code" inputmode="numeric" placeholder="ZIP" aria-label="ZIP code" maxlength="10">
@@ -83,7 +85,17 @@
 {
 const $ = s => document.querySelector(s), csrf = document.querySelector("meta[name=csrf]").content, ids = {{ ids|tojson }};
 const post = (url, data) => fetch(url, { method: "POST", headers: { "X-CSRF": csrf }, body: new URLSearchParams(data) }).then(r => r.json()).catch(() => ({ ok: false, error: "Connection problem. Please try again." }));
-let mode = "", inv = null, timer, cool, onfile = {};
+let mode = "", inv = null, timer, cool, onfile = {}, manual = false;
+$("#manualBtn").onclick = () => {
+  manual = !manual;
+  const a = $("#address");
+  a.dataset.manual = manual ? "1" : "";
+  $("#addrRow").hidden = !manual;
+  $("#manualBtn").textContent = manual ? "Search for my address instead" : "Can\u2019t find it? Enter it manually";
+  a.placeholder = manual ? "Street address" : "Start typing your address";
+  if (manual && $("#street").value) a.value = $("#street").value;
+  a.focus();
+};
 const FIELDS = { phone: "Mobile", email: "Email", address: "Mailing address" };
 // show only the fields we still need; what's on file shows masked with a "Change" link
 const showFields = () => {
@@ -138,12 +150,13 @@ const send = async (btn, err) => {
     : !have("phone") && !phoneOk(v("phone")) ? ["phone", "Please enter your mobile number."]
     : !have("email") && !emailOk(v("email")) ? ["email", "Please enter a valid email address, like name@gmail.com."]
     : have("address") ? null
+    : !manual && !$("#street").value ? ["address", "Please choose your address from the list, or tap \u201cEnter it manually\u201d."]
     : !v("address") ? ["address", "Please enter your street address."]
     : !v("city") ? ["city", "Please enter your city."] : !v("state") ? ["state", "Please enter your state."] : !v("zip") ? ["zip", "Please enter your ZIP code."] : null;
   if (need) { err.textContent = need[1]; $("#" + need[0]).focus(); return; }
   btn.disabled = true; err.textContent = "";
   const d = await post("/registry/checkout/send", { mode, inv: inv || "", name: $("#name").value.trim(), phone: v("phone"), email: v("email"),
-    address: v("address"), city: v("city"), state: v("state"), zip: v("zip"), verified: have("address") ? "" : $("#addrVerified").value, ids });
+    address: have("address") ? "" : (manual ? v("address") : $("#street").value.trim()), city: v("city"), state: v("state"), zip: v("zip"), verified: have("address") ? "" : $("#addrVerified").value, ids });
   btn.disabled = false;
   if (!d.ok) { err.textContent = d.error; return; }
   $("#sentTo").textContent = d.masked; $("#s1").hidden = true; $("#s2").hidden = false; $("#code").focus(); cooldown();

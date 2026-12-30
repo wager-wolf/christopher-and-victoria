@@ -21,6 +21,10 @@
     if (el.dataset.addrWired) return; el.dataset.addrWired = "1";
     var pick = function (sel) { return sel ? document.querySelector(sel) : null; };
     var city = pick(el.dataset.city), state = pick(el.dataset.state), zip = pick(el.dataset.zip), ver = pick(el.dataset.verified);
+    var streetF = pick(el.dataset.street);   // one-line mode: the street part is kept here, the box shows the whole address
+    var oneLine = function () { return !!streetF && el.dataset.manual !== "1"; };
+    var session = "";
+    var newSession = function () { session = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); };
     var target = pick(el.dataset.fill);   // optional single field (textarea) to receive the whole address
     el.setAttribute("autocomplete", "off");
     el.setAttribute("role", "combobox"); el.setAttribute("aria-autocomplete", "list"); el.setAttribute("aria-expanded", "false");
@@ -49,40 +53,50 @@
       });
       list.hidden = false; el.setAttribute("aria-expanded", "true");
     };
+    var apply = function (m, verified) {
+      if (oneLine()) { el.value = m.street + (m.l2 ? ", " + m.l2 : ""); streetF.value = m.street; }
+      else { el.value = m.street; if (streetF) streetF.value = m.street; }
+      if (city) city.value = m.city || "";
+      if (state) state.value = m.state || "";
+      if (zip) zip.value = m.zip || "";
+      if (target) target.value = m.street + "\n" + (m.l2 || "");
+      picked = el.value; setVerified(!!verified);
+      [el, city, state, zip, target].forEach(function (x) { if (x) x.dispatchEvent(new Event("change", { bubbles: true })); });
+    };
     var choose = function (a) {
-      el.value = a.street;
-      if (city) city.value = a.city;
-      if (state) state.value = a.state;
-      if (zip) zip.value = a.zip;
-      if (target) target.value = a.street + "\n" + a.l2;
-      picked = el.value; close();
-      if (a.verified) { setVerified(true); }
-      else {
-        setVerified(false);
+      close();
+      if (a.google) {
+        // Google: fetch the full verified address for this suggestion
+        el.value = a.l1 + (a.l2 ? ", " + a.l2 : ""); picked = el.value;
+        fetch("/api/address/place?id=" + encodeURIComponent(a.id) + "&session=" + encodeURIComponent(session))
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.ok) apply(d.match, true); })
+          .catch(function () {});
+        newSession();
+        return;
+      }
+      apply(a, a.verified);
+      if (!a.verified) {
         // a suggestion from partial typing: confirm it with the Census before calling it verified
         fetch("/api/address/verify?q=" + encodeURIComponent([a.street, a.city, a.state, a.zip].filter(Boolean).join(", ")))
           .then(function (r) { return r.json(); }).then(function (d) {
-            if (!d || !d.ok || picked !== el.value) return;
-            var m = d.match; el.value = m.street; picked = el.value;
-            if (city) city.value = m.city; if (state) state.value = m.state; if (zip) zip.value = m.zip;
-            if (target) target.value = m.street + "\n" + m.l2;
-            setVerified(true);
+            if (d && d.ok && picked === el.value) apply(d.match, true);
           }).catch(function () {});
       }
-      [el, city, state, zip, target].forEach(function (x) { if (x) x.dispatchEvent(new Event("change", { bubbles: true })); });
     };
     var look = function () {
       var q = el.value.trim();
-      if (city && city.value && !picked) q += " " + city.value;
+      if (!oneLine() && city && city.value && !picked) q += " " + city.value;
       if (q.length < 5 || !/\d/.test(q) || q === last) return;
       last = q;
-      fetch("/api/address?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!session) newSession();
+      fetch("/api/address?q=" + encodeURIComponent(q) + "&session=" + encodeURIComponent(session)).then(function (r) { return r.json(); }).then(function (d) {
         if (el.value.trim() === "" ) return;
         items = Array.isArray(d) ? d : []; on = -1; show();
       }).catch(function () {});
     };
     el.addEventListener("input", function () {
-      if (picked && el.value !== picked) { picked = ""; setVerified(false); }
+      if (picked && el.value !== picked) { picked = ""; setVerified(false); if (oneLine()) { streetF.value = ""; [city, state, zip].forEach(function (x) { if (x) x.value = ""; }); } }
       clearTimeout(timer); timer = setTimeout(look, 280);
     });
     [city, state, zip].forEach(function (x) { if (x) x.addEventListener("input", function () { if (picked) { picked = ""; setVerified(false); } }); });
@@ -97,7 +111,7 @@
       else if (e.key === "Escape") close();
     });
     el.addEventListener("blur", function () { setTimeout(close, 150); });
-    el.addEventListener("focus", function () { if (items.length && !picked) show(); });
+    el.addEventListener("focus", function () { if (!session) newSession(); if (items.length && !picked) show(); });
   }
   function scan() { document.querySelectorAll("input[data-addr]").forEach(wire); }
   window.addrScan = scan;

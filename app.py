@@ -1596,6 +1596,74 @@ def _photon_lookup(q):
     return out
 
 
+GOOGLE_MAPS_KEY = os.environ.get("GOOGLE_MAPS_KEY", "").strip()
+
+
+def _google(method, url, body=None, fields=None):
+    import urllib.request
+    h = {"X-Goog-Api-Key": GOOGLE_MAPS_KEY, "Content-Type": "application/json"}
+    if fields:
+        h["X-Goog-FieldMask"] = fields
+    req = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None, headers=h, method=method)
+    with urllib.request.urlopen(req, timeout=6) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def _google_suggest(q, session):
+    """Google Places autocomplete: street addresses as people type, weighted toward the Main Line."""
+    try:
+        d = _google("POST", "https://places.googleapis.com/v1/places:autocomplete", {
+            "input": q, "sessionToken": session or None,
+            "includedPrimaryTypes": ["street_address", "premise", "subpremise"],
+            "locationBias": {"circle": {"center": {"latitude": 40.04, "longitude": -75.36}, "radius": 50000.0}},
+        })
+    except Exception as e:  # noqa: BLE001
+        logging.warning("google autocomplete failed: %s", e)
+        return None
+    out = []
+    for sg in d.get("suggestions") or []:
+        pp = sg.get("placePrediction") or {}
+        sf = pp.get("structuredFormat") or {}
+        l1 = (sf.get("mainText") or {}).get("text") or (pp.get("text") or {}).get("text", "")
+        l2 = re.sub(r",\s*USA$", "", (sf.get("secondaryText") or {}).get("text", ""))
+        if pp.get("placeId") and l1:
+            out.append({"id": pp["placeId"], "l1": l1, "l2": l2, "google": True})
+    return out
+
+
+@app.get("/api/address/place")
+def api_address_place():
+    """The full, Google-verified address for a picked suggestion."""
+    pid = request.args.get("id", "")
+    if not GOOGLE_MAPS_KEY or not re.fullmatch(r"[A-Za-z0-9_-]{10,300}", pid) or not sv.allow(f"addrp:{client_ip()}", 60, 600):
+        return jsonify(ok=False)
+    sess = re.sub(r"[^A-Za-z0-9-]", "", request.args.get("session", ""))[:64]
+    try:
+        d = _google("GET", f"https://places.googleapis.com/v1/places/{pid}" + (f"?sessionToken={sess}" if sess else ""),
+                    fields="addressComponents,formattedAddress")
+    except Exception as e:  # noqa: BLE001
+        logging.warning("google place failed: %s", e)
+        return jsonify(ok=False)
+    comp = {}
+    for c in d.get("addressComponents") or []:
+        for t in c.get("types") or []:
+            comp.setdefault(t, c)
+    g = lambda t, short=False: (comp.get(t) or {}).get("shortText" if short else "longText", "")
+    street = " ".join(x for x in (g("street_number"), g("route", True) or g("route")) if x)
+    if g("subpremise"):
+        street += f" #{g('subpremise')}"
+    city = g("locality") or g("postal_town") or g("sublocality") or g("neighborhood") or g("administrative_area_level_3")
+    state = g("administrative_area_level_1", True)
+    zp = g("postal_code")
+    country = g("country", True)
+    if not street:
+        return jsonify(ok=False)
+    l2 = f"{city}, {state} {zp}".strip()
+    if country and country != "US":
+        l2 = f"{l2}, {g('country')}"
+    return jsonify(ok=True, match={"street": street, "city": city, "state": state, "zip": zp, "l1": street, "l2": l2, "country": country})
+
+
 @app.get("/api/address")
 def api_address():
     """Address suggestions while someone types a mailing address. Census matches are verified
@@ -1605,6 +1673,10 @@ def api_address():
         return jsonify([])
     if not sv.allow(f"addr:{client_ip()}", 150, 600):
         return jsonify([])
+    if GOOGLE_MAPS_KEY:
+        gs = _google_suggest(q, re.sub(r"[^A-Za-z0-9-]", "", request.args.get("session", ""))[:64])
+        if gs is not None:
+            return jsonify(gs[:6])
     out, seen = [], set()
     for a in _census_lookup(q):
         a = dict(a, verified=True)
