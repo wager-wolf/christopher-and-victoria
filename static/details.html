@@ -870,7 +870,7 @@ NS.insertAdjacentHTML("beforeend", defsHtml);
       else { const v0 = a.volume, t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / (sec * 1000)); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(step); }; step(); }
       setTimeout(() => { a.pause(); try { ac && ac.close(); } catch (e) {} }, sec * 1000 + 300);
     };
-    setTimeout(() => fade(3), 12000);  // music lasts 15 seconds: 12 s, then a 3 s fade
+    setTimeout(() => fade(3), 17000);  // music lasts 20 seconds: 17 s, then a 3 s fade
     return { fade };
   }
 })();
