@@ -378,6 +378,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .ix-open{position:relative;cursor:pointer;min-height:56px;padding:0 44px;border-radius:999px;border:1.5px solid #f6e3b0;background:linear-gradient(180deg,#f0d698,#c99a4b);color:#16261d;font:600 15px Jost,sans-serif;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;box-shadow:0 0 0 5px rgba(240,214,152,.2),0 14px 34px rgba(0,0,0,.45);animation:gateIn 1.2s ease .4s both}
 .ix-open:hover{filter:brightness(1.06)}
 .ix-open::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid rgba(240,214,152,.7);animation:rsvpRing 2.6s ease-out 1.6s infinite;pointer-events:none}
+@keyframes rsvpRing{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.28,1.6);opacity:0}}
 .ix-g-note{margin:8px 0 0;font:400 13px Jost,sans-serif;letter-spacing:.08em;color:#d9cfb4;animation:gateIn 1.2s ease .6s both}
 @keyframes gateIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .intro-on body{overflow:hidden}
