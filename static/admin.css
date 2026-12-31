@@ -683,3 +683,7 @@ body.sorting,body.sorting *{cursor:grabbing!important}
 .taken h2{font-size:17px;margin:0 0 6px}.taken h2 .muted{font-weight:400;margin-left:4px}
 .taken ul{list-style:none;margin:0;padding:0}.taken li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f0ece2;font-size:15px}
 .taken .small{font-size:13px;margin:10px 0 0}
+.taken li{align-items:center}
+.taken .tk{display:flex;align-items:center;gap:12px}
+.taken .tkimg{width:44px;height:44px;flex:none;background:#fff;border:1px solid #eee8dc;display:grid;place-items:center;overflow:hidden}
+.taken .tkimg img{width:100%;height:100%;object-fit:contain}
