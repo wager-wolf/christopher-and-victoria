@@ -49,6 +49,9 @@
 <style>
 .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .phead h2{margin:0}.phead .hint{margin:2px 0 0}
+.pty{table-layout:fixed}.pty th:nth-child(1){width:34%}.pty th:nth-child(2){width:20%}.pty th:nth-child(3){width:16%}.pty th:nth-child(4){width:20%}.pty th:nth-child(5){width:10%}
+.pty td{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.pty th:nth-child(1){width:55%}.pty th:nth-child(2){width:30%}.pty th:nth-child(5){width:15%}}
 .grp{margin:26px 0 4px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:600}
 .grp .muted{font-weight:400;margin-left:4px}
 .vt{width:100%;border-collapse:collapse;font-size:15px}
