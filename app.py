@@ -596,7 +596,7 @@ def invitation_send(iid):
         return jsonify(ok=False, error="Please enter a valid email address, like name@gmail.com."), 400
     phone = sv.normalize_phone(request.form.get("phone", ""))  # asked every time; saved once the code is confirmed
     if not phone:
-        return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
+        return jsonify(ok=False, error="Please enter a valid mobile number, like (xxx) xxx-xxxx."), 400
     err = _phone_conflict(inv, phone)
     if err:
         return jsonify(ok=False, error=err), 409
@@ -1789,7 +1789,7 @@ def registry_checkout_send():
     else:
         return jsonify(ok=False, error="Please choose one of the two options above."), 400
     if not phone:
-        return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
+        return jsonify(ok=False, error="Please enter a valid mobile number, like (xxx) xxx-xxxx."), 400
     if inv:
         err = _phone_conflict(inv, phone)
     else:
