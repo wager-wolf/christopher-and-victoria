@@ -576,11 +576,11 @@ def _phone_conflict(inv, phone):
     if inv and inv.get("verified_at") and inv.get("phone") and inv["phone"] != phone:
         last4 = re.sub(r"\D", "", inv["phone"])[-4:]
         return (f"This invitation is already registered to the number ending in {last4}. "
-                "Please use that number, or call or text Chris or Tori for help.")
+                "Please use that number, or call or text Chris at (610) 334-3512 for help.")
     other = db.query("SELECT id FROM invitations WHERE phone = ? AND verified_at IS NOT NULL AND verified_at != '' AND id != ?",
                      (phone, inv["id"] if inv else 0), one=True)
     if other:
-        return "This number is already registered to another invitation. Each invitation needs its own number. Please call or text Chris or Tori for help."
+        return "This number is already registered to another invitation. Each invitation needs its own number. Please call or text Chris at (610) 334-3512 for help."
     return None
 
 
@@ -1793,7 +1793,7 @@ def registry_checkout_send():
     if inv:
         err = _phone_conflict(inv, phone)
     else:
-        err = ("This number is already registered with an invitation. Please find your name using the first option above."
+        err = ("This number is already registered with an invitation. Please find your name using the first option above, or call or text Chris at (610) 334-3512 for help."
                if db.query("SELECT id FROM invitations WHERE phone = ? AND verified_at IS NOT NULL AND verified_at != ''", (phone,), one=True) else None)
     if err:
         return jsonify(ok=False, error=err), 409
