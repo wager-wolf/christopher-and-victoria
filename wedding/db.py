@@ -177,6 +177,16 @@ SCHEMA = [
         payer TEXT PRIMARY KEY,
         amount INTEGER NOT NULL DEFAULT 0
     )""",
+    f"""CREATE TABLE IF NOT EXISTS wedding_party (
+        id {PK},
+        name TEXT NOT NULL DEFAULT '',
+        role TEXT NOT NULL DEFAULT '',
+        side TEXT NOT NULL DEFAULT 'Bride',
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        sort INTEGER NOT NULL DEFAULT 0
+    )""",
     f"""CREATE TABLE IF NOT EXISTS documents (
         id {PK},
         token TEXT NOT NULL,

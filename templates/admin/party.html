@@ -1,0 +1,75 @@
+{% extends "admin/base.html" %}
+{% block title %}Wedding Party{% endblock %}
+{% block content %}
+{% macro form(x=None) %}
+<form method="post" action="{{ url_for('admin_party_post') }}" class="pf">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">{% if x %}<input type="hidden" name="id" value="{{ x.id }}">{% endif %}
+  <label>Name<input name="name" value="{{ x.name if x }}" required></label>
+  <label>Role<input name="role" list="roles" value="{{ x.role if x }}" placeholder="e.g. Bridesmaid"></label>
+  <label>Group<select name="side">{% for sd in sides %}<option {{ 'selected' if x and x.side == sd }}>{{ sd }}</option>{% endfor %}</select></label>
+  <label>Mobile<input name="phone" type="tel" value="{{ x.phone|phone if x and x.phone else '' }}" data-phone></label>
+  <label class="span2">Email<input name="email" type="email" value="{{ x.email if x }}"></label>
+  <label class="span2">Notes<input name="notes" value="{{ x.notes if x }}" placeholder="Toast, reading, attire, arrival time…"></label>
+  <div class="full">{% if x %}<button class="btn sm" name="action" value="save">Save</button> <button class="lnk danger" name="action" value="delete" onclick="return confirm('Remove {{ x.name }}?')">Remove</button>{% else %}<button class="btn sm" name="action" value="add">Add person</button>{% endif %}</div>
+</form>
+{% endmacro %}
+
+<section class="card">
+  <div class="phead">
+    <div><h2>Wedding party</h2><p class="hint">{{ people|length }} {{ 'person' if people|length == 1 else 'people' }}</p></div>
+    <button type="button" class="btn sm" data-open="addp">+ Add person</button>
+  </div>
+  <div class="drawer" id="addp" hidden>{{ form() }}</div>
+
+  {% for sd in sides %}{% set rows = people|selectattr('side', 'equalto', sd)|list %}{% if rows %}
+  <h3 class="grp">{{ sd }} <span class="muted">{{ rows|length }}</span></h3>
+  <table class="vt pty">
+    <thead><tr><th>Name</th><th>Role</th><th class="hide-m">Mobile</th><th class="hide-m">Email</th><th></th></tr></thead>
+    <tbody>
+    {% for x in rows %}
+      <tr id="p{{ x.id }}">
+        <td><b>{{ x.name }}</b>{% if x.notes %}<small>{{ x.notes }}</small>{% endif %}</td>
+        <td>{{ x.role or '—' }}</td>
+        <td class="hide-m nowrap">{% if x.phone %}<a href="tel:{{ x.phone }}">{{ x.phone|phone }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="hide-m">{% if x.email %}<a href="mailto:{{ x.email }}">{{ x.email }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="r nowrap"><div class="acts">
+          <form method="post" action="{{ url_for('admin_party_post') }}" class="inl"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ x.id }}"><button class="lnk" name="action" value="up" aria-label="Move up" {{ 'disabled' if loop.first }}>↑</button> <button class="lnk" name="action" value="down" aria-label="Move down" {{ 'disabled' if loop.last }}>↓</button></form>
+          <button type="button" class="lnk" data-open="e{{ x.id }}">Edit</button>
+        </div></td>
+      </tr>
+      <tr class="drawer" id="e{{ x.id }}" hidden><td colspan="5">{{ form(x) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}{% endfor %}
+  {% if not people %}<p class="muted">No one added yet.</p>{% endif %}
+</section>
+<datalist id="roles">{% for r in roles %}<option value="{{ r }}">{% endfor %}</datalist>
+
+<style>
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.phead h2{margin:0}.phead .hint{margin:2px 0 0}
+.grp{margin:26px 0 4px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:600}
+.grp .muted{font-weight:400;margin-left:4px}
+.vt{width:100%;border-collapse:collapse;font-size:15px}
+.vt th{text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
+.vt td{padding:11px 10px;border-bottom:1px solid #f0ece2;vertical-align:middle}
+.vt td small{display:block;font-size:13px;color:var(--soft);margin-top:1px}
+.vt .r{text-align:right}.nowrap{white-space:nowrap}
+.vt .drawer td{background:#faf8f3;padding:12px 14px}
+div.drawer{background:#faf8f3;padding:12px 14px;margin-top:12px}
+.acts{display:flex;gap:12px;justify-content:flex-end;align-items:center}
+.lnk{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--soft);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lnk:hover{color:var(--green)}.lnk:disabled{opacity:.3;cursor:default;text-decoration:none}.lnk.danger{color:#b0452e}
+.inl{display:inline}
+.pf{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pf label{display:flex;flex-direction:column;font-size:12px;gap:3px;color:var(--soft)}
+.pf .span2{grid-column:span 2}.pf .full{grid-column:1/-1}
+@media (max-width:760px){.hide-m{display:none}.pf{grid-template-columns:1fr 1fr}.pf .span2{grid-column:1/-1}}
+</style>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { const d = document.getElementById(b.dataset.open); if (d) d.hidden = !d.hidden; }));
+</script>
+{% endblock %}

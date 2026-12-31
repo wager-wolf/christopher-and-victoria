@@ -2219,6 +2219,69 @@ def admin_vendors_post():
     return redirect(url_for("admin_vendors") + (f"#v{vid}" if vid else ""))
 
 
+PARTY_SIDES = ["Bride's side", "Groom's side", "Ceremony", "Parents & family"]
+PARTY_ROLES = ["Maid of Honor", "Matron of Honor", "Bridesmaid", "Best Man", "Groomsman", "Officiant", "Flower Girl",
+               "Ring Bearer", "Usher", "Reader", "Mother of the Bride", "Father of the Bride", "Stepfather of the Bride",
+               "Mother of the Groom", "Father of the Groom"]
+
+
+app.jinja_env.filters["phone"] = sv.pretty_phone
+
+
+@app.get("/admin/party")
+@admin_required
+def admin_party():
+    people = db.query("SELECT * FROM wedding_party ORDER BY sort, id")
+    return render_template("admin/party.html", people=people, sides=PARTY_SIDES, roles=PARTY_ROLES)
+
+
+@app.post("/admin/party")
+@admin_required
+def admin_party_post():
+    f = request.form
+    act = f.get("action", "")
+    pid = f.get("id", type=int)
+    vals = (f.get("name", "").strip()[:120], f.get("role", "").strip()[:80],
+            f.get("side") if f.get("side") in PARTY_SIDES else PARTY_SIDES[0],
+            sv.normalize_phone(f.get("phone", "")) if f.get("phone", "").strip() else "",
+            f.get("email", "").strip().lower()[:160], f.get("notes", "").strip()[:1000])
+    if act == "add":
+        if vals[0]:
+            top = db.query("SELECT COALESCE(MAX(sort), 0) AS m FROM wedding_party", one=True)["m"]
+            pid = db.execute("INSERT INTO wedding_party (name, role, side, phone, email, notes, sort) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                             vals + (top + 1,))
+            flash(f"Added {vals[0]}.")
+        else:
+            flash("Please enter a name.")
+    elif act == "save" and pid:
+        db.execute("UPDATE wedding_party SET name = ?, role = ?, side = ?, phone = ?, email = ?, notes = ? WHERE id = ?", vals + (pid,))
+        flash("Saved.")
+    elif act == "delete" and pid:
+        db.execute("DELETE FROM wedding_party WHERE id = ?", (pid,))
+        flash("Removed.")
+        pid = None
+    elif act in ("up", "down") and pid:
+        row = db.query("SELECT side FROM wedding_party WHERE id = ?", (pid,), one=True)
+        rows = db.query("SELECT id FROM wedding_party WHERE side = ? ORDER BY sort, id", (row["side"],)) if row else []
+        ids = [r["id"] for r in rows]
+        if pid in ids:
+            i = ids.index(pid); j = i - 1 if act == "up" else i + 1
+            if 0 <= j < len(ids):
+                ids[i], ids[j] = ids[j], ids[i]
+                allrows = db.query("SELECT id, side FROM wedding_party ORDER BY sort, id")
+                order, k = [], 0
+                for r in allrows:
+                    if r["side"] == row["side"]:
+                        order.append(ids[k]); k += 1
+                    else:
+                        order.append(r["id"])
+                for n, x in enumerate(order):
+                    db.execute("UPDATE wedding_party SET sort = ? WHERE id = ?", (n + 1, x))
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify(ok=True, id=pid)
+    return redirect(url_for("admin_party") + (f"#p{pid}" if pid else ""))
+
+
 DOC_CATS = ["Contract", "Insurance", "Receipt", "Other"]
 
 
