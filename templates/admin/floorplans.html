@@ -13,7 +13,7 @@
     </details>
   </div>
   {% if plans %}
-  <nav class="fp-jump" aria-label="Jump to a plan">{% for p in plans %}<a href="#d{{ p.id }}">{{ p.title }}</a>{% endfor %}</nav>
+  <nav class="fp-jump" role="tablist" aria-label="Floor plans">{% for p in plans %}<a href="#d{{ p.id }}" role="tab" data-t="d{{ p.id }}">{{ p.title }}</a>{% endfor %}</nav>
   {% endif %}
 </section>
 <input type="hidden" name="csrf" value="{{ csrf_token() }}">
@@ -54,6 +54,8 @@
 .fp-jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .fp-jump a{font-size:14px;padding:6px 12px;border-radius:4px;border:1px solid rgba(0,0,0,.12);text-decoration:none;color:inherit}
 .fp-jump a:hover{background:rgba(79,138,90,.1)}
+.fp-jump a.on{background:#2e4a35;color:#fff;border-color:#2e4a35}
+.fp[hidden]{display:none}
 .fp{scroll-margin-top:80px}
 .fp-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .fp-bar h3{margin:0;font-size:19px}
@@ -71,6 +73,16 @@
 {% block scripts %}
 <script>
 {
+const tabs = [...document.querySelectorAll(".fp-jump [data-t]")], cards = [...document.querySelectorAll(".fp")];
+function show(id, push) {
+  if (!cards.some(c => c.id === id)) id = cards.length ? cards[0].id : null;
+  if (!id) return;
+  cards.forEach(c => c.hidden = c.id !== id);
+  tabs.forEach(t => { const on = t.dataset.t === id; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); });
+  if (push) history.replaceState(null, "", "#" + id);
+}
+tabs.forEach(t => t.addEventListener("click", e => { e.preventDefault(); show(t.dataset.t, true); }));
+show(location.hash.slice(1), false);
 document.querySelectorAll(".fp").forEach(card => {
   const view = card.querySelector(".fp-view"), img = view.querySelector("img"), btns = card.querySelectorAll("[data-z]");
   let z = 1;
