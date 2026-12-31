@@ -69,27 +69,39 @@ document.querySelectorAll("form.sp").forEach(f => {
       <span class="r {{ 'o' if v.left }}">{{ v.left|usd if v.left else ('Paid in full' if v.total else '—') }}</span>
     </summary>
     <div class="vbody">
-      {% if v.contact or v.phone or v.email or v.doc_id %}<p class="ct">{% if v.contact %}<span>{{ v.contact }}</span>{% endif %}{% if v.phone %}<a href="tel:{{ v.phone }}">{{ v.phone }}</a>{% endif %}{% if v.email %}<a href="mailto:{{ v.email }}">{{ v.email }}</a>{% endif %}{% if v.doc_id %}<a href="{{ url_for('admin_document_file', did=v.doc_id) }}" target="_blank" rel="noopener">View contract</a>{% endif %}</p>{% endif %}
-      {% if v.notes %}<p class="vnotes">{{ v.notes }}</p>{% endif %}
+      <div class="vinfo">
+        <div>
+          <h4>Contact</h4>
+          {% if v.contact %}<p>{{ v.contact }}</p>{% endif %}
+          {% if v.phone %}<p><a href="tel:{{ v.phone }}">{{ v.phone }}</a></p>{% endif %}
+          {% if v.email %}<p><a href="mailto:{{ v.email }}">{{ v.email }}</a></p>{% endif %}
+          {% if v.doc_id %}<p><a href="{{ url_for('admin_document_file', did=v.doc_id) }}" target="_blank" rel="noopener">View contract</a></p>{% endif %}
+          {% if not (v.contact or v.phone or v.email or v.doc_id) %}<p class="muted">—</p>{% endif %}
+        </div>
+        <div>
+          <h4>Notes</h4>
+          <p class="vnotes">{{ v.notes or '—' }}</p>
+        </div>
+      </div>
       {% if by.get(v.id) %}
+      <h4 class="ph">Payments</h4>
       <table class="vt pt">
-        <thead><tr><th>Payment</th><th class="hide-m">Pay by</th><th class="hide-m">Deadline</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Payment</th><th>Due</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead>
         <tbody>
-        {% for p in by.get(v.id, []) %}
+        {% for p in by.get(v.id, []) %}{% set goal = p.plan_by or p.due %}
         <tr class="{{ 'done' if p.paid_on }}">
-          <td>{{ p.label }}{% if p.refundable %}<small>Refundable deposit</small>{% endif %}{{ paidby(p) }}</td>
-          <td class="hide-m nowrap">{{ (p.plan_by or p.due)|nicedate if (p.plan_by or p.due) else '—' }}</td>
-          <td class="hide-m nowrap">{{ p.due|nicedate if p.due else '—' }}</td>
+          <td><span class="pl">{{ p.label }}</span>{% if p.refundable %}<small>Refundable deposit</small>{% endif %}{{ paidby(p) }}</td>
+          <td class="nowrap">{% if p.paid_on %}<span class="muted">{{ p.due|nicedate if p.due else '—' }}</span>{% else %}{{ goal|nicedate if goal else '—' }}{% if p.due and p.due != goal %}<small>Deadline {{ p.due|nicedate }}</small>{% endif %}{% endif %}</td>
           <td class="r nowrap">{{ p.amount|usd(true) }}</td>
-          <td class="nowrap">{% if p.paid_on %}<span class="g">Paid {{ p.paid_on|nicedate }}</span>{% elif p.due and p.due < today %}<span class="bad">Past due</span>{% else %}<span class="muted">Not paid</span>{% endif %}</td>
+          <td class="nowrap">{% if p.paid_on %}<span class="g">✓ Paid {{ p.paid_on|nicedate }}</span>{% elif p.due and p.due < today %}<span class="bad">Past due</span>{% else %}<span class="muted">Not paid</span>{% endif %}</td>
           <td class="r nowrap"><div class="acts">
-            <form method="post" action="{{ url_for('admin_vendors_post') }}" class="inl"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">{% if p.paid_on %}<button class="lnk" name="action" value="mark_unpaid">Undo</button>{% else %}<button class="btn sm" name="action" value="mark_paid">Mark paid</button>{% endif %}</form>
+            <form method="post" action="{{ url_for('admin_vendors_post') }}" class="inl"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">{% if p.paid_on %}<button class="lnk" name="action" value="mark_unpaid">Undo</button>{% else %}<button class="btn sm ghost" name="action" value="mark_paid">Mark paid</button>{% endif %}</form>
             <button type="button" class="lnk" data-open="sp{{ p.id }}">Who paid</button>
             <button type="button" class="lnk" data-open="ed{{ p.id }}">Edit</button>
           </div></td>
         </tr>
-        <tr class="drawer" id="sp{{ p.id }}" hidden><td colspan="6">{% include "admin/_splits.html" %}</td></tr>
-        <tr class="drawer" id="ed{{ p.id }}" hidden><td colspan="6">
+        <tr class="drawer" id="sp{{ p.id }}" hidden><td colspan="5">{% include "admin/_splits.html" %}</td></tr>
+        <tr class="drawer" id="ed{{ p.id }}" hidden><td colspan="5">
           <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
             <label>What<input name="label" value="{{ p.label }}"></label>
             <label>Amount<input name="amount" inputmode="decimal" value="{{ '%.2f'|format(p.amount/100) }}"></label>
@@ -195,8 +207,22 @@ small.by{color:#6f6650!important}
 .vrow summary .vn b::before{content:"›";display:inline-block;width:14px;color:var(--soft);transition:transform .15s}
 .vrow[open] summary .vn b::before{transform:rotate(90deg)}
 .vrow summary .vn small{padding-left:14px}
-.vbody{padding:4px 12px 18px 26px}
-.ct{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:4px 0 8px}
+.vrow[open]{background:#fcfbf8;box-shadow:inset 3px 0 0 var(--green)}
+.vrow[open] summary{border-bottom:1px solid #f0ece2}
+.vbody{padding:16px 18px 20px 26px}
+.vinfo{display:grid;grid-template-columns:260px 1fr;gap:28px;margin-bottom:18px}
+.vinfo h4,.ph{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);font-weight:500}
+.vinfo p{margin:0 0 3px;font-size:14px}
+.vinfo .vnotes{margin:0;white-space:pre-line;color:#4c574f;line-height:1.5}
+.ph{margin-top:4px}
+.pt .pl{font-weight:500}
+.pt td{background:#fff}
+.pt tr.drawer td{background:#f6f3ec}
+.acts .lnk{color:var(--soft)}
+.acts .lnk:hover{color:var(--green)}
+.btn.sm.ghost{background:#fff}
+.vtools{border-top:1px solid #f0ece2;padding-top:12px}
+
 .vnotes{white-space:pre-line;font-size:14px;color:#4c574f;margin:0 0 10px;max-width:780px}
 .pt{font-size:14px}
 .acts{display:flex;gap:12px;justify-content:flex-end;align-items:center}
@@ -230,7 +256,8 @@ div.drawer{background:#faf8f3;padding:12px 14px}
   .pt thead{display:none}
   .pt tr:not(.drawer){display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:10px 0;border-bottom:1px solid #f0ece2}
   .pt tr:not(.drawer) td{border:0;padding:1px 0}
-  .pt td:nth-child(1){grid-column:1}.pt td:nth-child(4){grid-column:2;grid-row:1}.pt td:nth-child(5){grid-column:1}.pt td:nth-child(6){grid-column:2;grid-row:2;align-self:end}
+  .pt td{background:none!important}.pt td:nth-child(1){grid-column:1;grid-row:1}.pt td:nth-child(3){grid-column:2;grid-row:1}.pt td:nth-child(2){grid-column:1;grid-row:2}.pt td:nth-child(4){grid-column:2;grid-row:2;text-align:right}.pt td:nth-child(5){grid-column:1/-1;grid-row:3;padding-top:6px}.pt td:nth-child(5) .acts{justify-content:flex-start}
+  .vinfo{grid-template-columns:1fr;gap:12px}
   .pt .drawer{display:block}.pt .drawer td{display:block}
 }
 </style>
