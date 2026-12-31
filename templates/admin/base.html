@@ -21,6 +21,7 @@
     <a href="{{ url_for('admin_home') }}" class="{{ 'on' if request.endpoint in ('admin_home','admin_guest','admin_upload','admin_import','admin_list') }}">Guests</a>
     <a href="{{ url_for('admin_registry') }}" class="{{ 'on' if request.endpoint == 'admin_registry' }}">Registry</a>
     <a href="{{ url_for('admin_photos') }}" class="{{ 'on' if request.endpoint == 'admin_photos' }}">Photos</a>
+    <a href="{{ url_for('admin_vendors') }}" class="{{ 'on' if request.endpoint == 'admin_vendors' }}">Vendors</a>
     <a href="{{ url_for('admin_documents') }}" class="{{ 'on' if request.endpoint == 'admin_documents' }}">Documents</a>
     <a href="{{ url_for('admin_settings') }}" class="{{ 'on' if request.endpoint == 'admin_settings' }}">Settings</a>
   </nav>

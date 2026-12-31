@@ -1,0 +1,12 @@
+<form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  {% if vv %}<input type="hidden" name="vendor_id" value="{{ vv.id }}">{% endif %}
+  <label>Vendor<input name="name" value="{{ vv.name if vv }}" required></label>
+  <label class="full" style="grid-column:span 3">What they're doing<input name="service" value="{{ vv.service if vv }}" placeholder="e.g. Flowers: bouquets, centerpieces"></label>
+  <label>Contact person<input name="contact" value="{{ vv.contact if vv }}"></label>
+  <label>Phone<input name="phone" value="{{ vv.phone if vv }}"></label>
+  <label>Email<input name="email" value="{{ vv.email if vv }}"></label>
+  <label>Total cost<input name="total" inputmode="decimal" value="{{ '%.2f'|format(vv.total/100) if vv else '' }}" placeholder="0.00"></label>
+  <label class="full" style="grid-column:span 2">Contract on file<select name="doc_id"><option value="">None</option>{% for d in docs %}<option value="{{ d.id }}" {{ 'selected' if vv and vv.doc_id == d.id }}>{{ d.title }}</option>{% endfor %}</select></label>
+  <label class="full">Notes<input name="notes" value="{{ vv.notes if vv }}"></label>
+  <div class="full">{% if vv %}<button class="btn sm" name="action" value="save_vendor">Save</button> <button class="btn ghost sm danger" name="action" value="delete_vendor" onclick="return confirm('Remove this vendor and its payments?')">Remove vendor</button>{% else %}<button class="btn sm" name="action" value="add_vendor">Add vendor</button>{% endif %}</div>
+</form>

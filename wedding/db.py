@@ -144,6 +144,29 @@ SCHEMA = [
         sort INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL
     )""",
+    f"""CREATE TABLE IF NOT EXISTS vendors (
+        id {PK},
+        name TEXT NOT NULL DEFAULT '',
+        service TEXT NOT NULL DEFAULT '',
+        contact TEXT NOT NULL DEFAULT '',
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        total INTEGER NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
+        doc_id INTEGER,
+        sort INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS vendor_payments (
+        id {PK},
+        vendor_id INTEGER NOT NULL,
+        label TEXT NOT NULL DEFAULT '',
+        amount INTEGER NOT NULL DEFAULT 0,
+        due TEXT NOT NULL DEFAULT '',
+        paid_on TEXT NOT NULL DEFAULT '',
+        refundable INTEGER NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT ''
+    )""",
     f"""CREATE TABLE IF NOT EXISTS documents (
         id {PK},
         token TEXT NOT NULL,

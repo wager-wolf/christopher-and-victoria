@@ -2034,6 +2034,111 @@ def admin_photo_edit(pid):
     return redirect(url_for("admin_photos") + f"#p{pid}")
 
 
+@app.template_filter("usd")
+def _usd(c, cents=False):
+    c = int(c or 0)
+    return ("-" if c < 0 else "") + ("${:,.2f}".format(abs(c) / 100) if cents or abs(c) % 100 else "${:,.0f}".format(abs(c) / 100))
+
+
+@app.template_filter("nicedate")
+def _nicedate(d):
+    import datetime as _dt
+    try:
+        x = _dt.date.fromisoformat(d)
+    except (TypeError, ValueError):
+        return d or ""
+    return x.strftime("%b %-d, %Y")
+
+
+def _cents(v):
+    try:
+        return int(round(float(str(v).replace("$", "").replace(",", "").strip() or 0) * 100))
+    except ValueError:
+        return 0
+
+
+def _date(v):
+    v = (v or "").strip()
+    return v if re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else ""
+
+
+@app.get("/admin/vendors")
+@admin_required
+def admin_vendors():
+    import datetime as _dt
+    vendors = db.query("SELECT * FROM vendors ORDER BY sort, id")
+    pays = db.query("SELECT * FROM vendor_payments ORDER BY CASE WHEN due = '' THEN 1 ELSE 0 END, due, id")
+    docs = db.query("SELECT id, title FROM documents ORDER BY sort, id")
+    by = {}
+    for p in pays:
+        by.setdefault(p["vendor_id"], []).append(p)
+    today = _dt.date.today().isoformat()
+    total = sum(v["total"] for v in vendors)
+    paid = sum(p["amount"] for p in pays if p["paid_on"] and not p["refundable"])
+    deposits = sum(p["amount"] for p in pays if p["refundable"] and p["paid_on"])
+    names = {v["id"]: v["name"] for v in vendors}
+    upcoming = [p for p in pays if not p["paid_on"]]
+    for v in vendors:
+        vp = by.get(v["id"], [])
+        v["paid"] = sum(p["amount"] for p in vp if p["paid_on"] and not p["refundable"])
+        v["left"] = max(v["total"] - v["paid"], 0)
+        v["unscheduled"] = v["total"] - sum(p["amount"] for p in vp if not p["refundable"])
+    return render_template("admin/vendors.html", vendors=vendors, by=by, upcoming=upcoming, names=names,
+                           total=total, paid=paid, owed=max(total - paid, 0), deposits=deposits, today=today,
+                           docs=docs, overdue=[p for p in upcoming if p["due"] and p["due"] < today])
+
+
+@app.post("/admin/vendors")
+@admin_required
+def admin_vendors_post():
+    f = request.form
+    act = f.get("action", "")
+    vid = f.get("vendor_id", type=int)
+    pid = f.get("payment_id", type=int)
+    if act in ("add_vendor", "save_vendor"):
+        vals = (f.get("name", "").strip()[:120], f.get("service", "").strip()[:200], f.get("contact", "").strip()[:120],
+                f.get("phone", "").strip()[:40], f.get("email", "").strip()[:120], _cents(f.get("total")),
+                f.get("notes", "").strip()[:2000], f.get("doc_id", type=int))
+        if not vals[0]:
+            flash("Please give the vendor a name.")
+        elif act == "add_vendor":
+            top = db.query("SELECT COALESCE(MAX(sort), 0) AS m FROM vendors", one=True)["m"]
+            vid = db.execute("INSERT INTO vendors (name, service, contact, phone, email, total, notes, doc_id, sort, created_at) "
+                             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id", vals + (top + 1, db.now_iso()))
+            flash("Vendor added.")
+        else:
+            db.execute("UPDATE vendors SET name = ?, service = ?, contact = ?, phone = ?, email = ?, total = ?, notes = ?, doc_id = ? "
+                       "WHERE id = ?", vals + (vid,))
+            flash("Saved.")
+    elif act == "delete_vendor" and vid:
+        db.execute("DELETE FROM vendor_payments WHERE vendor_id = ?", (vid,))
+        db.execute("DELETE FROM vendors WHERE id = ?", (vid,))
+        flash("Vendor removed.")
+        return redirect(url_for("admin_vendors"))
+    elif act in ("add_payment", "save_payment") and vid:
+        vals = (f.get("label", "").strip()[:120] or "Payment", _cents(f.get("amount")), _date(f.get("due")),
+                _date(f.get("paid_on")), 1 if f.get("refundable") else 0, f.get("notes", "").strip()[:500])
+        if act == "add_payment":
+            db.execute("INSERT INTO vendor_payments (vendor_id, label, amount, due, paid_on, refundable, notes) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                       (vid,) + vals)
+            flash("Payment added.")
+        else:
+            db.execute("UPDATE vendor_payments SET label = ?, amount = ?, due = ?, paid_on = ?, refundable = ?, notes = ? WHERE id = ?",
+                       vals + (pid,))
+            flash("Saved.")
+    elif act == "mark_paid" and pid:
+        import datetime as _dt
+        db.execute("UPDATE vendor_payments SET paid_on = ? WHERE id = ?", (_date(f.get("paid_on")) or _dt.date.today().isoformat(), pid))
+    elif act == "mark_unpaid" and pid:
+        db.execute("UPDATE vendor_payments SET paid_on = '' WHERE id = ?", (pid,))
+    elif act == "delete_payment" and pid:
+        db.execute("DELETE FROM vendor_payments WHERE id = ?", (pid,))
+        flash("Payment removed.")
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify(ok=True, vendor_id=vid)
+    return redirect(url_for("admin_vendors") + (f"#v{vid}" if vid else ""))
+
+
 DOC_CATS = ["Contract", "Insurance", "Receipt", "Other"]
 
 
