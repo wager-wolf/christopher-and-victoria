@@ -29,7 +29,7 @@ document.querySelectorAll("form.sp").forEach(f => {
   <div><span>Total</span><b>{{ total|usd }}</b></div>
   <div><span>Paid</span><b class="g">{{ paid|usd }}</b></div>
   <div><span>Still owed</span><b class="o">{{ owed|usd }}</b></div>
-  <div><span>Next payment</span>{% if upcoming %}{% set n = upcoming[0] %}<b>{{ n.amount|usd }}</b><em>{{ names[n.vendor_id] }} · by {{ (n.plan_by or n.due)|nicedate }}</em>{% else %}<b>—</b>{% endif %}</div>
+  <div><span>Next payment</span>{% if upcoming %}{% set n = upcoming[0] %}<b>{{ n.amount|usd }}</b><em>{{ names[n.vendor_id] }} · by {{ n.due|nicedate if n.due else '—' }}</em>{% else %}<b>—</b>{% endif %}</div>
   <div class="vbar-wide" aria-hidden="true"><i style="width:{{ (100*paid/total) if total else 0 }}%"></i></div>
 </section>
 
@@ -40,20 +40,19 @@ document.querySelectorAll("form.sp").forEach(f => {
   <h2>Upcoming payments</h2>
   {% if upcoming %}
   <table class="vt up">
-    <thead><tr><th>Pay by</th><th>Vendor</th><th class="r">Amount</th><th class="hide-m">Contract deadline</th><th></th></tr></thead>
+    <thead><tr><th>Due</th><th>Vendor</th><th class="r">Amount</th><th class="hide-m"></th><th></th></tr></thead>
     <tbody>
-    {% for p in upcoming %}{% set goal = p.plan_by or p.due %}
+    {% for p in upcoming %}{% set goal = p.due %}
       <tr class="{{ 'late' if p.due and p.due < today else ('behind' if goal and goal < today else '') }}">
         <td class="nowrap"><b>{{ goal|nicedate if goal else '—' }}</b></td>
         <td>{{ names[p.vendor_id] }}<small>{{ p.label }}</small></td>
         <td class="r nowrap"><b>{{ p.amount|usd(true) }}</b></td>
-        <td class="hide-m nowrap">{{ p.due|nicedate if p.due else '—' }}</td>
+        <td class="hide-m"></td>
         <td class="r"><form method="post" action="{{ url_for('admin_vendors_post') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ p.vendor_id }}"><button class="btn sm" name="action" value="mark_paid">Mark paid</button></form></td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
-  <p class="hint">Pay-by dates are your goal, set about 30 days ahead of each contract deadline.</p>
   {% else %}<p class="muted">Nothing left to pay.</p>{% endif %}
 </section>
 
@@ -88,10 +87,10 @@ document.querySelectorAll("form.sp").forEach(f => {
       <table class="vt pt">
         <thead><tr><th>Payment</th><th>Due</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead>
         <tbody>
-        {% for p in by.get(v.id, []) %}{% set goal = p.plan_by or p.due %}
+        {% for p in by.get(v.id, []) %}{% set goal = p.due %}
         <tr class="{{ 'done' if p.paid_on }}">
           <td><span class="pl">{{ p.label }}</span>{% if p.refundable %}<small>Refundable deposit</small>{% endif %}{{ paidby(p) }}</td>
-          <td class="nowrap">{% if p.paid_on %}<span class="muted">{{ p.due|nicedate if p.due else '—' }}</span>{% else %}{{ goal|nicedate if goal else '—' }}{% if p.due and p.due != goal %}<small>Deadline {{ p.due|nicedate }}</small>{% endif %}{% endif %}</td>
+          <td class="nowrap">{% if p.paid_on %}<span class="muted">{{ p.due|nicedate if p.due else '—' }}</span>{% else %}{{ goal|nicedate if goal else '—' }}{% endif %}</td>
           <td class="r nowrap">{{ p.amount|usd(true) }}</td>
           <td class="nowrap">{% if p.paid_on %}<span class="g">✓ Paid {{ p.paid_on|nicedate }}</span>{% elif p.due and p.due < today %}<span class="bad">Past due</span>{% else %}<span class="muted">Not paid</span>{% endif %}</td>
           <td class="r nowrap"><div class="acts">
@@ -105,8 +104,7 @@ document.querySelectorAll("form.sp").forEach(f => {
           <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
             <label>What<input name="label" value="{{ p.label }}"></label>
             <label>Amount<input name="amount" inputmode="decimal" value="{{ '%.2f'|format(p.amount/100) }}"></label>
-            <label>Pay by (goal)<input type="date" name="plan_by" value="{{ p.plan_by }}"></label>
-            <label>Contract deadline<input type="date" name="due" value="{{ p.due }}"></label>
+            <label>Due<input type="date" name="due" value="{{ p.due }}"></label>
             <label>Paid on<input type="date" name="paid_on" value="{{ p.paid_on }}"></label>
             <label class="ck"><input type="checkbox" name="refundable" {{ 'checked' if p.refundable }}> Refundable deposit</label>
             <label class="full">Note<input name="notes" value="{{ p.notes }}"></label>
@@ -126,8 +124,7 @@ document.querySelectorAll("form.sp").forEach(f => {
         <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
           <label>What<input name="label" placeholder="e.g. Final payment" required></label>
           <label>Amount<input name="amount" inputmode="decimal" placeholder="0.00" required></label>
-          <label>Contract deadline<input type="date" name="due"></label>
-          <label>Pay by (goal)<input type="date" name="plan_by"></label>
+          <label>Due<input type="date" name="due"></label>
           <label>Paid on<input type="date" name="paid_on"></label>
           <label class="ck"><input type="checkbox" name="refundable"> Refundable deposit</label>
           <label class="full">Note<input name="notes"></label>

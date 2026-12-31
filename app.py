@@ -2088,8 +2088,7 @@ def admin_vendors():
     import datetime as _dt
     _merge_couple_payers()
     vendors = db.query("SELECT * FROM vendors ORDER BY sort, id")
-    pays = db.query("SELECT * FROM vendor_payments ORDER BY CASE WHEN COALESCE(NULLIF(plan_by, ''), due) = '' THEN 1 ELSE 0 END, "
-                    "COALESCE(NULLIF(plan_by, ''), due), id")
+    pays = db.query("SELECT * FROM vendor_payments ORDER BY CASE WHEN due = '' THEN 1 ELSE 0 END, due, id")
     docs = db.query("SELECT id, title FROM documents ORDER BY sort, id")
     by = {}
     for p in pays:
@@ -2131,7 +2130,7 @@ def admin_vendors():
     return render_template("admin/vendors.html", pledges=pledges, family_left=family_left, to_save=to_save, payers=PAYERS, who=who, who_order=order, unassigned=unassigned, vendors=vendors, by=by, upcoming=upcoming, names=names,
                            total=total, paid=paid, owed=max(total - paid, 0), deposits=deposits, today=today,
                            docs=docs, overdue=[p for p in upcoming if p["due"] and p["due"] < today],
-                           behind=[p for p in upcoming if p["plan_by"] and p["plan_by"] < today and not (p["due"] and p["due"] < today)],
+                           behind=[],
                            soon=(_dt.date.today() + _dt.timedelta(days=14)).isoformat())
 
 
@@ -2168,9 +2167,7 @@ def admin_vendors_post():
     elif act in ("add_payment", "save_payment") and vid:
         import datetime as _dt
         due = _date(f.get("due"))
-        plan = _date(f.get("plan_by"))
-        if due and not plan and act == "add_payment":
-            plan = (_dt.date.fromisoformat(due) - _dt.timedelta(days=30)).isoformat()
+        plan = ""
         vals = (f.get("label", "").strip()[:120] or "Payment", _cents(f.get("amount")), due, plan,
                 _date(f.get("paid_on")), 1 if f.get("refundable") else 0, f.get("notes", "").strip()[:500],
                 f.get("paid_by", "").strip()[:60] if "paid_by" in f else (
