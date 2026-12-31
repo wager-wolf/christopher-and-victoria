@@ -2093,6 +2093,8 @@ def admin_vendors():
 def admin_vendors_post():
     f = request.form
     act = f.get("action", "")
+    quiet = request.headers.get("X-Requested-With") == "fetch"
+    flash = (lambda *_: None) if quiet else globals()["flash"]
     vid = f.get("vendor_id", type=int)
     pid = f.get("payment_id", type=int)
     if act in ("add_vendor", "save_vendor"):
