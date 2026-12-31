@@ -49,7 +49,7 @@
   </ul>
 </section>
 {% endif %}{% endfor %}
-{% if not docs %}<section class="card"><p class="muted">No documents yet.</p></section>{% endif %}
+{% if not docs|rejectattr('category','equalto','Floor plan')|list %}<section class="card"><p class="muted">No documents yet.</p></section>{% endif %}
 <style>
 .doclist{list-style:none;margin:0;padding:0}
 .doc{border-top:1px solid rgba(0,0,0,.08);padding:14px 0}

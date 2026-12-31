@@ -2175,11 +2175,18 @@ def admin_documents_upload():
         return jsonify(ok=False, error="Upload failed. Please try again."), 500
     top = db.query("SELECT COALESCE(MAX(sort), 0) AS m FROM documents", one=True)["m"]
     title = dx.nice_title(f.filename)
-    cat = "Insurance" if "insurance" in title.lower() else "Contract" if "contract" in title.lower() else "Other"
+    cat = "Floor plan" if request.form.get("category") == "Floor plan" else "Insurance" if "insurance" in title.lower() else "Contract" if "contract" in title.lower() else "Other"
     did = db.execute("INSERT INTO documents (token, title, category, filename, bytes, mime, sort, created_at) "
                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
                      (token, title, cat, (f.filename or "")[:160], len(data), mime, top + 1, db.now_iso()))
     return jsonify(ok=True, id=did)
+
+
+@app.get("/admin/floor-plans")
+@admin_required
+def admin_floorplans():
+    items = db.query("SELECT * FROM documents WHERE category = 'Floor plan' ORDER BY sort, id")
+    return render_template("admin/floorplans.html", plans=items)
 
 
 @app.get("/admin/documents/<int:did>/file")
@@ -2202,13 +2209,16 @@ def admin_document_edit(did):
     if act == "delete":
         dx.delete(d["token"], d["mime"])
         db.execute("DELETE FROM documents WHERE id = ?", (did,))
-        flash("Document removed.")
-        return redirect(url_for("admin_documents"))
+        flash("Removed.")
+        return redirect(url_for("admin_floorplans" if d["category"] == "Floor plan" else "admin_documents"))
     if act == "save":
         cat = request.form.get("category", "")
+        if d["category"] == "Floor plan" and not cat:
+            cat = "Floor plan"
         db.execute("UPDATE documents SET title = ?, vendor = ?, category = ?, notes = ? WHERE id = ?",
                    ((request.form.get("title", "").strip() or d["title"])[:120], request.form.get("vendor", "").strip()[:120],
-                    cat if cat in DOC_CATS else d["category"], request.form.get("notes", "").strip()[:4000], did))
+                    cat if cat in DOC_CATS + ["Floor plan"] else d["category"],
+                    request.form.get("notes", d["notes"]).strip()[:4000], did))
         flash("Saved.")
     elif act in ("up", "down"):
         rows = db.query("SELECT id FROM documents ORDER BY sort, id")
@@ -2218,7 +2228,8 @@ def admin_document_edit(did):
             rows[i], rows[j] = rows[j], rows[i]
             for n, r in enumerate(rows):
                 db.execute("UPDATE documents SET sort = ? WHERE id = ?", (n + 1, r["id"]))
-    return redirect(url_for("admin_documents") + f"#d{did}")
+    back = "admin_floorplans" if d["category"] == "Floor plan" else "admin_documents"
+    return redirect(url_for(back) + f"#d{did}")
 
 
 @app.errorhandler(404)

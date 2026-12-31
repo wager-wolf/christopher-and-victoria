@@ -66,6 +66,7 @@ def nice_title(filename):
     name = os.path.splitext(os.path.basename(filename or ""))[0]
     name = re.sub(r"^[0-9a-f]{8}-", "", name)
     name = re.sub(r"[_\-]+", " ", name).strip()
+    name = re.sub(r"^Floor Plan \d+ ", "", name)
     name = re.sub(r"\bCOI\b", "Certificate of Insurance", name)
     name = re.sub(r"\bVenueCaterer\b", "Venue & Caterer", name)
     return name[:120] or "Document"
