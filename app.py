@@ -2123,8 +2123,12 @@ def admin_vendors():
             w["items"].append({"p": p, "amount": x["amount"]})
         if p["assigned"] < p["amount"]:
             unassigned.append(p)
-    order = PAYERS + sorted(k for k in who if k and k not in PAYERS)
-    return render_template("admin/vendors.html", payers=PAYERS, who=who, who_order=order, unassigned=unassigned, vendors=vendors, by=by, upcoming=upcoming, names=names,
+    pledges = {r["payer"]: r["amount"] for r in db.query("SELECT * FROM payer_pledges")}
+    order = PAYERS + sorted(k for k in set(who) | set(pledges) if k and k not in PAYERS)
+    family_left = sum(max(pledges.get(n, 0) - who.get(n, {}).get("paid", 0), 0) for n in order if n != "Chris & Tori")
+    owed_now = max(total - paid, 0)
+    to_save = max(owed_now - family_left, 0)
+    return render_template("admin/vendors.html", pledges=pledges, family_left=family_left, to_save=to_save, payers=PAYERS, who=who, who_order=order, unassigned=unassigned, vendors=vendors, by=by, upcoming=upcoming, names=names,
                            total=total, paid=paid, owed=max(total - paid, 0), deposits=deposits, today=today,
                            docs=docs, overdue=[p for p in upcoming if p["due"] and p["due"] < today],
                            behind=[p for p in upcoming if p["plan_by"] and p["plan_by"] < today and not (p["due"] and p["due"] < today)],
@@ -2182,6 +2186,14 @@ def admin_vendors_post():
     elif act == "mark_paid" and pid:
         import datetime as _dt
         db.execute("UPDATE vendor_payments SET paid_on = ? WHERE id = ?", (_date(f.get("paid_on")) or _dt.date.today().isoformat(), pid))
+    elif act == "pledge":
+        n = f.get("payer", "").strip()[:60]
+        if n:
+            db.execute("DELETE FROM payer_pledges WHERE payer = ?", (n,))
+            c = _cents(f.get("amount"))
+            if c > 0:
+                db.execute("INSERT INTO payer_pledges (payer, amount) VALUES (?, ?)", (n, c))
+        return redirect(url_for("admin_vendors") + "#who")
     elif act == "save_splits" and pid:
         db.execute("DELETE FROM payment_splits WHERE payment_id = ?", (pid,))
         db.execute("UPDATE vendor_payments SET paid_by = '' WHERE id = ?", (pid,))

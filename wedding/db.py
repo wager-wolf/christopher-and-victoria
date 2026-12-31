@@ -173,6 +173,10 @@ SCHEMA = [
         payer TEXT NOT NULL DEFAULT '',
         amount INTEGER NOT NULL DEFAULT 0
     )""",
+    """CREATE TABLE IF NOT EXISTS payer_pledges (
+        payer TEXT PRIMARY KEY,
+        amount INTEGER NOT NULL DEFAULT 0
+    )""",
     f"""CREATE TABLE IF NOT EXISTS documents (
         id {PK},
         token TEXT NOT NULL,

@@ -145,21 +145,33 @@ document.querySelectorAll("form.sp").forEach(f => {
 
 <section class="card" id="who">
   <h2>Who's paying</h2>
-  <table class="vt">
-    <thead><tr><th>Person</th><th class="r">Paid</th><th class="r">Planned</th><th class="r hide-m">Deposit (comes back)</th><th></th></tr></thead>
+  <div class="save">
+    <div><span>Still owed to vendors</span><b>{{ owed|usd }}</b></div>
+    <div><span>Family promises still to come</span><b class="g">− {{ family_left|usd }}</b></div>
+    <div class="tot"><span>You two need to cover</span><b class="o">{{ to_save|usd }}</b></div>
+  </div>
+  <table class="vt whot">
+    <thead><tr><th>Person</th><th class="r">Promised</th><th class="r">Paid</th><th class="r">Left to give</th><th class="r hide-m">Assigned to upcoming</th><th class="r hide-m">Deposit (comes back)</th><th></th></tr></thead>
     <tbody>
-    {% for n in who_order %}{% set w = who.get(n, {'paid':0,'planned':0,'deposit':0,'items':[]}) %}
+    {% for n in who_order %}{% set w = who.get(n, {'paid':0,'planned':0,'deposit':0,'items':[]}) %}{% set pr = pledges.get(n, 0) %}
       <tr>
         <td><b>{{ n }}</b></td>
+        <td class="r nowrap">
+          <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pledge"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="pledge"><input type="hidden" name="payer" value="{{ n }}">
+            <span>$</span><input name="amount" inputmode="decimal" value="{{ '{:,.0f}'.format(pr/100) if pr else '' }}" placeholder="—" aria-label="Amount {{ n }} promised" onchange="this.form.submit()">
+          </form>
+        </td>
         <td class="r nowrap g">{{ w.paid|usd(true) if w.paid else '—' }}</td>
-        <td class="r nowrap">{{ w.planned|usd(true) if w.planned else '—' }}</td>
+        <td class="r nowrap">{% if pr %}{% set left = pr - w.paid %}{% if left > 0 %}<span class="o">{{ left|usd(true) }}</span>{% else %}<span class="g">✓ Given</span>{% endif %}{% else %}—{% endif %}</td>
+        <td class="r nowrap hide-m">{{ w.planned|usd(true) if w.planned else '—' }}</td>
         <td class="r nowrap hide-m">{{ w.deposit|usd(true) if w.deposit else '—' }}</td>
         <td class="r">{% if w['items'] %}<button type="button" class="lnk" data-open="w{{ loop.index }}">Details</button>{% endif %}</td>
       </tr>
-      {% if w['items'] %}<tr class="drawer" id="w{{ loop.index }}" hidden><td colspan="5"><ul class="wl">{% for it in w['items'] %}<li><span>{{ names[it.p.vendor_id] }} — {{ it.p.label }}</span><span>{{ it.amount|usd(true) }}{{ ' (refundable deposit)' if it.p.refundable else ('' if it.p.paid_on else ' (planned)') }}</span></li>{% endfor %}</ul></td></tr>{% endif %}
+      {% if w['items'] %}<tr class="drawer" id="w{{ loop.index }}" hidden><td colspan="7"><ul class="wl">{% for it in w['items'] %}<li><span>{{ names[it.p.vendor_id] }} — {{ it.p.label }}</span><span>{{ it.amount|usd(true) }}{{ ' (refundable deposit)' if it.p.refundable else ('' if it.p.paid_on else ' (planned)') }}</span></li>{% endfor %}</ul></td></tr>{% endif %}
     {% endfor %}
     </tbody>
   </table>
+  <p class="hint">Type a promised amount and press Enter (or tap away) to save. “Left to give” is promised minus paid.</p>
   {% if unassigned %}
   <h3 class="sub">Record who paid <span class="muted">({{ unassigned|length }} payment{{ '' if unassigned|length == 1 else 's' }})</span></h3>
   <table class="vt">
@@ -235,12 +247,21 @@ div.drawer{background:#faf8f3;padding:12px 14px}
 .pf{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .pf label{display:flex;flex-direction:column;font-size:12px;gap:3px;color:var(--soft)}.pf .full{grid-column:1/-1}.pf .ck{flex-direction:row;align-items:center;gap:6px;align-self:end;color:var(--ink)}
 .sub{font-size:15px;margin:26px 0 4px}
+.save{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 0 18px;border:1px solid var(--line);border-radius:6px}
+.save>div{padding:12px 16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.save>div:first-child{border-left:0}
+.save span{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}.save b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.save .tot{background:#fcf7ee}
+.pledge{display:inline-flex;align-items:center;gap:2px;justify-content:flex-end}
+.pledge span{color:var(--soft)}
+.pledge input{width:96px;text-align:right;border:1px solid transparent;border-bottom-color:var(--line);background:transparent;padding:4px 2px;font:inherit;font-variant-numeric:tabular-nums;border-radius:0}
+.pledge input:hover,.pledge input:focus{border-color:var(--line);background:#fff;outline:none}
 .wl{list-style:none;margin:0;padding:0;font-size:14px}.wl li{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
 .sp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .sp label{display:flex;flex-direction:column;font-size:12px;gap:3px;color:var(--soft)}
 .sp .sp-foot{grid-column:1/-1;display:flex;gap:12px;align-items:center;font-size:13px}
 .sp .sp-left{color:var(--soft)}.sp .sp-left.bad{color:#b0452e}.sp .sp-left.ok{color:#3f7a4a}
 @media (max-width:760px){
+  .save{grid-template-columns:1fr}.save>div{border-left:0;border-top:1px solid var(--line)}.save>div:first-child{border-top:0}
   .vstats{grid-template-columns:1fr 1fr;row-gap:16px}.vstats>div:nth-child(3){border-left:0}
   .hide-m{display:none}
   .vrow summary{grid-template-columns:1fr auto;row-gap:2px}
