@@ -4,6 +4,8 @@
 <script>
 {
 const fmt = c => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+{ const h = location.hash && document.querySelector(location.hash); if (h && h.tagName === "DETAILS") { h.open = true; h.scrollIntoView({ block: "start" }); } }
+document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { const d = document.getElementById(b.dataset.open); if (d) d.hidden = !d.hidden; }));
 document.querySelectorAll("form.sp").forEach(f => {
   const total = +f.dataset.total, out = f.querySelector(".sp-left"), ins = [...f.querySelectorAll("input[name=split]")];
   function upd() {
@@ -21,189 +23,214 @@ document.querySelectorAll("form.sp").forEach(f => {
 </script>
 {% endblock %}
 {% block content %}
-<section class="vt-tiles">
-  <div class="vt"><span>Total booked</span><b>{{ total|usd }}</b><em>{{ vendors|length }} vendor{{ '' if vendors|length == 1 else 's' }}</em></div>
-  <div class="vt vt-paid"><span>Paid so far</span><b>{{ paid|usd }}</b><em>{{ (100*paid/total)|round|int if total else 0 }}% of total</em></div>
-  <div class="vt vt-owe"><span>Still owed</span><b>{{ owed|usd }}</b><em>{% if upcoming %}{% set n = upcoming[0] %}next: {{ n.amount|usd }}{% if n.plan_by or n.due %} · pay by {{ (n.plan_by or n.due)|nicedate }}{% endif %}{% else %}nothing scheduled{% endif %}</em></div>
-  <div class="vt"><span>Refundable deposits</span><b>{{ deposits|usd }}</b><em>paid, coming back</em></div>
-  <div class="vt-bar"><i style="width:{{ (100*paid/total) if total else 0 }}%"></i></div>
+{% macro paidby(p) %}{% if p.splits %}<small class="by">Paid by {% for x in p.splits %}{{ x.payer }} {{ x.amount|usd(true) }}{{ ', ' if not loop.last }}{% endfor %}{% if p.assigned < p.amount %} · {{ (p.amount - p.assigned)|usd(true) }} not assigned{% endif %}</small>{% endif %}{% endmacro %}
+
+<section class="card vstats">
+  <div><span>Total</span><b>{{ total|usd }}</b></div>
+  <div><span>Paid</span><b class="g">{{ paid|usd }}</b></div>
+  <div><span>Still owed</span><b class="o">{{ owed|usd }}</b></div>
+  <div><span>Next payment</span>{% if upcoming %}{% set n = upcoming[0] %}<b>{{ n.amount|usd }}</b><em>{{ names[n.vendor_id] }} · by {{ (n.plan_by or n.due)|nicedate }}</em>{% else %}<b>—</b>{% endif %}</div>
+  <div class="vbar-wide" aria-hidden="true"><i style="width:{{ (100*paid/total) if total else 0 }}%"></i></div>
 </section>
 
-{% if behind %}
-<p class="vt-alert soft"><b>{{ behind|length }} payment{{ '' if behind|length == 1 else 's' }} past your pay-by goal</b> (still before the contract deadline).</p>
-{% endif %}
-{% if overdue %}
-<p class="vt-alert"><b>{{ overdue|length }} payment{{ '' if overdue|length == 1 else 's' }} past due.</b> If you've already paid, tap “Mark paid” so the totals stay right.</p>
-{% endif %}
+{% if overdue %}<p class="vnote bad">{{ overdue|length }} payment{{ '' if overdue|length == 1 else 's' }} past the contract deadline. Mark {{ 'it' if overdue|length == 1 else 'them' }} paid if already done.</p>{% endif %}
+{% if behind %}<p class="vnote">{{ behind|length }} payment{{ '' if behind|length == 1 else 's' }} past your pay-by goal.</p>{% endif %}
 
 <section class="card">
-  <h2>Upcoming payments <i class="count">{{ upcoming|length }}</i></h2>
-  <p class="hint">Sorted by your <b>pay-by goal</b>, set ahead of each contract deadline so nothing is paid last-minute. New payments get a goal 30 days before the deadline; change it with Edit.</p>
-  {% if not upcoming %}<p class="muted">Nothing left to pay. 🎉</p>{% endif %}
-  <ul class="vt-up">
-    {% for p in upcoming %}
-    {% set goal = p.plan_by or p.due %}
-    <li class="{{ 'late' if p.due and p.due < today else ('behind' if goal and goal < today else ('soon' if goal and goal <= soon else '')) }}">
-      <span class="d"><small>Pay by</small>{{ goal|nicedate if goal else 'No date' }}{% if p.due and p.due < today %}<i>Past contract deadline</i>{% elif goal and goal < today %}<i>Goal passed</i>{% elif goal and goal <= soon %}<i>Coming up</i>{% endif %}</span>
-      <span class="w"><b>{{ names[p.vendor_id] }}</b> · {{ p.label }}{% if p.refundable %} <i class="tag">refundable</i>{% endif %}<small>{% if p.due %}Contract deadline {{ p.due|nicedate }}{% endif %}{% if p.notes %}{{ ' · ' if p.due }}{{ p.notes }}{% endif %}</small></span>
-      <span class="a">{{ p.amount|usd(true) }}</span>
-      <form method="post" action="{{ url_for('admin_vendors_post') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ p.vendor_id }}"><button class="btn sm" name="action" value="mark_paid">Mark paid</button></form>
-    </li>
+  <h2>Upcoming payments</h2>
+  {% if upcoming %}
+  <table class="vt up">
+    <thead><tr><th>Pay by</th><th>Vendor</th><th class="r">Amount</th><th class="hide-m">Contract deadline</th><th></th></tr></thead>
+    <tbody>
+    {% for p in upcoming %}{% set goal = p.plan_by or p.due %}
+      <tr class="{{ 'late' if p.due and p.due < today else ('behind' if goal and goal < today else '') }}">
+        <td class="nowrap"><b>{{ goal|nicedate if goal else '—' }}</b></td>
+        <td>{{ names[p.vendor_id] }}<small>{{ p.label }}</small></td>
+        <td class="r nowrap"><b>{{ p.amount|usd(true) }}</b></td>
+        <td class="hide-m nowrap">{{ p.due|nicedate if p.due else '—' }}</td>
+        <td class="r"><form method="post" action="{{ url_for('admin_vendors_post') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ p.vendor_id }}"><button class="btn sm" name="action" value="mark_paid">Mark paid</button></form></td>
+      </tr>
     {% endfor %}
-  </ul>
+    </tbody>
+  </table>
+  <p class="hint">Pay-by dates are your goal, set about 30 days ahead of each contract deadline.</p>
+  {% else %}<p class="muted">Nothing left to pay.</p>{% endif %}
 </section>
 
 <section class="card">
   <h2>Vendors</h2>
+  <div class="vhead hide-m"><span>Vendor</span><span class="r">Total</span><span class="r">Paid</span><span class="r">Left</span></div>
   {% for v in vendors %}
-  <article class="vend" id="v{{ v.id }}">
-    <header class="vh">
-      <div>
-        <h3>{{ v.name }}</h3>
-        <p class="svc">{{ v.service }}</p>
-        {% set bits = [] %}<p class="ct">{% if v.contact %}<span>{{ v.contact }}</span>{% endif %}{% if v.phone %}<a href="tel:{{ v.phone }}">{{ v.phone }}</a>{% endif %}{% if v.email %}<a href="mailto:{{ v.email }}">{{ v.email }}</a>{% endif %}{% if v.doc_id %}<a href="{{ url_for('admin_document_file', did=v.doc_id) }}" target="_blank" rel="noopener">View contract</a>{% endif %}</p>
-      </div>
-      <div class="vm"><b>{{ v.total|usd(true) }}</b><span>{{ v.paid|usd }} paid · <em>{{ v.left|usd }} left</em></span><div class="vbar"><i style="width:{{ (100*v.paid/v.total) if v.total else 0 }}%"></i></div></div>
-    </header>
-    {% if v.notes %}<p class="vnotes">{{ v.notes }}</p>{% endif %}
-    <table class="pt">
-      <thead><tr><th>Payment</th><th>Pay by (goal)</th><th>Contract deadline</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead>
-      <tbody>
-      {% for p in by.get(v.id, []) %}
-      <tr class="{{ 'done' if p.paid_on else ('late' if p.due and p.due < today else '') }}">
-        <td>{{ p.label }}{% if p.refundable %} <i class="tag">refundable</i>{% endif %}{% for x in p.splits %} <i class="tag who">{{ x.payer }} {{ x.amount|usd(true) }}</i>{% endfor %}{% if not p.refundable and p.assigned < p.amount %} <i class="tag none">{{ 'Who paid?' if not p.splits else (p.amount - p.assigned)|usd(true) ~ ' unassigned' }}</i>{% endif %}{% if p.notes %}<small>{{ p.notes }}</small>{% endif %}</td>
-        <td class="goal">{{ (p.plan_by or p.due)|nicedate if (p.plan_by or p.due) else '—' }}</td>
-        <td>{{ p.due|nicedate if p.due else '—' }}</td>
-        <td class="r">{{ p.amount|usd(true) }}</td>
-        <td>{% if p.paid_on %}<span class="ok">✓ Paid {{ p.paid_on|nicedate }}</span>{% elif p.due and p.due < today %}<span class="bad">Past due</span>{% elif (p.plan_by or p.due) and (p.plan_by or p.due) < today %}<span class="warnx">Goal passed</span>{% else %}<span class="muted">Not paid</span>{% endif %}</td>
-        <td class="pa">
-          <form method="post" action="{{ url_for('admin_vendors_post') }}" class="inl"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
-            {% if p.paid_on %}<button class="btn ghost sm" name="action" value="mark_unpaid">Undo</button>{% else %}<button class="btn sm" name="action" value="mark_paid">Mark paid</button>{% endif %}
+  <details class="vrow" id="v{{ v.id }}">
+    <summary>
+      <span class="vn"><b>{{ v.name }}</b><small>{{ v.service }}</small></span>
+      <span class="r">{{ v.total|usd if v.total else '—' }}</span>
+      <span class="r g">{{ v.paid|usd if v.paid else '—' }}</span>
+      <span class="r {{ 'o' if v.left }}">{{ v.left|usd if v.left else ('Paid in full' if v.total else '—') }}</span>
+    </summary>
+    <div class="vbody">
+      {% if v.contact or v.phone or v.email or v.doc_id %}<p class="ct">{% if v.contact %}<span>{{ v.contact }}</span>{% endif %}{% if v.phone %}<a href="tel:{{ v.phone }}">{{ v.phone }}</a>{% endif %}{% if v.email %}<a href="mailto:{{ v.email }}">{{ v.email }}</a>{% endif %}{% if v.doc_id %}<a href="{{ url_for('admin_document_file', did=v.doc_id) }}" target="_blank" rel="noopener">View contract</a>{% endif %}</p>{% endif %}
+      {% if v.notes %}<p class="vnotes">{{ v.notes }}</p>{% endif %}
+      {% if by.get(v.id) %}
+      <table class="vt pt">
+        <thead><tr><th>Payment</th><th class="hide-m">Pay by</th><th class="hide-m">Deadline</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for p in by.get(v.id, []) %}
+        <tr class="{{ 'done' if p.paid_on }}">
+          <td>{{ p.label }}{% if p.refundable %}<small>Refundable deposit</small>{% endif %}{{ paidby(p) }}</td>
+          <td class="hide-m nowrap">{{ (p.plan_by or p.due)|nicedate if (p.plan_by or p.due) else '—' }}</td>
+          <td class="hide-m nowrap">{{ p.due|nicedate if p.due else '—' }}</td>
+          <td class="r nowrap">{{ p.amount|usd(true) }}</td>
+          <td class="nowrap">{% if p.paid_on %}<span class="g">Paid {{ p.paid_on|nicedate }}</span>{% elif p.due and p.due < today %}<span class="bad">Past due</span>{% else %}<span class="muted">Not paid</span>{% endif %}</td>
+          <td class="r nowrap"><div class="acts">
+            <form method="post" action="{{ url_for('admin_vendors_post') }}" class="inl"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">{% if p.paid_on %}<button class="lnk" name="action" value="mark_unpaid">Undo</button>{% else %}<button class="btn sm" name="action" value="mark_paid">Mark paid</button>{% endif %}</form>
+            {% if not p.refundable %}<button type="button" class="lnk" data-open="sp{{ p.id }}">Who paid</button>{% endif %}
+            <button type="button" class="lnk" data-open="ed{{ p.id }}">Edit</button>
+          </div></td>
+        </tr>
+        {% if not p.refundable %}<tr class="drawer" id="sp{{ p.id }}" hidden><td colspan="6">{% include "admin/_splits.html" %}</td></tr>{% endif %}
+        <tr class="drawer" id="ed{{ p.id }}" hidden><td colspan="6">
+          <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
+            <label>What<input name="label" value="{{ p.label }}"></label>
+            <label>Amount<input name="amount" inputmode="decimal" value="{{ '%.2f'|format(p.amount/100) }}"></label>
+            <label>Pay by (goal)<input type="date" name="plan_by" value="{{ p.plan_by }}"></label>
+            <label>Contract deadline<input type="date" name="due" value="{{ p.due }}"></label>
+            <label>Paid on<input type="date" name="paid_on" value="{{ p.paid_on }}"></label>
+            <label class="ck"><input type="checkbox" name="refundable" {{ 'checked' if p.refundable }}> Refundable deposit</label>
+            <label class="full">Note<input name="notes" value="{{ p.notes }}"></label>
+            <div class="full"><button class="btn sm" name="action" value="save_payment">Save</button> <button class="lnk danger" name="action" value="delete_payment" onclick="return confirm('Remove this payment?')">Remove payment</button></div>
           </form>
-          {% if not p.refundable %}<details class="pe"><summary>Who paid</summary>{% include "admin/_splits.html" %}</details>{% endif %}
-          <details class="pe"><summary aria-label="Edit payment">Edit</summary>
-            <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
-              <label>What<input name="label" value="{{ p.label }}"></label>
-              <label>Amount<input name="amount" inputmode="decimal" value="{{ '%.2f'|format(p.amount/100) }}"></label>
-              <label>Pay by (goal)<input type="date" name="plan_by" value="{{ p.plan_by }}"></label>
-              <label>Contract deadline<input type="date" name="due" value="{{ p.due }}"></label>
-              <label>Paid on<input type="date" name="paid_on" value="{{ p.paid_on }}"></label>
-              <label class="ck"><input type="checkbox" name="refundable" {{ 'checked' if p.refundable }}> Refundable deposit</label>
-              <label class="full">Note<input name="notes" value="{{ p.notes }}"></label>
-              <div class="full"><button class="btn sm" name="action" value="save_payment">Save</button> <button class="btn ghost sm danger" name="action" value="delete_payment" onclick="return confirm('Remove this payment?')">Remove</button></div>
-            </form>
-          </details>
-        </td>
-      </tr>
-      {% endfor %}
-      {% if v.unscheduled > 0 %}<tr class="uns"><td colspan="6">{{ v.unscheduled|usd(true) }} of the total has no payment scheduled yet.</td></tr>{% endif %}
-      </tbody>
-    </table>
-    <div class="vtools">
-      <details><summary class="btn ghost sm">+ Add payment</summary>
+        </td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% if v.unscheduled > 0 %}<p class="hint o">{{ v.unscheduled|usd(true) }} of the total isn't scheduled as a payment yet.</p>{% endif %}
+      <div class="vtools">
+        <button type="button" class="lnk" data-open="add{{ v.id }}">+ Add payment</button>
+        <button type="button" class="lnk" data-open="ev{{ v.id }}">Edit vendor</button>
+      </div>
+      <div class="drawer" id="add{{ v.id }}" hidden>
         <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
           <label>What<input name="label" placeholder="e.g. Final payment" required></label>
           <label>Amount<input name="amount" inputmode="decimal" placeholder="0.00" required></label>
           <label>Contract deadline<input type="date" name="due"></label>
-          <label>Pay by (goal)<input type="date" name="plan_by" placeholder="30 days early if blank"></label>
+          <label>Pay by (goal)<input type="date" name="plan_by"></label>
           <label>Paid on<input type="date" name="paid_on"></label>
           <label class="ck"><input type="checkbox" name="refundable"> Refundable deposit</label>
           <label class="full">Note<input name="notes"></label>
           <div class="full"><button class="btn sm" name="action" value="add_payment">Add payment</button></div>
         </form>
-      </details>
-      <details><summary class="btn ghost sm">Edit vendor</summary>
-        {% with vv = v %}{% include "admin/_vendor_form.html" %}{% endwith %}
-      </details>
+      </div>
+      <div class="drawer" id="ev{{ v.id }}" hidden>{% with vv = v %}{% include "admin/_vendor_form.html" %}{% endwith %}</div>
     </div>
-  </article>
-  {% else %}
-  <p class="muted">No vendors yet.</p>
-  {% endfor %}
-  <details class="addv"><summary class="btn">+ Add a vendor</summary>{% with vv = None %}{% include "admin/_vendor_form.html" %}{% endwith %}</details>
+  </details>
+  {% else %}<p class="muted">No vendors yet.</p>{% endfor %}
+  <div class="vadd"><button type="button" class="btn sm ghost" data-open="newv">+ Add a vendor</button></div>
+  <div class="drawer" id="newv" hidden>{% with vv = None %}{% include "admin/_vendor_form.html" %}{% endwith %}</div>
+  {% if deposits %}<p class="hint">Not counted above: {{ deposits|usd }} refundable security deposit (POMME), returned after the wedding.</p>{% endif %}
 </section>
 
 <section class="card" id="who">
   <h2>Who's paying</h2>
-  <p class="hint">For each payment, record who paid and how much (tap “Who paid” on a payment). A payment can be split between people. Refundable deposits aren't counted.</p>
-  <div class="who-grid">
+  <table class="vt">
+    <thead><tr><th>Person</th><th class="r">Paid</th><th class="r">Planned</th><th></th></tr></thead>
+    <tbody>
     {% for n in who_order %}{% set w = who.get(n, {'paid':0,'planned':0,'items':[]}) %}
-    <div class="who-card">
-      <h3>{{ n }}</h3>
-      <b>{{ w.paid|usd(true) }}</b><span>paid</span>
-      {% if w.planned %}<em>+ {{ w.planned|usd(true) }} planned</em>{% endif %}
-      {% if w['items'] %}<ul>{% for it in w['items'] %}<li><span>{{ names[it.p.vendor_id] }} · {{ it.p.label }}</span><span class="{{ 'ok' if it.p.paid_on else 'muted' }}">{{ it.amount|usd(true) }}{{ '' if it.p.paid_on else ' (planned)' }}</span></li>{% endfor %}</ul>{% else %}<p class="muted">Nothing recorded yet.</p>{% endif %}
-    </div>
+      <tr>
+        <td><b>{{ n }}</b></td>
+        <td class="r nowrap g">{{ w.paid|usd(true) if w.paid else '—' }}</td>
+        <td class="r nowrap">{{ w.planned|usd(true) if w.planned else '—' }}</td>
+        <td class="r">{% if w['items'] %}<button type="button" class="lnk" data-open="w{{ loop.index }}">Details</button>{% endif %}</td>
+      </tr>
+      {% if w['items'] %}<tr class="drawer" id="w{{ loop.index }}" hidden><td colspan="4"><ul class="wl">{% for it in w['items'] %}<li><span>{{ names[it.p.vendor_id] }} — {{ it.p.label }}</span><span>{{ it.amount|usd(true) }}{{ '' if it.p.paid_on else ' (planned)' }}</span></li>{% endfor %}</ul></td></tr>{% endif %}
     {% endfor %}
-  </div>
+    </tbody>
+  </table>
   {% if unassigned %}
-  <h3 class="un-h">Still need who paid <i class="count">{{ unassigned|length }}</i></h3>
-  <ul class="un">
+  <h3 class="sub">Record who paid <span class="muted">({{ unassigned|length }} payment{{ '' if unassigned|length == 1 else 's' }})</span></h3>
+  <table class="vt">
+    <tbody>
     {% for p in unassigned %}
-    <li>
-      <div class="un-top"><span><b>{{ names[p.vendor_id] }}</b> · {{ p.label }} <small>{{ ('paid ' ~ p.paid_on|nicedate) if p.paid_on else ('due ' ~ p.due|nicedate if p.due else 'no date') }}{% if p.splits %} · {{ (p.amount - p.assigned)|usd(true) }} of it unassigned{% endif %}</small></span><span class="a">{{ p.amount|usd(true) }}</span></div>
-      {% include "admin/_splits.html" %}
-    </li>
+      <tr>
+        <td>{{ names[p.vendor_id] }}<small>{{ p.label }} · {{ ('paid ' ~ p.paid_on|nicedate) if p.paid_on else ('due ' ~ (p.due|nicedate if p.due else '—')) }}</small></td>
+        <td class="r nowrap">{{ p.amount|usd(true) }}{% if p.splits %}<small>{{ (p.amount - p.assigned)|usd(true) }} left</small>{% endif %}</td>
+        <td class="r"><button type="button" class="lnk" data-open="usp{{ p.id }}">Record</button></td>
+      </tr>
+      <tr class="drawer" id="usp{{ p.id }}" hidden><td colspan="3">{% include "admin/_splits.html" %}</td></tr>
     {% endfor %}
-  </ul>
+    </tbody>
+  </table>
   {% endif %}
 </section>
+
 <style>
-.vt-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
-.vt{background:var(--card,#fff);border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column}
-.vt span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.65}
-.vt b{font-size:26px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
-.vt em{font-style:normal;font-size:13px;opacity:.65}
-.vt-paid b{color:#3f7a4a}.vt-owe b{color:#a8742a}
-.vt-bar{grid-column:1/-1;height:8px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden}
-.vt-bar i{display:block;height:100%;background:#4f8a5a}
-.vt-alert{background:#fbecd9;color:#7a4b10;border-radius:8px;padding:10px 14px;margin:0 0 16px}
-.vt-up{list-style:none;margin:0;padding:0}
-.vt-up li{display:grid;grid-template-columns:150px 1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid rgba(0,0,0,.07)}
-.vt-up li:first-child{border-top:0}
-.vt-up .d{font-weight:600;font-size:14px}.vt-up .d i{display:block;font-style:normal;color:#b0452e;font-size:12px}
-.vt-up .w small,.pt small{display:block;font-size:12px;opacity:.65}
-.vt-up .a{font-weight:600;font-variant-numeric:tabular-nums}
-.vt-up li.late .d{color:#b0452e}.vt-up li.behind .d,.vt-up li.behind .d i{color:#a8742a}.vt-up li.soon .d i{color:#3f7a4a}
-.vt-up .d small{display:block;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;opacity:.6}
-.vt-alert.soft{background:#f6efdd}.warnx{color:#a8742a;font-weight:600}.pt td.goal{font-weight:600}
-.tag{display:inline-block;margin:1px 2px 1px 0;font-style:normal;font-size:11px;background:rgba(79,138,90,.14);color:#3f7a4a;border-radius:4px;padding:1px 6px}
-.vend{border-top:1px solid rgba(0,0,0,.08);padding:18px 0}
-.vend:first-of-type{border-top:0;padding-top:4px}
-.vh{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
-.vh h3{margin:0;font-size:18px}.svc{margin:2px 0;font-size:14px;opacity:.8}.ct{margin:2px 0;font-size:13px;opacity:.75;display:flex;flex-wrap:wrap;gap:4px 12px}
-.vm{text-align:right;min-width:170px}.vm b{display:block;font-size:20px}.vm span{font-size:13px;opacity:.75}.vm em{font-style:normal;color:#a8742a}
-.vbar{height:6px;border-radius:4px;background:rgba(0,0,0,.08);margin-top:6px;overflow:hidden}.vbar i{display:block;height:100%;background:#4f8a5a}
-.vnotes{white-space:pre-line;font-size:13px;opacity:.8;margin:8px 0 0}
-.pt{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
-.pt th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;font-weight:600;padding:6px 8px;border-bottom:1px solid rgba(0,0,0,.1)}
-.pt td{padding:8px;border-bottom:1px solid rgba(0,0,0,.06);vertical-align:top}
-.pt .r{text-align:right;font-variant-numeric:tabular-nums}
-.pt tr.done td{opacity:.75}.ok{color:#3f7a4a;font-weight:600}.bad{color:#b0452e;font-weight:600}
-.pt tr.uns td{font-size:13px;color:#a8742a}
-.pa{white-space:nowrap;text-align:right}.inl{display:inline}
-.pe{display:inline-block;margin-left:6px}.pe summary{cursor:pointer;font-size:13px;opacity:.7;list-style:none;display:inline}
-.pe[open]{display:block;white-space:normal;text-align:left}
-.pf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;text-align:left}
-.pf label{display:flex;flex-direction:column;font-size:12px;gap:3px}.pf .full{grid-column:1/-1}.pf .ck{flex-direction:row;align-items:center;gap:6px;align-self:end}
-.vtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.vtools details{flex-basis:100%}.vtools details:not([open]){flex-basis:auto}
-.vtools summary,.addv summary{list-style:none;cursor:pointer;display:inline-flex}
-.addv{margin-top:18px}
-@media (max-width:760px){.vt-tiles{grid-template-columns:1fr 1fr}.vt-up li{grid-template-columns:1fr auto}.vt-up .d{grid-column:1/-1}.vh{flex-direction:column}.vm{text-align:left}
-.pt thead{display:none}.pt tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-bottom:1px solid rgba(0,0,0,.08);padding:8px 0}.pt td{border:0;padding:2px 0}.pa{grid-column:1/-1;text-align:left}.pf{grid-template-columns:1fr 1fr}}
-.tag.who{background:rgba(168,116,42,.14);color:#8a5d1e}
-.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
-.who-card{border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:14px}
-.who-card h3{margin:0 0 6px;font-size:16px}.who-card b{font-size:22px;font-variant-numeric:tabular-nums}.who-card>span{font-size:13px;opacity:.65;margin-left:4px}
-.who-card em{display:block;font-style:normal;font-size:13px;color:#a8742a;margin-top:2px}
-.who-card ul{list-style:none;margin:10px 0 0;padding:0;font-size:13px}.who-card li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(0,0,0,.06)}
-.un-h{margin:22px 0 6px;font-size:16px}.un-h small{font-weight:400;font-size:13px;opacity:.65;margin-left:6px}
-.un{list-style:none;margin:0;padding:0}.un li{padding:10px 0;border-top:1px solid rgba(0,0,0,.07)}.un-top{display:flex;justify-content:space-between;gap:12px}
-.un small{display:block;font-size:12px;opacity:.6}.un .a{font-weight:600;font-variant-numeric:tabular-nums}.un select{width:100%}
-.tag.none{background:rgba(176,69,46,.1);color:#b0452e}
-.sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px;text-align:left}
-.sp label{display:flex;flex-direction:column;font-size:12px;gap:3px}
-.sp .sp-foot{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
-.sp .sp-left{opacity:.75}.sp .sp-left.bad{color:#b0452e;opacity:1}.sp .sp-left.ok{color:#3f7a4a;opacity:1}
+.vstats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:18px 0}
+.vstats>div{padding:0 22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.vstats>div:first-child{border-left:0}
+.vstats span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.vstats b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.vstats em{font-style:normal;font-size:13px;color:var(--soft)}
+.vbar-wide{grid-column:1/-1;margin:16px 22px 0;height:6px;background:#ece7dc;border-radius:2px;overflow:hidden}.vbar-wide i{display:block;height:100%;background:var(--yes)}
+.g{color:#3f7a4a}.o{color:#a8742a}.bad{color:#b0452e}
+.vnote{margin:0 0 14px;padding:10px 14px;border-left:3px solid #c99a4b;background:#fff;font-size:14px}.vnote.bad{border-color:#b0452e}
+.vt{width:100%;border-collapse:collapse;font-size:15px}
+.vt th{text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
+.vt td{padding:11px 10px;border-bottom:1px solid #f0ece2;vertical-align:middle}
+.vt td small,.vn small{display:block;font-size:13px;color:var(--soft);margin-top:1px}
+.vt .r{text-align:right}.nowrap{white-space:nowrap}
+.vt tr.late td:first-child b{color:#b0452e}.vt tr.behind td:first-child b{color:#a8742a}
+.vt tr.done td{color:#5f6a62}
+.vt .drawer td{background:#faf8f3;padding:12px 14px}
+small.by{color:#6f6650!important}
+.hint{font-size:13px;color:var(--soft);margin:10px 0 0}
+.vhead{display:grid;grid-template-columns:1fr 120px 120px 130px;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+.vhead .r,.vrow summary .r{text-align:right}
+.vrow{border-bottom:1px solid #f0ece2}
+.vrow summary{display:grid;grid-template-columns:1fr 120px 120px 130px;gap:10px;align-items:center;padding:12px;cursor:pointer;list-style:none;font-variant-numeric:tabular-nums}
+.vrow summary::-webkit-details-marker{display:none}
+.vrow summary:hover{background:#faf8f3}
+.vrow summary .vn b{font-weight:600}
+.vrow summary .vn b::before{content:"›";display:inline-block;width:14px;color:var(--soft);transition:transform .15s}
+.vrow[open] summary .vn b::before{transform:rotate(90deg)}
+.vrow summary .vn small{padding-left:14px}
+.vbody{padding:4px 12px 18px 26px}
+.ct{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:4px 0 8px}
+.vnotes{white-space:pre-line;font-size:14px;color:#4c574f;margin:0 0 10px;max-width:780px}
+.pt{font-size:14px}
+.acts{display:flex;gap:12px;justify-content:flex-end;align-items:center}
+.lnk{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--green);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lnk.danger{color:#b0452e}
+.inl{display:inline}
+.vtools{display:flex;gap:18px;margin-top:12px}.vadd{margin-top:16px}
+.drawer{margin-top:10px}
+div.drawer{background:#faf8f3;padding:12px 14px}
+.pf{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pf label{display:flex;flex-direction:column;font-size:12px;gap:3px;color:var(--soft)}.pf .full{grid-column:1/-1}.pf .ck{flex-direction:row;align-items:center;gap:6px;align-self:end;color:var(--ink)}
+.sub{font-size:15px;margin:26px 0 4px}
+.wl{list-style:none;margin:0;padding:0;font-size:14px}.wl li{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.sp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sp label{display:flex;flex-direction:column;font-size:12px;gap:3px;color:var(--soft)}
+.sp .sp-foot{grid-column:1/-1;display:flex;gap:12px;align-items:center;font-size:13px}
+.sp .sp-left{color:var(--soft)}.sp .sp-left.bad{color:#b0452e}.sp .sp-left.ok{color:#3f7a4a}
+@media (max-width:760px){
+  .vstats{grid-template-columns:1fr 1fr;row-gap:16px}.vstats>div:nth-child(3){border-left:0}
+  .hide-m{display:none}
+  .vrow summary{grid-template-columns:1fr auto;row-gap:2px}
+  .vrow summary>span:nth-child(2),.vrow summary>span:nth-child(3){display:none}
+  .vbody{padding-left:12px}
+  .pf,.sp{grid-template-columns:1fr 1fr}
+  .acts{flex-wrap:wrap;gap:10px}
+  .vt.up thead{display:none}
+  .vt.up tr{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:10px 0;border-bottom:1px solid #f0ece2}
+  .vt.up td{border:0;padding:1px 0}
+  .vt.up td:nth-child(1){grid-column:1;grid-row:1}.vt.up td:nth-child(2){grid-column:1;grid-row:2}
+  .vt.up td:nth-child(3){grid-column:2;grid-row:1}.vt.up td:nth-child(5){grid-column:2;grid-row:2}
+  .pt thead{display:none}
+  .pt tr:not(.drawer){display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:10px 0;border-bottom:1px solid #f0ece2}
+  .pt tr:not(.drawer) td{border:0;padding:1px 0}
+  .pt td:nth-child(1){grid-column:1}.pt td:nth-child(4){grid-column:2;grid-row:1}.pt td:nth-child(5){grid-column:1}.pt td:nth-child(6){grid-column:2;grid-row:2;align-self:end}
+  .pt .drawer{display:block}.pt .drawer td{display:block}
+}
 </style>
 {% endblock %}

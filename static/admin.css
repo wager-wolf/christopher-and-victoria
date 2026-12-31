@@ -618,3 +618,23 @@ body.sorting,body.sorting *{cursor:grabbing!important}
 .gtitle{font-size:15px}
 .gfoot{gap:18px;padding:10px 16px 14px;border-top:1px solid #f2eee5}
 @media(pointer:coarse){.gcard{cursor:auto}.grip{opacity:1;width:36px;height:36px}}
+
+
+/* ===== Clean-up layer: plain, flat, no bubbles ===== */
+.tabs{background:none;padding:0;gap:2px}
+.tabs a{border-radius:0;padding:7px 12px}
+.sitebtn{border-radius:4px}
+.pill,.pg-dash .pill,.inv-top .pill,.ntag,.nnew,.newcount,.pg-dash .newcount,.card.mini .count,.pg-dash .card.mini .count,.tags i{background:none!important;border:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+.pill.yes{color:var(--yes)}.pill.no{color:var(--no)}.pill.pending{color:var(--soft)}
+.newcount,.nnew{color:#a8742a!important;font-weight:600}
+.pg-dash .meta{gap:6px;color:var(--soft)}
+.pg-dash .pill{font-size:14px}
+.chip,.pg-dash .chip{min-height:30px;padding:0 8px;border:0;border-radius:0;background:none;color:var(--soft)}
+.chip.on,.pg-dash .chip.on{background:none;color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--green)}
+.chip.on i{color:var(--soft)}
+.search,.list-tools input,.addrow2 input,.searchbox input{border-radius:6px}
+.addrow2 .btn,.bmk-btn{border-radius:4px}
+.bar,.mbar,.prog .bar,.pg-dash .progress .bar{border-radius:2px}
+.pg-dash .mbar i{border-radius:0}
+.pg-dash .tile,.pg-dash .card,.pg-dash .progress{border-radius:8px}
+.pg-dash .note{border-radius:0}

@@ -5,11 +5,10 @@
 {% block content %}
 <header class="dash-head">
   <div>
-    <p class="eyebrow">Overview</p>
     <h1>{{ greeting }}, {{ admin }}</h1>
     <div class="meta">
       <span class="pill"><b>{{ days_left }}</b> days to go · June 11, 2027</span>
-      {% if deadline %}<span class="pill">RSVPs due {{ deadline }}</span>{% endif %}
+      {% if deadline %}<span class="pill">· RSVPs due {{ deadline }}</span>{% endif %}
       {% if not email_live %}<a class="pill warn" href="{{ url_for('admin_settings') }}">Emails in test mode</a>{% endif %}
     </div>
   </div>
