@@ -552,6 +552,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 #travelList{display:block;max-width:760px;margin:0 auto}
 .hotel.featured .btn.book{padding:13px 28px}
 .hotel.featured{position:relative;padding:28px 28px 26px;border:1.5px solid #d9b46a;border-radius:0;background:radial-gradient(120% 100% at 0% 0%,rgba(232,201,132,.16),transparent 55%),light-dark(#fffdf6,#15261d);box-shadow:0 18px 40px rgba(0,0,0,.28),0 0 0 6px light-dark(rgba(217,180,106,.08),rgba(217,180,106,.06))}
+.h-block{display:inline-block;margin:0 0 12px;padding:7px 14px;background:linear-gradient(180deg,#e9cf92,#c79f55);color:#16231b!important;font:700 12.5px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;border-radius:0;box-shadow:0 6px 18px rgba(199,159,85,.3)}
+.h-deal{margin:22px 0 0!important;font:600 13px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:light-dark(#8a6a2c,#f0d394)!important}
+.h-deal+.btn.book{margin-top:8px!important}
 .h-eyebrow{margin:0 0 8px;font:600 12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:light-dark(#8a6a2c,#e2c27d)}.h-eyebrow i{font-style:normal;margin:0 6px;opacity:.7}
 .h-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .h-badges span{font:600 11.5px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:6px 12px;border-radius:0}
@@ -1047,12 +1050,12 @@ const rate = t => t.rating ? `<p class="h-rate"><span class="h-stars" aria-hidde
 const pic = (t, cls) => t.img ? `<div class="${cls}"><img src="${esc(t.img)}" alt="${esc(t.name)}" width="1000" height="500" decoding="async"></div>` : "";
 const feat = C.travel.filter(t => t.featured), others = C.travel.filter(t => !t.featured);
 $("#travelList").innerHTML = feat.map(t => `<div class="hotel featured">${pic(t, "hf-pic")}
-  <p class="h-eyebrow">Our room block <i>·</i> Discounted group rate</p>
+  <p class="h-block">★ Our room block</p>
   <h3>${esc(t.name)}</h3>${rate(t)}
   <p class="addr">${esc(t.address)} · <a href="${telHref(t.phone)}" class="nw">${esc(t.phone)}</a> · <a href="${mapsQ(t)}" target="_blank" rel="noopener">Map</a></p>
   <p>${esc(t.detail)}</p>
-  ${t.shuttle ? `<p class="h-shuttle"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 10h18M7 17v2M17 17v2"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg><span><b>Shuttle service</b>${esc(t.shuttle)}</span></p>` : ""}
-  ${t.link ? `<a class="btn book" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener"><svg class="bk-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>Book your room</a>` : ""}</div>`).join("")
+  ${t.shuttle ? `<p class="h-shuttle"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 10h18M7 17v2M17 17v2"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg><span><b>Getting there &amp; back</b>${esc(t.shuttle)}</span></p>` : ""}
+  ${t.link ? `<p class="h-deal">Discounted group rate for our guests</p><a class="btn book" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener"><svg class="bk-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>Book your room</a>` : ""}</div>`).join("")
  + (others.length ? `<div class="h-others" id="other-hotels" style="scroll-margin-top:90px"><h4>Other Nearby Hotels</h4><ol>${others.map((t, i) => `<li class="${t.img ? "" : "nopic"}">
   ${pic(t, "ho-pic")}<span class="h-num">${i + 1}</span>
   <div><h5>${esc(t.name)}${t.note ? ` <small>${esc(t.note)}</small>` : ""}</h5><p class="h-dist">${esc(t.dist || "")}${t.walk ? ` <span class="h-walk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M10.5 21l1.6-6.2 2.4 2.2V21h2v-5.2l-2.3-2.2.7-3.1A6.5 6.5 0 0 0 19 13v-2a4.6 4.6 0 0 1-3.9-2.3l-1-1.6a2 2 0 0 0-1.7-1c-.3 0-.5 0-.8.1L7 8.3V13h2V9.6l1.8-.7L9 17.6 4.7 16.7l-.4 2 6.2 1.3z"/></svg>${esc(t.walk)}</span>` : ""}</p>${rate(t)}
