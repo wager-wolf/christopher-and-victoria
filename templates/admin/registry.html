@@ -10,6 +10,13 @@
   </div>
   <div class="quick"><a class="btn ghost" href="/registry" target="_blank" rel="noopener">View guest registry</a></div>
 </header>
+{% if claimed %}
+<section class="card taken">
+  <h2>Taken so far <span class="muted">{{ claimed }}</span></h2>
+  <ul>{% for it in items if it.claims %}<li><span>{{ it.title }}</span><span class="muted">{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}{% if it.qty > 1 %} · {{ it.claims|length }} of {{ it.qty }}{% endif %}</span></li>{% endfor %}</ul>
+  <p class="muted small">{% if revealed %}Who gave each gift is in the thank-you list below.{% else %}Who took each gift stays hidden until {{ reveal_text }}.{% endif %}</p>
+</section>
+{% endif %}
 
 {% if draft %}
 <form class="card form gedit" method="post">

@@ -680,3 +680,6 @@ body.sorting,body.sorting *{cursor:grabbing!important}
 .gcard:hover .grip{opacity:.9}
 @media(pointer:coarse){.grip{opacity:.9}}
 .gcard.gone .gpic img{opacity:.5}
+.taken h2{font-size:17px;margin:0 0 6px}.taken h2 .muted{font-weight:400;margin-left:4px}
+.taken ul{list-style:none;margin:0;padding:0}.taken li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f0ece2;font-size:15px}
+.taken .small{font-size:13px;margin:10px 0 0}
