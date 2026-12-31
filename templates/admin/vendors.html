@@ -6,7 +6,7 @@
 const fmt = c => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 { const h = location.hash && document.querySelector(location.hash); if (h && h.tagName === "DETAILS") { h.open = true; h.scrollIntoView({ block: "start" }); } }
 document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { const d = document.getElementById(b.dataset.open); if (d) d.hidden = !d.hidden; }));
-document.querySelectorAll("form.sp").forEach(f => {
+document.querySelectorAll(".sp").forEach(f => {
   const total = +f.dataset.total, out = f.querySelector(".sp-left"), ins = [...f.querySelectorAll("input[name=split]")];
   function upd() {
     const sum = ins.reduce((t, i) => t + Math.round((parseFloat(i.value.replace(/[$,]/g, "")) || 0) * 100), 0), left = total - sum;
@@ -95,7 +95,7 @@ document.querySelectorAll("form.sp").forEach(f => {
           <td class="nowrap">{% if p.paid_on %}<span class="g">✓ Paid {{ p.paid_on|nicedate }}</span>{% elif p.due and p.due < today %}<span class="bad">Past due</span>{% else %}<span class="muted">Not paid</span>{% endif %}</td>
           <td class="r nowrap"><div class="acts">
             <form method="post" action="{{ url_for('admin_vendors_post') }}" class="inl"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">{% if p.paid_on %}<button class="lnk" name="action" value="mark_unpaid">Undo</button>{% else %}<button class="btn sm ghost" name="action" value="mark_paid">Mark paid</button>{% endif %}</form>
-            <button type="button" class="lnk" data-open="sp{{ p.id }}">Who paid</button>
+            {% if p.assigned < p.amount %}<button type="button" class="lnk" data-open="sp{{ p.id }}">Who paid</button>{% endif %}
             <button type="button" class="lnk" data-open="ed{{ p.id }}">Edit</button>
           </div></td>
         </tr>
@@ -108,6 +108,7 @@ document.querySelectorAll("form.sp").forEach(f => {
             <label>Paid on<input type="date" name="paid_on" value="{{ p.paid_on }}"></label>
             <label class="ck"><input type="checkbox" name="refundable" {{ 'checked' if p.refundable }}> Refundable deposit</label>
             <label class="full">Note<input name="notes" value="{{ p.notes }}"></label>
+            <div class="full sp edsp" data-total="{{ p.amount }}"><p class="sph">Who paid and how much</p>{% include "admin/_split_fields.html" %}<div class="sp-foot"><span class="sp-left"></span></div></div>
             <div class="full"><button class="btn sm" name="action" value="save_payment">Save</button> <button class="lnk danger" name="action" value="delete_payment" onclick="return confirm('Remove this payment?')">Remove payment</button></div>
           </form>
         </td></tr>
@@ -256,7 +257,8 @@ div.drawer{background:#faf8f3;padding:12px 14px}
 .sp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .sp label{display:flex;flex-direction:column;font-size:12px;gap:3px;color:var(--soft)}
 .sp .sp-foot{grid-column:1/-1;display:flex;gap:12px;align-items:center;font-size:13px}
-.sp .sp-left{color:var(--soft)}.sp .sp-left.bad{color:#b0452e}.sp .sp-left.ok{color:#3f7a4a}
+.sp .sp-left{color:var(--soft)}
+.edsp{background:#fff;border:1px solid var(--line);padding:10px 12px}.sph{grid-column:1/-1;margin:0;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}.sp .sp-left.bad{color:#b0452e}.sp .sp-left.ok{color:#3f7a4a}
 @media (max-width:760px){
   .save{grid-template-columns:1fr}.save>div{border-left:0;border-top:1px solid var(--line)}.save>div:first-child{border-top:0}
   .vstats{grid-template-columns:1fr 1fr;row-gap:16px}.vstats>div:nth-child(3){border-left:0}

@@ -16,7 +16,8 @@
 {% if admin %}
 <header class="top"><div class="in">
   <a class="brand" href="{{ url_for('admin_dashboard') }}"><span>Tori &amp; Chris</span><small>Wedding dashboard</small></a>
-  <nav class="tabs" aria-label="Dashboard">
+  <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="adminMenu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+  <nav class="tabs" id="adminMenu" aria-label="Dashboard" hidden>
     <a href="{{ url_for('admin_dashboard') }}" class="{{ 'on' if request.endpoint in ('admin_dashboard','admin_notifications','admin_history') }}">Dashboard</a>
     <a href="{{ url_for('admin_home') }}" class="{{ 'on' if request.endpoint in ('admin_home','admin_guest','admin_upload','admin_import','admin_list') }}">Guests</a>
     <a href="{{ url_for('admin_registry') }}" class="{{ 'on' if request.endpoint == 'admin_registry' }}">Registry</a>
@@ -25,6 +26,7 @@
     <a href="{{ url_for('admin_floorplans') }}" class="{{ 'on' if request.endpoint == 'admin_floorplans' }}">Floor Plans</a>
     <a href="{{ url_for('admin_documents') }}" class="{{ 'on' if request.endpoint == 'admin_documents' }}">Documents</a>
     <a href="{{ url_for('admin_settings') }}" class="{{ 'on' if request.endpoint == 'admin_settings' }}">Settings</a>
+    <a href="/" target="_blank" rel="noopener" class="menu-site">View site ↗</a>
   </nav>
   <div class="acct">
     <a class="sitebtn" href="/" target="_blank" rel="noopener">View site</a>
@@ -37,6 +39,17 @@
   {% with msgs = get_flashed_messages() %}{% for m in msgs %}<p class="flash" role="status">{{ m }}</p>{% endfor %}{% endwith %}
   {% block content %}{% endblock %}
 </main>
+{% if admin %}<script>
+{
+const b = document.getElementById("menuBtn"), m = document.getElementById("adminMenu");
+if (b && m) {
+  const set = o => { m.hidden = !o; b.setAttribute("aria-expanded", o); };
+  b.addEventListener("click", e => { e.stopPropagation(); set(m.hidden); });
+  document.addEventListener("click", e => { if (!m.hidden && !m.contains(e.target)) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+}
+}
+</script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

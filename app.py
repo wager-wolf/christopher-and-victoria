@@ -2179,6 +2179,13 @@ def admin_vendors_post():
         else:
             db.execute("UPDATE vendor_payments SET label = ?, amount = ?, due = ?, plan_by = ?, paid_on = ?, refundable = ?, notes = ?, "
                        "paid_by = ? WHERE id = ?", vals + (pid,))
+            if "payer" in f:
+                db.execute("DELETE FROM payment_splits WHERE payment_id = ?", (pid,))
+                db.execute("UPDATE vendor_payments SET paid_by = '' WHERE id = ?", (pid,))
+                for n, a in zip(f.getlist("payer"), f.getlist("split")):
+                    n, c = n.strip()[:60], _cents(a)
+                    if n and c > 0:
+                        db.execute("INSERT INTO payment_splits (payment_id, payer, amount) VALUES (?, ?, ?)", (pid, n, c))
             flash("Saved.")
     elif act == "mark_paid" and pid:
         import datetime as _dt

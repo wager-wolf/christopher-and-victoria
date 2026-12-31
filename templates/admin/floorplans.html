@@ -5,7 +5,7 @@
   <div class="fp-head">
     <div>
       <h2>Floor plans</h2>
-      <p class="hint">From POMME. Tap a plan to zoom in, then scroll or drag to look around. Pinch to zoom on a phone.</p>
+      <p class="hint">From POMME. Pinch to zoom in and out, then drag to look around.</p>
     </div>
     <details class="fp-up"><summary class="btn ghost sm">+ Add plans</summary>
       <label class="drop" id="drop"><input type="file" id="pick" accept="image/jpeg,image/png" multiple><b>Choose images</b><span>JPG or PNG</span></label>
@@ -21,12 +21,7 @@
 <section class="card fp" id="d{{ p.id }}">
   <div class="fp-bar">
     <h3>{{ p.title }}</h3>
-    <div class="fp-z" role="group" aria-label="Zoom">
-      <button type="button" class="btn ghost sm on" data-z="1">Fit</button>
-      <button type="button" class="btn ghost sm" data-z="2">2×</button>
-      <button type="button" class="btn ghost sm" data-z="3">3×</button>
-      <a class="btn ghost sm" href="{{ url_for('admin_document_file', did=p.id) }}" target="_blank" rel="noopener">Full size</a>
-    </div>
+
   </div>
   {% if p.notes %}<p class="fp-notes">{{ p.notes }}</p>{% endif %}
   <div class="fp-view"><img src="{{ url_for('admin_document_file', did=p.id) }}" alt="{{ p.title }} floor plan" draggable="false"></div>
@@ -61,7 +56,7 @@
 .fp-bar h3{margin:0;font-size:19px}
 .fp-z{display:flex;gap:6px}.fp-z .on{background:#2e4a35;color:#fff;border-color:#2e4a35}
 .fp-notes{margin:6px 0 0;font-size:14px;opacity:.8}
-.fp-view{margin-top:12px;overflow:auto;border:1px solid rgba(0,0,0,.1);border-radius:6px;background:#fff;max-height:78vh;cursor:zoom-in;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
+.fp-view{margin-top:12px;overflow:auto;border:1px solid rgba(0,0,0,.1);border-radius:6px;background:#fff;max-height:78vh;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .fp-view img{display:block;width:100%;height:auto;user-select:none}
 .fp-view.zoomed{cursor:grab}.fp-view.drag{cursor:grabbing}
 .fp-form{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px}
@@ -83,25 +78,39 @@ function show(id, push) {
 }
 tabs.forEach(t => t.addEventListener("click", e => { e.preventDefault(); show(t.dataset.t, true); }));
 show(location.hash.slice(1), false);
-document.querySelectorAll(".fp").forEach(card => {
-  const view = card.querySelector(".fp-view"), img = view.querySelector("img"), btns = card.querySelectorAll("[data-z]");
+document.querySelectorAll(".fp-view").forEach(view => {
+  const img = view.querySelector("img");
   let z = 1;
-  function setZ(nz, cx, cy) {
+  function zoomTo(nz, cx, cy) {
+    nz = Math.min(5, Math.max(1, nz));
     const r = view.getBoundingClientRect();
-    const fx = cx == null ? .5 : (view.scrollLeft + cx - r.left) / view.scrollWidth;
-    const fy = cy == null ? .5 : (view.scrollTop + cy - r.top) / view.scrollHeight;
+    const px = cx - r.left, py = cy - r.top;
+    const fx = (view.scrollLeft + px) / view.scrollWidth, fy = (view.scrollTop + py) / view.scrollHeight;
     z = nz; img.style.width = (100 * z) + "%";
-    view.classList.toggle("zoomed", z > 1);
-    btns.forEach(b => b.classList.toggle("on", +b.dataset.z === z));
-    view.scrollLeft = fx * view.scrollWidth - (cx == null ? view.clientWidth / 2 : cx - r.left);
-    view.scrollTop = fy * view.scrollHeight - (cy == null ? view.clientHeight / 2 : cy - r.top);
+    view.classList.toggle("zoomed", z > 1.01);
+    view.scrollLeft = fx * view.scrollWidth - px;
+    view.scrollTop = fy * view.scrollHeight - py;
   }
-  btns.forEach(b => b.addEventListener("click", () => setZ(+b.dataset.z)));
-  let down = null, moved = false;
-  view.addEventListener("pointerdown", e => { if (e.pointerType === "touch") return; down = { x: e.clientX, y: e.clientY, l: view.scrollLeft, t: view.scrollTop }; moved = false; });
-  window.addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; view.classList.add("drag"); } view.scrollLeft = down.l - dx; view.scrollTop = down.t - dy; });
+  // Touch: two-finger pinch
+  let pinch = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+  view.addEventListener("touchstart", e => { if (e.touches.length === 2) pinch = { d: dist(e.touches), z }; }, { passive: true });
+  view.addEventListener("touchmove", e => {
+    if (pinch && e.touches.length === 2) { e.preventDefault(); const m = mid(e.touches); zoomTo(pinch.z * dist(e.touches) / pinch.d, m.x, m.y); }
+  }, { passive: false });
+  view.addEventListener("touchend", e => { if (e.touches.length < 2) pinch = null; });
+  // Trackpad pinch (and Ctrl + scroll) on a computer
+  view.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); zoomTo(z * Math.exp(-e.deltaY / 100), e.clientX, e.clientY); }, { passive: false });
+  // Safari trackpad gestures
+  let gz = 1;
+  view.addEventListener("gesturestart", e => { e.preventDefault(); gz = z; });
+  view.addEventListener("gesturechange", e => { e.preventDefault(); zoomTo(gz * e.scale, e.clientX, e.clientY); });
+  // Drag to look around when zoomed (mouse)
+  let down = null;
+  view.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || z <= 1.01) return; down = { x: e.clientX, y: e.clientY, l: view.scrollLeft, t: view.scrollTop }; view.classList.add("drag"); });
+  window.addEventListener("pointermove", e => { if (!down) return; view.scrollLeft = down.l - (e.clientX - down.x); view.scrollTop = down.t - (e.clientY - down.y); });
   window.addEventListener("pointerup", () => { down = null; view.classList.remove("drag"); });
-  view.addEventListener("click", e => { if (moved) return; setZ(z === 1 ? 2 : 1, e.clientX, e.clientY); });
 });
 const csrf = document.querySelector("input[name=csrf]").value;
 const pick = document.getElementById("pick"), drop = document.getElementById("drop");
