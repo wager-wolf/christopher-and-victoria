@@ -17,6 +17,7 @@
         <div><dt>{{ p.first_name }} {{ p.last_name }}</dt><dd>{% if p.status == 'yes' %}Attending{% if p.meal_name %} · {{ p.meal_name }}{% endif %}{% else %}Not attending{% endif %}</dd></div>
         {% endfor %}
       </dl>
+      <p class="small center">You'll stay signed in on this device. If you use a different browser or device, you'll need to verify your number again.</p>
       <div class="actions two"><a class="btn ghost" href="/">Back to Wedding Details</a><a class="btn regbtn" href="/registry">See Our Registry</a></div>
     </article>
   </div>

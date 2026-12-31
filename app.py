@@ -39,7 +39,16 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=PROD,
     MAX_CONTENT_LENGTH=45 * 1024 * 1024,
+    PERMANENT_SESSION_LIFETIME=timedelta(days=240),
 )
+
+# A text-verified guest stays signed in on that browser until after the wedding (RSVP and registry alike).
+SIGNIN_UNTIL = datetime(2027, 7, 31, tzinfo=timezone.utc).timestamp()
+
+
+def _signin_until():
+    session.permanent = True
+    return max(SIGNIN_UNTIL, time.time() + 3600)
 app.teardown_appcontext(db.close)
 
 TZ = ZoneInfo("America/New_York")
@@ -561,6 +570,20 @@ def invitation(iid):
                            masked=sv.mask_phone(inv["phone"]), open=rsvp_open(), entree=request.args.get("go") == "entree")
 
 
+def _phone_conflict(inv, phone):
+    """One number per invitation: once an invitation is verified, only its number can sign in, and a number
+    that has verified one invitation can't be used for another. Returns an error message, or None."""
+    if inv and inv.get("verified_at") and inv.get("phone") and inv["phone"] != phone:
+        last4 = re.sub(r"\D", "", inv["phone"])[-4:]
+        return (f"This invitation is already registered to the number ending in {last4}. "
+                "Please use that number, or call or text Chris or Tori for help.")
+    other = db.query("SELECT id FROM invitations WHERE phone = ? AND verified_at IS NOT NULL AND verified_at != '' AND id != ?",
+                     (phone, inv["id"] if inv else 0), one=True)
+    if other:
+        return "This number is already registered to another invitation. Each invitation needs its own number. Please call or text Chris or Tori for help."
+    return None
+
+
 def _code_key(iid):
     return {"id": -iid}  # verification codes are kept per invitation
 
@@ -574,6 +597,9 @@ def invitation_send(iid):
     phone = sv.normalize_phone(request.form.get("phone", ""))  # asked every time; saved once the code is confirmed
     if not phone:
         return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
+    err = _phone_conflict(inv, phone)
+    if err:
+        return jsonify(ok=False, error=err), 409
     session["pending"] = {"iid": iid, "phone": phone, "email": email}
     if not (sv.allow(f"sms:inv{iid}", 5, 3600) and sv.allow(f"smsip:{client_ip()}", 15, 3600)):
         return jsonify(ok=False, error="Too many codes sent. Please wait a bit and try again."), 429
@@ -603,7 +629,7 @@ def invitation_check(iid):
     db.log("verified", inv["label"], None, "guest")
     session.pop("pending", None)
     session["inv_id"] = iid
-    session["inv_until"] = time.time() + 3600
+    session["inv_until"] = _signin_until()
     nxt = session.pop("after_verify", "")
     if nxt == "entree":
         return jsonify(ok=True, next=url_for("rsvp") + "#whoComing")
@@ -674,12 +700,14 @@ def rsvp():
             updated = any(st in ("yes", "no") for st, _ in before.values())
             email_invitation(dict(inv), people, updated)
             email_admins_inv(dict(inv), people, "the guest", before)
+            if session.get("reg_rsvp"):
+                return redirect(url_for("registry_thanks"))
             return redirect(url_for("rsvp_hotel") if n else url_for("rsvp_done"))
     else:
         picks = {p["id"]: ({"yes": "yes", "no": "no"}.get(p["status"], ""), p["meal"]) for p in people}
     return render_template("rsvp.html", inv=inv, people=people, picks=picks, errors=errors, shared=shared,
                            meals_for=lambda p: guest_meals(p["meal"], True), menu=MENU, deadline=deadline_text(),
-                           names=first_names(people), need_confirm=need_confirm)
+                           names=first_names(people), need_confirm=need_confirm, from_registry=bool(session.get("reg_rsvp")))
 
 
 @app.route("/rsvp/hotel", methods=["GET", "POST"])
@@ -1407,7 +1435,7 @@ def registry():
                            open_items=[i for i in items if i["left"] > 0], claim=claim, pick=pick)
 
 
-def _gift_email(name, got):
+def _gift_email(name, got, needs_rsvp=False):
     """Thank-you email listing the gifts they claimed, each with a button to buy it."""
     E, G, INK, SOFT, CREAM = "#1f3a2e", "#b08a46", "#2c3a2f", "#6c6a5a", "#fffdf7"
     serif, sans = "Georgia,'Times New Roman',serif", "'Helvetica Neue',Helvetica,Arial,sans-serif"
@@ -1416,7 +1444,7 @@ def _gift_email(name, got):
         img = (f'<img src="{escape(it["image"])}" width="72" height="72" alt="" style="display:block;width:72px;height:72px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee5d3">'
                if (it.get("image") or "").startswith("http") else "")
         meta = " at ".join(x for x in (it.get("price") or "", it.get("store") or "") if x)
-        buy = (f'<a href="{escape(it["url"])}" style="display:inline-block;margin-top:8px;background:{E};color:{CREAM};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.08em;padding:10px 18px;border-radius:999px">BUY GIFT{(" AT " + str(escape(it["store"])).upper()) if it.get("store") else ""}</a>'
+        buy = (f'<a href="{escape(it["url"])}" style="display:inline-block;margin-top:8px;background:{E};color:{CREAM};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.08em;padding:10px 18px;border-radius:2px">BUY GIFT{(" AT " + str(escape(it["store"])).upper()) if it.get("store") else ""}</a>'
                if it.get("url") else "")
         rows += (f'<tr><td width="84" valign="top" style="padding:14px 12px 14px 0;border-bottom:1px solid #efe5cf">{img}</td>'
                  f'<td valign="top" style="padding:14px 0;border-bottom:1px solid #efe5cf"><div style="font:17px/1.35 {serif};color:{INK}">{escape(it["title"])}</div>'
@@ -1430,14 +1458,15 @@ def _gift_email(name, got):
 <div style="margin-top:14px;font:italic 30px/1.2 {serif};color:{E}">Thank you{(", " + str(escape(first))) if first else ""}!</div>
 <div style="margin-top:10px;font:16px/1.55 {serif};color:{INK}">{"This gift is" if len(got) == 1 else "These gifts are"} set aside for you, so nobody else will buy {"it" if len(got) == 1 else "them"}. Use the {"button" if len(got) == 1 else "buttons"} below to buy {"it" if len(got) == 1 else "them"}.</div></td></tr>
 <tr><td style="padding:10px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table></td></tr>
+{(f'<tr><td align="center" style="padding:20px 28px 0"><div style="background:#f6efdf;border:1px solid #e9dcbc;padding:14px 16px;font:15px/1.5 {serif};color:{INK}">We haven&rsquo;t received your RSVP yet.<br><a href="{abs_url("/rsvp")}" style="display:inline-block;margin-top:10px;background:{G};color:#fff;text-decoration:none;font:600 12px/1 {sans};letter-spacing:.1em;padding:10px 18px">RSVP NOW</a></div></td></tr>') if needs_rsvp else ""}
 <tr><td align="center" style="padding:22px 28px 6px;font:italic 14px/1.6 {serif};color:{SOFT}">It will remain a secret. We won&rsquo;t know who bought what until after the wedding is over.</td></tr>
-<tr><td align="center" style="padding:14px 28px 30px"><a href="{abs_url('/registry')}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 26px;border-radius:999px">VIEW OUR REGISTRY</a>
-<div style="margin-top:10px;font:12px/1.5 {sans};color:{SOFT}">Changed your mind? You can release a gift from the registry page.</div></td></tr>
+<tr><td align="center" style="padding:14px 28px 30px"><a href="{abs_url('/registry')}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 26px;border-radius:2px">VIEW OUR REGISTRY</a>
+<div style="margin-top:10px;font:12px/1.5 {sans};color:{SOFT}">Changed your mind? You can release a gift from the registry page.<br>You&rsquo;ll stay signed in on the device you used. On a different browser or device, you&rsquo;ll verify your number again.</div></td></tr>
 <tr><td align="center" style="background:#f6efdf;border-top:1px solid #e9dcbc;padding:16px 24px;font:12px/1.5 {sans};letter-spacing:.06em"><a href="{abs_url('/')}" style="color:{G};text-decoration:none">happilyeverbolinger.com</a></td></tr>
 </table></td></tr></table></body></html>"""
 
 
-def _claim_gifts(who, ids):
+def _claim_gifts(who, ids, send_email=True):
     """Claim each gift for this person. Returns (claimed items, titles someone else just took)."""
     got, gone = [], []
     if who["kind"] == "inv":
@@ -1463,13 +1492,29 @@ def _claim_gifts(who, ids):
     notify({"id": None, "label": "Someone"}, "gift",
            "Got a gift from your registry" if len(got) == 1 else f"Got {len(got)} gifts from your registry",
            [it["title"][:120] for it in got], "the guest")
-    if who.get("email"):
-        subj = f"Your gift for Chris & Tori: {got[0]['title'][:50]}" if len(got) == 1 else f"Your {len(got)} gifts for Chris & Tori"
-        txt = "\n\n".join(f"{it['title']}\n{it['price']} at {it['store']}\nBuy it here: {it['url']}" for it in got)
-        sv.send_email(who["email"], subj,
-                      f"Thank you for choosing a gift from our registry!\n\n{txt}\n\nIt will remain a secret. Chris and Tori won't know who bought what until after the wedding is over.\n\nView the registry: {abs_url('/registry')}",
-                      _gift_email(who["label"], got))
+    if send_email:
+        _send_gift_email(who, got)
     return got, gone
+
+
+def _needs_rsvp(who):
+    """True when this is a guest-list party that hasn't answered the RSVP yet."""
+    if not who or who["kind"] != "inv":
+        return False
+    people = inv_people(who["id"])
+    return bool(people) and all(p["status"] == "pending" for p in people)
+
+
+def _send_gift_email(who, got):
+    if not (who and who.get("email") and got):
+        return
+    subj = f"Your gift for Chris & Tori: {got[0]['title'][:50]}" if len(got) == 1 else f"Your {len(got)} gifts for Chris & Tori"
+    txt = "\n\n".join(f"{it['title']}\n{it['price']} at {it['store']}\nBuy it here: {it['url']}" for it in got)
+    rsvp_line = (f"\n\nWe haven't received your RSVP yet. You can reply here: {abs_url('/rsvp')}" if _needs_rsvp(who) else "")
+    sv.send_email(who["email"], subj,
+                  f"Thank you for choosing a gift from our registry!\n\n{txt}{rsvp_line}\n\nIt will remain a secret. Chris and Tori won't know who bought what until after the wedding is over.\n\n"
+                  f"You'll stay signed in on this device. On a different browser or device, you'll verify your number again.\n\nView the registry: {abs_url('/registry')}",
+                  _gift_email(who["label"], got, _needs_rsvp(who)))
 
 
 def _ids(raw):
@@ -1745,6 +1790,13 @@ def registry_checkout_send():
         return jsonify(ok=False, error="Please choose one of the two options above."), 400
     if not phone:
         return jsonify(ok=False, error="Please enter a valid mobile number, like (610) 555-0123."), 400
+    if inv:
+        err = _phone_conflict(inv, phone)
+    else:
+        err = ("This number is already registered with an invitation. Please find your name using the first option above."
+               if db.query("SELECT id FROM invitations WHERE phone = ? AND verified_at IS NOT NULL AND verified_at != ''", (phone,), one=True) else None)
+    if err:
+        return jsonify(ok=False, error=err), 409
     if not _email_ok(email):
         return jsonify(ok=False, error="Please enter a valid email address, like name@gmail.com."), 400
     if not (addr["address"] and addr["city"] and addr["state"] and addr["zip"]):
@@ -1777,7 +1829,7 @@ def registry_checkout_check():
         db.execute("UPDATE invitations SET phone = ?, email = ?, address = ?, city = ?, state = ?, zip = ?, addr_verified = ?, verified_at = ? WHERE id = ?",
                    (p["phone"], p["email"], p["address"], p["city"], p["state"], p["zip"], p.get("verified", 0), now, iid))
         db.log("verified", f"{p['name']} (registry)", None, "guest")
-        session["inv_id"], session["inv_until"] = iid, time.time() + 3600
+        session["inv_id"], session["inv_until"] = iid, _signin_until()
         who = reg_claimer()
     else:
         old = db.query("SELECT id FROM outside_givers WHERE phone = ? ORDER BY id DESC", (p["phone"],), one=True)
@@ -1792,11 +1844,17 @@ def registry_checkout_check():
             gid = db.query("SELECT id FROM outside_givers WHERE phone = ? ORDER BY id DESC", (p["phone"],), one=True)["id"]
             db.execute("UPDATE outside_givers SET addr_verified = ? WHERE id = ?", (p.get("verified", 0), gid))
         db.log("verified", "A gift-giver not on the guest list (registry)", None, "guest")
-        session["giver_id"], session["giver_until"] = gid, time.time() + 3600
+        session["giver_id"], session["giver_until"] = gid, _signin_until()
         who = reg_claimer()
     session.pop("reg_pending", None)
-    got, gone = _claim_gifts(who, p.get("ids") or [])
+    ask_rsvp = p["mode"] == "guest" and _needs_rsvp(who) and rsvp_open()
+    got, gone = _claim_gifts(who, p.get("ids") or [], send_email=not ask_rsvp)
     session["reg_last"] = {"got": [it["id"] for it in got], "gone": gone[:10]}
+    if ask_rsvp and got:
+        session["reg_rsvp"] = [it["id"] for it in got]   # gift email goes out after the RSVP step (or "RSVP later")
+        return jsonify(ok=True, next=url_for("rsvp"))
+    if ask_rsvp:
+        _send_gift_email(who, got)
     return jsonify(ok=True, next=url_for("registry_thanks"))
 
 
@@ -1808,7 +1866,10 @@ def registry_thanks():
         return redirect(url_for("registry"))
     items = {it["id"]: it for it in db.query("SELECT * FROM registry_items")}
     got = [items[i] for i in last.get("got", []) if i in items]
-    return render_template("reg_thanks.html", who=who, got=got, gone=last.get("gone", []))
+    pend = session.pop("reg_rsvp", None)
+    if pend:
+        _send_gift_email(who, [items[i] for i in pend if i in items])
+    return render_template("reg_thanks.html", who=who, got=got, gone=last.get("gone", []), needs_rsvp=_needs_rsvp(who))
 
 
 @app.post("/registry/<int:iid>/release")
