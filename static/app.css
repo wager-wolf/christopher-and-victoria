@@ -657,3 +657,7 @@ input:autofill{background:#fffdf5!important;color:#1f2b22!important}
 .reg-how{max-width:none;margin:6px 0 26px;padding:0;background:none;text-align:center;font:400 15.5px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#4a5248}
 .reg-how b{color:#2c4636}
 .regpage .gifts+.reg-priv,.regpage .note+.reg-priv{margin-top:28px}
+.page .veg-ask input[type=checkbox]{-webkit-appearance:none;appearance:none;width:20px!important;height:20px!important;background:#fff!important;border:1.5px solid #8fa98a!important;border-radius:0!important;display:grid;place-content:center;cursor:pointer}
+.page .veg-ask input[type=checkbox]:checked{background:#2c4636!important;border-color:#2c4636!important}
+.page .veg-ask input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.page .veg-ask input[type=checkbox]:focus-visible{outline:2px solid #c9a55c;outline-offset:2px}
