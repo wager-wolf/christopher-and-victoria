@@ -2062,7 +2062,7 @@ def _date(v):
     return v if re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else ""
 
 
-PAYERS = ["Chris & Tori", "Dave & Mare", "Jeff & Jan", "Ken & Jolene"]
+PAYERS = ["Chris & Tori", "Dave & Mare", "Jeff & Jan", "Ken & Jolene", "Aunt Lisa & Uncle Stuart"]
 
 
 def _merge_couple_payers():
