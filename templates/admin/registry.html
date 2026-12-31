@@ -13,7 +13,7 @@
 {% if claimed %}
 <section class="card taken">
   <h2>Taken</h2>
-  <ul>{% for it in items if it.claims %}<li><span class="tk"><span class="tkimg">{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy">{% endif %}</span>{{ it.title }}</span><span class="muted">{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}{% if it.qty > 1 %} · {{ it.claims|length }} of {{ it.qty }}{% endif %}</span></li>{% endfor %}</ul>
+  <ul>{% for it in items if it.claims %}<li><span class="tk"><span class="tkimg">{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy">{% endif %}</span>{{ it.title }}</span><span class="muted">{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}{% if it.qty > 1 %} · {{ it.claims|length }} of {{ it.qty }}{% endif %}{% for c in it.claims %}<form method="post" class="inl tkundo"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="claim_id" value="{{ c.id }}"><button class="linkbtn2" name="action" value="unclaim" data-msg="Put {{ it.title[:40] }} back on the registry so others can claim it?" onclick="return confirm(this.dataset.msg)">undo</button></form>{% endfor %}</span></li>{% endfor %}</ul>
   <p class="muted small">{% if revealed %}Who gave each gift is in the thank-you list below.{% else %}Who took each gift stays hidden until {{ reveal_text }}.{% endif %}</p>
 </section>
 {% endif %}
@@ -59,7 +59,7 @@
 
 {% if items|length > 1 %}<p class="reg-hint muted">Drag gifts to change the order guests see them in. <span id="ordSaved" class="ord-saved" hidden>Order saved</span></p>{% endif %}
 <section class="ggrid" id="ggrid">
-  {% for it in items %}
+  {% for it in items if it.left %}
   <article class="gcard{{ ' gone' if not it.left }}" data-id="{{ it.id }}">
     <div class="gpic">{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy" draggable="false">{% else %}<span>No photo</span>{% endif %}
       {% if items|length > 1 %}<span class="grip" title="Drag to reorder" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>{% endif %}</div>
@@ -82,7 +82,7 @@
     </form>
   </article>
   {% else %}
-  <p class="muted">No gifts yet. Paste your first link above.</p>
+  <p class="muted">{{ 'Every gift has been taken. Add more above.' if items else 'No gifts yet. Paste your first link above.' }}</p>
   {% endfor %}
 </section>
 
