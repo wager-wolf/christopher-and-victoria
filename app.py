@@ -2062,13 +2062,31 @@ def _date(v):
     return v if re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else ""
 
 
-PAYERS = ["Chris", "Tori", "Dave & Mare", "Jeff & Jan", "Ken & Jolene"]
+PAYERS = ["Chris & Tori", "Dave & Mare", "Jeff & Jan", "Ken & Jolene"]
+
+
+def _merge_couple_payers():
+    """One-time: Chris and Tori are tracked together as 'Chris & Tori'."""
+    try:
+        rows = db.query("SELECT * FROM payment_splits WHERE payer IN ('Chris', 'Tori') ORDER BY id")
+        for r in rows:
+            other = db.query("SELECT id FROM payment_splits WHERE payment_id = ? AND payer = 'Chris & Tori'", (r["payment_id"],), one=True)
+            if other:
+                db.execute("UPDATE payment_splits SET amount = amount + ? WHERE id = ?", (r["amount"], other["id"]))
+                db.execute("DELETE FROM payment_splits WHERE id = ?", (r["id"],))
+            else:
+                db.execute("UPDATE payment_splits SET payer = 'Chris & Tori' WHERE id = ?", (r["id"],))
+        if db.query("SELECT id FROM vendor_payments WHERE paid_by IN ('Chris', 'Tori') LIMIT 1"):
+            db.execute("UPDATE vendor_payments SET paid_by = 'Chris & Tori' WHERE paid_by IN ('Chris', 'Tori')")
+    except Exception:
+        log.exception("payer merge failed")
 
 
 @app.get("/admin/vendors")
 @admin_required
 def admin_vendors():
     import datetime as _dt
+    _merge_couple_payers()
     vendors = db.query("SELECT * FROM vendors ORDER BY sort, id")
     pays = db.query("SELECT * FROM vendor_payments ORDER BY CASE WHEN COALESCE(NULLIF(plan_by, ''), due) = '' THEN 1 ELSE 0 END, "
                     "COALESCE(NULLIF(plan_by, ''), due), id")
