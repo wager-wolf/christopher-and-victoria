@@ -167,6 +167,12 @@ SCHEMA = [
         refundable INTEGER NOT NULL DEFAULT 0,
         notes TEXT NOT NULL DEFAULT ''
     )""",
+    f"""CREATE TABLE IF NOT EXISTS payment_splits (
+        id {PK},
+        payment_id INTEGER NOT NULL,
+        payer TEXT NOT NULL DEFAULT '',
+        amount INTEGER NOT NULL DEFAULT 0
+    )""",
     f"""CREATE TABLE IF NOT EXISTS documents (
         id {PK},
         token TEXT NOT NULL,

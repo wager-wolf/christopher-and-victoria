@@ -2087,16 +2087,25 @@ def admin_vendors():
         v["paid"] = sum(p["amount"] for p in vp if p["paid_on"] and not p["refundable"])
         v["left"] = max(v["total"] - v["paid"], 0)
         v["unscheduled"] = v["total"] - sum(p["amount"] for p in vp if not p["refundable"])
+    splits = {}
+    for r in db.query("SELECT * FROM payment_splits ORDER BY id"):
+        splits.setdefault(r["payment_id"], []).append(r)
     who = {}
+    unassigned = []
     for p in pays:
+        ss = splits.get(p["id"]) or ([{"payer": p["paid_by"], "amount": p["amount"]}] if p["paid_by"] else [])
+        p["splits"] = ss
+        p["assigned"] = sum(x["amount"] for x in ss)
         if p["refundable"]:
             continue
-        key = p["paid_by"] or ""
-        w = who.setdefault(key, {"paid": 0, "planned": 0, "items": []})
-        w["paid" if p["paid_on"] else "planned"] += p["amount"]
-        w["items"].append(p)
+        for x in ss:
+            w = who.setdefault(x["payer"], {"paid": 0, "planned": 0, "items": []})
+            w["paid" if p["paid_on"] else "planned"] += x["amount"]
+            w["items"].append({"p": p, "amount": x["amount"]})
+        if p["assigned"] < p["amount"]:
+            unassigned.append(p)
     order = PAYERS + sorted(k for k in who if k and k not in PAYERS)
-    return render_template("admin/vendors.html", payers=PAYERS, who=who, who_order=order, vendors=vendors, by=by, upcoming=upcoming, names=names,
+    return render_template("admin/vendors.html", payers=PAYERS, who=who, who_order=order, unassigned=unassigned, vendors=vendors, by=by, upcoming=upcoming, names=names,
                            total=total, paid=paid, owed=max(total - paid, 0), deposits=deposits, today=today,
                            docs=docs, overdue=[p for p in upcoming if p["due"] and p["due"] < today],
                            behind=[p for p in upcoming if p["plan_by"] and p["plan_by"] < today and not (p["due"] and p["due"] < today)],
@@ -2128,6 +2137,7 @@ def admin_vendors_post():
                        "WHERE id = ?", vals + (vid,))
             flash("Saved.")
     elif act == "delete_vendor" and vid:
+        db.execute("DELETE FROM payment_splits WHERE payment_id IN (SELECT id FROM vendor_payments WHERE vendor_id = ?)", (vid,))
         db.execute("DELETE FROM vendor_payments WHERE vendor_id = ?", (vid,))
         db.execute("DELETE FROM vendors WHERE id = ?", (vid,))
         flash("Vendor removed.")
@@ -2140,7 +2150,8 @@ def admin_vendors_post():
             plan = (_dt.date.fromisoformat(due) - _dt.timedelta(days=30)).isoformat()
         vals = (f.get("label", "").strip()[:120] or "Payment", _cents(f.get("amount")), due, plan,
                 _date(f.get("paid_on")), 1 if f.get("refundable") else 0, f.get("notes", "").strip()[:500],
-                f.get("paid_by", "").strip()[:60])
+                f.get("paid_by", "").strip()[:60] if "paid_by" in f else (
+                    db.query("SELECT paid_by FROM vendor_payments WHERE id = ?", (pid,), one=True) or {"paid_by": ""})["paid_by"])
         if act == "add_payment":
             db.execute("INSERT INTO vendor_payments (vendor_id, label, amount, due, plan_by, paid_on, refundable, notes, paid_by) "
                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (vid,) + vals)
@@ -2152,11 +2163,20 @@ def admin_vendors_post():
     elif act == "mark_paid" and pid:
         import datetime as _dt
         db.execute("UPDATE vendor_payments SET paid_on = ? WHERE id = ?", (_date(f.get("paid_on")) or _dt.date.today().isoformat(), pid))
-    elif act == "set_payer" and pid:
-        db.execute("UPDATE vendor_payments SET paid_by = ? WHERE id = ?", (f.get("paid_by", "").strip()[:60], pid))
+    elif act == "save_splits" and pid:
+        db.execute("DELETE FROM payment_splits WHERE payment_id = ?", (pid,))
+        db.execute("UPDATE vendor_payments SET paid_by = '' WHERE id = ?", (pid,))
+        names = f.getlist("payer")
+        amts = f.getlist("split")
+        for n, a in zip(names, amts):
+            n, c = n.strip()[:60], _cents(a)
+            if n and c > 0:
+                db.execute("INSERT INTO payment_splits (payment_id, payer, amount) VALUES (?, ?, ?)", (pid, n, c))
+        flash("Saved who paid.")
     elif act == "mark_unpaid" and pid:
         db.execute("UPDATE vendor_payments SET paid_on = '' WHERE id = ?", (pid,))
     elif act == "delete_payment" and pid:
+        db.execute("DELETE FROM payment_splits WHERE payment_id = ?", (pid,))
         db.execute("DELETE FROM vendor_payments WHERE id = ?", (pid,))
         flash("Payment removed.")
     if request.headers.get("X-Requested-With") == "fetch":

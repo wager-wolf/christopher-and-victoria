@@ -1,5 +1,25 @@
 {% extends "admin/base.html" %}
 {% block title %}Vendors{% endblock %}
+{% block scripts %}
+<script>
+{
+const fmt = c => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+document.querySelectorAll("form.sp").forEach(f => {
+  const total = +f.dataset.total, out = f.querySelector(".sp-left"), ins = [...f.querySelectorAll("input[name=split]")];
+  function upd() {
+    const sum = ins.reduce((t, i) => t + Math.round((parseFloat(i.value.replace(/[$,]/g, "")) || 0) * 100), 0), left = total - sum;
+    out.textContent = left === 0 ? "✓ Adds up to " + fmt(total) : left > 0 ? fmt(left) + " left to assign of " + fmt(total) : fmt(-left) + " more than the payment";
+    out.className = "sp-left" + (left === 0 ? " ok" : left < 0 ? " bad" : "");
+  }
+  ins.forEach(i => {
+    i.addEventListener("input", upd);
+    i.addEventListener("dblclick", () => { const others = ins.filter(x => x !== i).reduce((t, x) => t + Math.round((parseFloat(x.value) || 0) * 100), 0); if (total > others) { i.value = ((total - others) / 100).toFixed(2); upd(); } });
+  });
+  upd();
+});
+}
+</script>
+{% endblock %}
 {% block content %}
 <section class="vt-tiles">
   <div class="vt"><span>Total booked</span><b>{{ total|usd }}</b><em>{{ vendors|length }} vendor{{ '' if vendors|length == 1 else 's' }}</em></div>
@@ -51,7 +71,7 @@
       <tbody>
       {% for p in by.get(v.id, []) %}
       <tr class="{{ 'done' if p.paid_on else ('late' if p.due and p.due < today else '') }}">
-        <td>{{ p.label }}{% if p.refundable %} <i class="tag">refundable</i>{% endif %}{% if p.paid_by %} <i class="tag who">{{ p.paid_by }}</i>{% endif %}{% if p.notes %}<small>{{ p.notes }}</small>{% endif %}</td>
+        <td>{{ p.label }}{% if p.refundable %} <i class="tag">refundable</i>{% endif %}{% for x in p.splits %} <i class="tag who">{{ x.payer }} {{ x.amount|usd(true) }}</i>{% endfor %}{% if not p.refundable and p.assigned < p.amount %} <i class="tag none">{{ 'Who paid?' if not p.splits else (p.amount - p.assigned)|usd(true) ~ ' unassigned' }}</i>{% endif %}{% if p.notes %}<small>{{ p.notes }}</small>{% endif %}</td>
         <td class="goal">{{ (p.plan_by or p.due)|nicedate if (p.plan_by or p.due) else '—' }}</td>
         <td>{{ p.due|nicedate if p.due else '—' }}</td>
         <td class="r">{{ p.amount|usd(true) }}</td>
@@ -60,6 +80,7 @@
           <form method="post" action="{{ url_for('admin_vendors_post') }}" class="inl"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
             {% if p.paid_on %}<button class="btn ghost sm" name="action" value="mark_unpaid">Undo</button>{% else %}<button class="btn sm" name="action" value="mark_paid">Mark paid</button>{% endif %}
           </form>
+          {% if not p.refundable %}<details class="pe"><summary>Who paid</summary>{% include "admin/_splits.html" %}</details>{% endif %}
           <details class="pe"><summary aria-label="Edit payment">Edit</summary>
             <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
               <label>What<input name="label" value="{{ p.label }}"></label>
@@ -67,7 +88,6 @@
               <label>Pay by (goal)<input type="date" name="plan_by" value="{{ p.plan_by }}"></label>
               <label>Contract deadline<input type="date" name="due" value="{{ p.due }}"></label>
               <label>Paid on<input type="date" name="paid_on" value="{{ p.paid_on }}"></label>
-              <label>Paid by<input name="paid_by" list="payers" value="{{ p.paid_by }}" placeholder="Who pays"></label>
               <label class="ck"><input type="checkbox" name="refundable" {{ 'checked' if p.refundable }}> Refundable deposit</label>
               <label class="full">Note<input name="notes" value="{{ p.notes }}"></label>
               <div class="full"><button class="btn sm" name="action" value="save_payment">Save</button> <button class="btn ghost sm danger" name="action" value="delete_payment" onclick="return confirm('Remove this payment?')">Remove</button></div>
@@ -87,7 +107,6 @@
           <label>Contract deadline<input type="date" name="due"></label>
           <label>Pay by (goal)<input type="date" name="plan_by" placeholder="30 days early if blank"></label>
           <label>Paid on<input type="date" name="paid_on"></label>
-          <label>Paid by<input name="paid_by" list="payers" placeholder="Who pays"></label>
           <label class="ck"><input type="checkbox" name="refundable"> Refundable deposit</label>
           <label class="full">Note<input name="notes"></label>
           <div class="full"><button class="btn sm" name="action" value="add_payment">Add payment</button></div>
@@ -106,34 +125,29 @@
 
 <section class="card" id="who">
   <h2>Who's paying</h2>
-  <p class="hint">Set “Paid by” on each payment (use the menus below or Edit on a payment). Refundable deposits aren't counted.</p>
+  <p class="hint">For each payment, record who paid and how much (tap “Who paid” on a payment). A payment can be split between people. Refundable deposits aren't counted.</p>
   <div class="who-grid">
     {% for n in who_order %}{% set w = who.get(n, {'paid':0,'planned':0,'items':[]}) %}
     <div class="who-card">
       <h3>{{ n }}</h3>
       <b>{{ w.paid|usd(true) }}</b><span>paid</span>
       {% if w.planned %}<em>+ {{ w.planned|usd(true) }} planned</em>{% endif %}
-      {% if w['items'] %}<ul>{% for p in w['items'] %}<li><span>{{ names[p.vendor_id] }} · {{ p.label }}</span><span class="{{ 'ok' if p.paid_on else 'muted' }}">{{ p.amount|usd(true) }}{{ '' if p.paid_on else ' (not paid yet)' }}</span></li>{% endfor %}</ul>{% else %}<p class="muted">Nothing assigned yet.</p>{% endif %}
+      {% if w['items'] %}<ul>{% for it in w['items'] %}<li><span>{{ names[it.p.vendor_id] }} · {{ it.p.label }}</span><span class="{{ 'ok' if it.p.paid_on else 'muted' }}">{{ it.amount|usd(true) }}{{ '' if it.p.paid_on else ' (planned)' }}</span></li>{% endfor %}</ul>{% else %}<p class="muted">Nothing recorded yet.</p>{% endif %}
     </div>
     {% endfor %}
   </div>
-  {% set un = who.get('', {'paid':0,'planned':0,'items':[]}) %}
-  {% if un['items'] %}
-  <h3 class="un-h">Not assigned yet <i class="count">{{ un['items']|length }}</i> <small>{{ un.paid|usd(true) }} paid · {{ un.planned|usd(true) }} upcoming</small></h3>
+  {% if unassigned %}
+  <h3 class="un-h">Still need who paid <i class="count">{{ unassigned|length }}</i></h3>
   <ul class="un">
-    {% for p in un['items'] %}
+    {% for p in unassigned %}
     <li>
-      <span><b>{{ names[p.vendor_id] }}</b> · {{ p.label }} <small>{{ ('paid ' ~ p.paid_on|nicedate) if p.paid_on else ('due ' ~ p.due|nicedate if p.due else 'no date') }}</small></span>
-      <span class="a">{{ p.amount|usd(true) }}</span>
-      <form method="post" action="{{ url_for('admin_vendors_post') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="set_payer"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ p.vendor_id }}">
-        <select name="paid_by" onchange="this.form.submit()" aria-label="Who paid"><option value="">Who paid?</option>{% for n in payers %}<option>{{ n }}</option>{% endfor %}</select>
-      </form>
+      <div class="un-top"><span><b>{{ names[p.vendor_id] }}</b> · {{ p.label }} <small>{{ ('paid ' ~ p.paid_on|nicedate) if p.paid_on else ('due ' ~ p.due|nicedate if p.due else 'no date') }}{% if p.splits %} · {{ (p.amount - p.assigned)|usd(true) }} of it unassigned{% endif %}</small></span><span class="a">{{ p.amount|usd(true) }}</span></div>
+      {% include "admin/_splits.html" %}
     </li>
     {% endfor %}
   </ul>
   {% endif %}
 </section>
-<datalist id="payers">{% for n in payers %}<option value="{{ n }}">{% endfor %}</datalist>
 <style>
 .vt-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
 .vt{background:var(--card,#fff);border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column}
@@ -153,7 +167,7 @@
 .vt-up li.late .d{color:#b0452e}.vt-up li.behind .d,.vt-up li.behind .d i{color:#a8742a}.vt-up li.soon .d i{color:#3f7a4a}
 .vt-up .d small{display:block;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;opacity:.6}
 .vt-alert.soft{background:#f6efdd}.warnx{color:#a8742a;font-weight:600}.pt td.goal{font-weight:600}
-.tag{font-style:normal;font-size:11px;background:rgba(79,138,90,.14);color:#3f7a4a;border-radius:4px;padding:1px 6px}
+.tag{display:inline-block;margin:1px 2px 1px 0;font-style:normal;font-size:11px;background:rgba(79,138,90,.14);color:#3f7a4a;border-radius:4px;padding:1px 6px}
 .vend{border-top:1px solid rgba(0,0,0,.08);padding:18px 0}
 .vend:first-of-type{border-top:0;padding-top:4px}
 .vh{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
@@ -184,8 +198,12 @@
 .who-card em{display:block;font-style:normal;font-size:13px;color:#a8742a;margin-top:2px}
 .who-card ul{list-style:none;margin:10px 0 0;padding:0;font-size:13px}.who-card li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(0,0,0,.06)}
 .un-h{margin:22px 0 6px;font-size:16px}.un-h small{font-weight:400;font-size:13px;opacity:.65;margin-left:6px}
-.un{list-style:none;margin:0;padding:0}.un li{display:grid;grid-template-columns:1fr auto 160px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid rgba(0,0,0,.07)}
+.un{list-style:none;margin:0;padding:0}.un li{padding:10px 0;border-top:1px solid rgba(0,0,0,.07)}.un-top{display:flex;justify-content:space-between;gap:12px}
 .un small{display:block;font-size:12px;opacity:.6}.un .a{font-weight:600;font-variant-numeric:tabular-nums}.un select{width:100%}
-@media (max-width:640px){.un li{grid-template-columns:1fr auto}.un form{grid-column:1/-1}}
+.tag.none{background:rgba(176,69,46,.1);color:#b0452e}
+.sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px;text-align:left}
+.sp label{display:flex;flex-direction:column;font-size:12px;gap:3px}
+.sp .sp-foot{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.sp .sp-left{opacity:.75}.sp .sp-left.bad{color:#b0452e;opacity:1}.sp .sp-left.ok{color:#3f7a4a;opacity:1}
 </style>
 {% endblock %}

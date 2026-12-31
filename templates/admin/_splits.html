@@ -1,0 +1,10 @@
+{% set have = {} %}{% for x in p.splits %}{% set _ = have.update({x.payer: x.amount}) %}{% endfor %}
+<form method="post" action="{{ url_for('admin_vendors_post') }}" class="sp" data-total="{{ p.amount }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="save_splits"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ p.vendor_id }}">
+  {% for n in payers %}<label>{{ n }}<input type="hidden" name="payer" value="{{ n }}"><input name="split" inputmode="decimal" placeholder="0.00" value="{{ '%.2f'|format(have[n]/100) if have.get(n) else '' }}"></label>{% endfor %}
+  {% for n, a in have.items() if n not in payers %}<label>{{ n }}<input type="hidden" name="payer" value="{{ n }}"><input name="split" inputmode="decimal" value="{{ '%.2f'|format(a/100) }}"></label>{% endfor %}
+  <div class="sp-foot">
+    <button class="btn sm">Save</button>
+    <span class="sp-left"></span>
+  </div>
+</form>
