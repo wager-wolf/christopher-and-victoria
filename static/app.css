@@ -654,3 +654,6 @@ input:autofill{background:#fffdf5!important;color:#1f2b22!important}
 
 .rc-manual{justify-self:start;margin-top:2px;font:13.5px system-ui,-apple-system,sans-serif;color:#2c4636;background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer}
 .rc-row[hidden]{display:none}
+.reg-how{max-width:640px;width:auto;align-items:flex-start;text-align:left;line-height:1.5}
+.reg-how svg{flex:none;margin-top:3px}
+.regpage .gifts+.reg-priv,.regpage .note+.reg-priv{margin-top:28px}

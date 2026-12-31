@@ -10,7 +10,7 @@
       <h1 class="script">Our Registry</h1>
       <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
       <p class="tale center-tale">Your presence is the greatest gift. If you'd like to give something more, here are a few things that would help us build our home.</p>
-      <p class="reg-priv"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>It will remain a secret. We won't know who bought what until after the wedding is over.</p>
+      <p class="reg-priv reg-how"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Tap <b>I'll get this</b> on as many gifts as you like, then tap <b>Claim</b> at the bottom. Claimed gifts come off the list so nobody doubles up. You'll confirm it's you with a quick text code, and we'll email you the link to buy your gift(s).</span></p>
       {% with msgs = get_flashed_messages() %}{% for m in msgs %}<p class="flashmsg" role="status">{{ m }}</p>{% endfor %}{% endwith %}
 
       {% if mine %}
@@ -29,7 +29,8 @@
       {% else %}
       <p class="note">Every gift has been claimed. Thank you all so much!</p>
       {% endif %}
-      <p class="small center">Pick as many gifts as you like, then tap Claim at the bottom. When you claim a gift, it comes off the list for everyone else so nobody doubles up. You'll confirm it's you with a quick text code.{% if g %} Signed in as {{ g.label }}.{% endif %}</p>
+      <p class="reg-priv"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>It will remain a secret. We won't know who bought what until after the wedding is over.</p>
+      {% if g %}<p class="small center">Signed in as {{ g.label }}.</p>{% endif %}
     </article>
   </div>
   <form class="pickbar" id="pickbar" method="post" action="{{ url_for('registry_claim_many') }}" hidden>
