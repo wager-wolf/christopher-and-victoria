@@ -28,17 +28,46 @@
       <form method="post" class="choices three">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
         <button class="btn bookbtn" name="hotel" value="yes" id="bookRoom" data-url="{{ hotel_url }}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>Book our hotel block</button>
-        <button class="btn ghost bookbtn" name="hotel" value="other" id="otherHotels" data-url="/#other-hotels">Other hotel options</button>
+        <button class="btn ghost" type="button" id="otherHotels" aria-expanded="false" aria-controls="otherList">Other hotel options</button>
         <button class="btn ghost" name="hotel" value="no">No thanks, finish</button>
       </form>
-      <p class="small center">Both hotel buttons open in a new tab, so your RSVP stays right here.</p>
+      <section class="others" id="otherList" hidden>
+        <h2>Other hotels nearby</h2>
+        <ul>
+          {% for h in [
+            {"name": "The Brandywine, Radnor", "note": "A Tribute Portfolio Hotel · next door to Pomme (walkable)", "img": "brandywine.jpg", "address": "165 King of Prussia Rd, Radnor, PA 19087", "phone": "484-584-0445", "site": "https://www.marriott.com/PHLTR"},
+            {"name": "The Inn at Villanova University", "note": "About 1 mile from Pomme", "img": "inn-at-villanova.jpg", "address": "601 County Line Rd, Wayne, PA 19087", "phone": "610-519-8000", "site": "https://theinnatvillanova.com/"},
+            {"name": "City Express by Marriott King of Prussia", "note": "About 3 miles from Pomme", "img": "city-express.jpg", "address": "131 S Gulph Rd, King of Prussia, PA 19406", "phone": "610-265-4500", "site": "https://www.marriott.com/PHLKX"}] %}
+          <li>
+            <img src="/static/photos/hotels/{{ h.img }}" alt="" loading="lazy">
+            <div><b>{{ h.name }}</b><small>{{ h.note }}</small><small>{{ h.address }} · <a href="tel:{{ h.phone|replace('-', '') }}">{{ h.phone }}</a></small>
+              <a class="olink" href="{{ h.site }}" target="_blank" rel="noopener">Visit website ↗</a></div>
+          </li>
+          {% endfor %}
+        </ul>
+        <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn wide" name="hotel" value="other">Done, finish my RSVP</button></form>
+      </section>
+      <p class="small center">Hotel links open in a new tab, so your RSVP stays right here.</p>
     </article>
   </div>
 </main>
+<style>
+.others{margin-top:22px;border-top:1px solid var(--line,#e6dfcf);padding-top:18px;scroll-margin-top:90px}
+.others h2{font-size:20px;margin:0 0 10px;text-align:center}
+.others ul{list-style:none;margin:0 0 16px;padding:0}
+.others li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #efe8d8}
+.others img{width:96px;height:72px;object-fit:cover;flex:none}
+.others b{display:block;font-size:16px}
+.others small{display:block;font-size:13.5px;opacity:.8;margin-top:2px}
+.others .olink{display:inline-block;margin-top:6px;font-size:14px}
+.others form{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;margin:0!important;min-height:0!important}
+</style>
 {% endblock %}
 {% block scripts %}
 <script>
 // open the hotel's booking page in a new tab right away (still inside the tap, so it isn't blocked), then let the form carry on to the thank-you page
-["bookRoom", "otherHotels"].forEach(id => document.getElementById(id).addEventListener("click", e => { window.open(e.currentTarget.dataset.url, "_blank", "noopener"); }));
+document.getElementById("bookRoom").addEventListener("click", e => { window.open(e.currentTarget.dataset.url, "_blank", "noopener"); });
+const ob = document.getElementById("otherHotels"), ol = document.getElementById("otherList");
+ob.addEventListener("click", () => { ol.hidden = !ol.hidden; ob.setAttribute("aria-expanded", !ol.hidden); if (!ol.hidden) ol.scrollIntoView({ behavior: "smooth", block: "start" }); });
 </script>
 {% endblock %}
