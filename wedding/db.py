@@ -218,6 +218,7 @@ SCHEMA = [
 
 
 MIGRATIONS = [
+    "ALTER TABLE vendor_payments ADD COLUMN paid_by TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE vendor_payments ADD COLUMN plan_by TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE invitations ADD COLUMN address TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE invitations ADD COLUMN city TEXT NOT NULL DEFAULT ''",

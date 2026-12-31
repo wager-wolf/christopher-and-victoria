@@ -51,7 +51,7 @@
       <tbody>
       {% for p in by.get(v.id, []) %}
       <tr class="{{ 'done' if p.paid_on else ('late' if p.due and p.due < today else '') }}">
-        <td>{{ p.label }}{% if p.refundable %} <i class="tag">refundable</i>{% endif %}{% if p.notes %}<small>{{ p.notes }}</small>{% endif %}</td>
+        <td>{{ p.label }}{% if p.refundable %} <i class="tag">refundable</i>{% endif %}{% if p.paid_by %} <i class="tag who">{{ p.paid_by }}</i>{% endif %}{% if p.notes %}<small>{{ p.notes }}</small>{% endif %}</td>
         <td class="goal">{{ (p.plan_by or p.due)|nicedate if (p.plan_by or p.due) else '—' }}</td>
         <td>{{ p.due|nicedate if p.due else '—' }}</td>
         <td class="r">{{ p.amount|usd(true) }}</td>
@@ -67,6 +67,7 @@
               <label>Pay by (goal)<input type="date" name="plan_by" value="{{ p.plan_by }}"></label>
               <label>Contract deadline<input type="date" name="due" value="{{ p.due }}"></label>
               <label>Paid on<input type="date" name="paid_on" value="{{ p.paid_on }}"></label>
+              <label>Paid by<input name="paid_by" list="payers" value="{{ p.paid_by }}" placeholder="Who pays"></label>
               <label class="ck"><input type="checkbox" name="refundable" {{ 'checked' if p.refundable }}> Refundable deposit</label>
               <label class="full">Note<input name="notes" value="{{ p.notes }}"></label>
               <div class="full"><button class="btn sm" name="action" value="save_payment">Save</button> <button class="btn ghost sm danger" name="action" value="delete_payment" onclick="return confirm('Remove this payment?')">Remove</button></div>
@@ -86,6 +87,7 @@
           <label>Contract deadline<input type="date" name="due"></label>
           <label>Pay by (goal)<input type="date" name="plan_by" placeholder="30 days early if blank"></label>
           <label>Paid on<input type="date" name="paid_on"></label>
+          <label>Paid by<input name="paid_by" list="payers" placeholder="Who pays"></label>
           <label class="ck"><input type="checkbox" name="refundable"> Refundable deposit</label>
           <label class="full">Note<input name="notes"></label>
           <div class="full"><button class="btn sm" name="action" value="add_payment">Add payment</button></div>
@@ -101,6 +103,37 @@
   {% endfor %}
   <details class="addv"><summary class="btn">+ Add a vendor</summary>{% with vv = None %}{% include "admin/_vendor_form.html" %}{% endwith %}</details>
 </section>
+
+<section class="card" id="who">
+  <h2>Who's paying</h2>
+  <p class="hint">Set “Paid by” on each payment (use the menus below or Edit on a payment). Refundable deposits aren't counted.</p>
+  <div class="who-grid">
+    {% for n in who_order %}{% set w = who.get(n, {'paid':0,'planned':0,'items':[]}) %}
+    <div class="who-card">
+      <h3>{{ n }}</h3>
+      <b>{{ w.paid|usd(true) }}</b><span>paid</span>
+      {% if w.planned %}<em>+ {{ w.planned|usd(true) }} planned</em>{% endif %}
+      {% if w['items'] %}<ul>{% for p in w['items'] %}<li><span>{{ names[p.vendor_id] }} · {{ p.label }}</span><span class="{{ 'ok' if p.paid_on else 'muted' }}">{{ p.amount|usd(true) }}{{ '' if p.paid_on else ' (not paid yet)' }}</span></li>{% endfor %}</ul>{% else %}<p class="muted">Nothing assigned yet.</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% set un = who.get('', {'paid':0,'planned':0,'items':[]}) %}
+  {% if un['items'] %}
+  <h3 class="un-h">Not assigned yet <i class="count">{{ un['items']|length }}</i> <small>{{ un.paid|usd(true) }} paid · {{ un.planned|usd(true) }} upcoming</small></h3>
+  <ul class="un">
+    {% for p in un['items'] %}
+    <li>
+      <span><b>{{ names[p.vendor_id] }}</b> · {{ p.label }} <small>{{ ('paid ' ~ p.paid_on|nicedate) if p.paid_on else ('due ' ~ p.due|nicedate if p.due else 'no date') }}</small></span>
+      <span class="a">{{ p.amount|usd(true) }}</span>
+      <form method="post" action="{{ url_for('admin_vendors_post') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="set_payer"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ p.vendor_id }}">
+        <select name="paid_by" onchange="this.form.submit()" aria-label="Who paid"><option value="">Who paid?</option>{% for n in payers %}<option>{{ n }}</option>{% endfor %}</select>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+<datalist id="payers">{% for n in payers %}<option value="{{ n }}">{% endfor %}</datalist>
 <style>
 .vt-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
 .vt{background:var(--card,#fff);border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column}
@@ -144,5 +177,15 @@
 .addv{margin-top:18px}
 @media (max-width:760px){.vt-tiles{grid-template-columns:1fr 1fr}.vt-up li{grid-template-columns:1fr auto}.vt-up .d{grid-column:1/-1}.vh{flex-direction:column}.vm{text-align:left}
 .pt thead{display:none}.pt tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-bottom:1px solid rgba(0,0,0,.08);padding:8px 0}.pt td{border:0;padding:2px 0}.pa{grid-column:1/-1;text-align:left}.pf{grid-template-columns:1fr 1fr}}
+.tag.who{background:rgba(168,116,42,.14);color:#8a5d1e}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
+.who-card{border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:14px}
+.who-card h3{margin:0 0 6px;font-size:16px}.who-card b{font-size:22px;font-variant-numeric:tabular-nums}.who-card>span{font-size:13px;opacity:.65;margin-left:4px}
+.who-card em{display:block;font-style:normal;font-size:13px;color:#a8742a;margin-top:2px}
+.who-card ul{list-style:none;margin:10px 0 0;padding:0;font-size:13px}.who-card li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(0,0,0,.06)}
+.un-h{margin:22px 0 6px;font-size:16px}.un-h small{font-weight:400;font-size:13px;opacity:.65;margin-left:6px}
+.un{list-style:none;margin:0;padding:0}.un li{display:grid;grid-template-columns:1fr auto 160px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid rgba(0,0,0,.07)}
+.un small{display:block;font-size:12px;opacity:.6}.un .a{font-weight:600;font-variant-numeric:tabular-nums}.un select{width:100%}
+@media (max-width:640px){.un li{grid-template-columns:1fr auto}.un form{grid-column:1/-1}}
 </style>
 {% endblock %}
