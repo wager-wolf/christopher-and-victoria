@@ -2096,11 +2096,12 @@ def admin_vendors():
         ss = splits.get(p["id"]) or ([{"payer": p["paid_by"], "amount": p["amount"]}] if p["paid_by"] else [])
         p["splits"] = ss
         p["assigned"] = sum(x["amount"] for x in ss)
-        if p["refundable"]:
-            continue
         for x in ss:
-            w = who.setdefault(x["payer"], {"paid": 0, "planned": 0, "items": []})
-            w["paid" if p["paid_on"] else "planned"] += x["amount"]
+            w = who.setdefault(x["payer"], {"paid": 0, "planned": 0, "deposit": 0, "items": []})
+            if p["refundable"]:
+                w["deposit"] += x["amount"]
+            else:
+                w["paid" if p["paid_on"] else "planned"] += x["amount"]
             w["items"].append({"p": p, "amount": x["amount"]})
         if p["assigned"] < p["amount"]:
             unassigned.append(p)

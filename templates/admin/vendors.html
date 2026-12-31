@@ -84,11 +84,11 @@ document.querySelectorAll("form.sp").forEach(f => {
           <td class="nowrap">{% if p.paid_on %}<span class="g">Paid {{ p.paid_on|nicedate }}</span>{% elif p.due and p.due < today %}<span class="bad">Past due</span>{% else %}<span class="muted">Not paid</span>{% endif %}</td>
           <td class="r nowrap"><div class="acts">
             <form method="post" action="{{ url_for('admin_vendors_post') }}" class="inl"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">{% if p.paid_on %}<button class="lnk" name="action" value="mark_unpaid">Undo</button>{% else %}<button class="btn sm" name="action" value="mark_paid">Mark paid</button>{% endif %}</form>
-            {% if not p.refundable %}<button type="button" class="lnk" data-open="sp{{ p.id }}">Who paid</button>{% endif %}
+            <button type="button" class="lnk" data-open="sp{{ p.id }}">Who paid</button>
             <button type="button" class="lnk" data-open="ed{{ p.id }}">Edit</button>
           </div></td>
         </tr>
-        {% if not p.refundable %}<tr class="drawer" id="sp{{ p.id }}" hidden><td colspan="6">{% include "admin/_splits.html" %}</td></tr>{% endif %}
+        <tr class="drawer" id="sp{{ p.id }}" hidden><td colspan="6">{% include "admin/_splits.html" %}</td></tr>
         <tr class="drawer" id="ed{{ p.id }}" hidden><td colspan="6">
           <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
             <label>What<input name="label" value="{{ p.label }}"></label>
@@ -128,22 +128,23 @@ document.querySelectorAll("form.sp").forEach(f => {
   {% else %}<p class="muted">No vendors yet.</p>{% endfor %}
   <div class="vadd"><button type="button" class="btn sm ghost" data-open="newv">+ Add a vendor</button></div>
   <div class="drawer" id="newv" hidden>{% with vv = None %}{% include "admin/_vendor_form.html" %}{% endwith %}</div>
-  {% if deposits %}<p class="hint">Not counted above: {{ deposits|usd }} refundable security deposit (POMME), returned after the wedding.</p>{% endif %}
+  {% if deposits %}<p class="hint">Not counted in the totals: {{ deposits|usd }} refundable security deposit (POMME), returned after the wedding. Record who paid it so the refund goes back to the right person.</p>{% endif %}
 </section>
 
 <section class="card" id="who">
   <h2>Who's paying</h2>
   <table class="vt">
-    <thead><tr><th>Person</th><th class="r">Paid</th><th class="r">Planned</th><th></th></tr></thead>
+    <thead><tr><th>Person</th><th class="r">Paid</th><th class="r">Planned</th><th class="r hide-m">Deposit (comes back)</th><th></th></tr></thead>
     <tbody>
-    {% for n in who_order %}{% set w = who.get(n, {'paid':0,'planned':0,'items':[]}) %}
+    {% for n in who_order %}{% set w = who.get(n, {'paid':0,'planned':0,'deposit':0,'items':[]}) %}
       <tr>
         <td><b>{{ n }}</b></td>
         <td class="r nowrap g">{{ w.paid|usd(true) if w.paid else '—' }}</td>
         <td class="r nowrap">{{ w.planned|usd(true) if w.planned else '—' }}</td>
+        <td class="r nowrap hide-m">{{ w.deposit|usd(true) if w.deposit else '—' }}</td>
         <td class="r">{% if w['items'] %}<button type="button" class="lnk" data-open="w{{ loop.index }}">Details</button>{% endif %}</td>
       </tr>
-      {% if w['items'] %}<tr class="drawer" id="w{{ loop.index }}" hidden><td colspan="4"><ul class="wl">{% for it in w['items'] %}<li><span>{{ names[it.p.vendor_id] }} — {{ it.p.label }}</span><span>{{ it.amount|usd(true) }}{{ '' if it.p.paid_on else ' (planned)' }}</span></li>{% endfor %}</ul></td></tr>{% endif %}
+      {% if w['items'] %}<tr class="drawer" id="w{{ loop.index }}" hidden><td colspan="5"><ul class="wl">{% for it in w['items'] %}<li><span>{{ names[it.p.vendor_id] }} — {{ it.p.label }}</span><span>{{ it.amount|usd(true) }}{{ ' (refundable deposit)' if it.p.refundable else ('' if it.p.paid_on else ' (planned)') }}</span></li>{% endfor %}</ul></td></tr>{% endif %}
     {% endfor %}
     </tbody>
   </table>
