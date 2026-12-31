@@ -55,15 +55,15 @@
   {% for it in items %}
   <article class="gcard{{ ' gone' if not it.left }}" data-id="{{ it.id }}">
     <div class="gpic">{% if it.image %}<img src="{{ it.image }}" alt="" loading="lazy" draggable="false">{% else %}<span>No photo</span>{% endif %}
-      <span class="gav pill {{ 'pending' if it.left else 'yes' }}">{{ ('%d of %d left'|format(it.left, it.qty)) if it.qty > 1 else ('Available' if it.left else 'Claimed') }}</span>
       {% if items|length > 1 %}<span class="grip" title="Drag to reorder" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>{% endif %}</div>
     <div class="gbody">
       <b class="gtitle" title="{{ it.title }}">{{ it.title }}</b>
       <small class="gmeta">{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}</small>
+      <small class="gstat {{ 'av' if it.left else 'cl' }}">{{ ('%d of %d left'|format(it.left, it.qty)) if it.qty > 1 else ('Available' if it.left else 'Claimed') }}</small>
       {% if it.note %}<small class="gnote">{{ it.note }}</small>{% endif %}
       {% for c in it.claims %}
         <form method="post" class="claim"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="claim_id" value="{{ c.id }}">
-          <span>🎁 {{ c.who }}{% if not revealed %} <em class="muted">· name shown {{ reveal_text }}</em>{% endif %}</span>
+          <span>{% if revealed %}By {{ c.who }}{% else %}Name shown {{ reveal_text }}{% endif %}</span>
           <button class="linkbtn2" name="action" value="unclaim" data-msg="Remove this claim so others can claim this gift?" onclick="return confirm(this.dataset.msg)">undo</button>
         </form>
       {% endfor %}

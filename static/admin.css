@@ -657,3 +657,26 @@ body.sorting,body.sorting *{cursor:grabbing!important}
 @media (max-width:420px){.brand span{font-size:22px}.brand small{font-size:9px;letter-spacing:.16em}}
 .top .tabs a.menu-site{display:none;border-top:1px solid var(--line)!important;margin-top:4px;padding-top:12px}
 @media (max-width:760px){.top .sitebtn{display:none}.top .tabs a.menu-site{display:block}.acct .who span{display:none}}
+
+/* ===== Registry grid cleanup ===== */
+.ggrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
+.gcard{border-radius:0!important;box-shadow:none!important;border:1px solid var(--line)}
+.gcard:hover{border-color:#cfc6b2}
+.gcard .gpic{aspect-ratio:1;background:#fff;padding:16px;border-bottom:1px solid #f0ece2}
+.gcard .gpic img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}
+.gcard .gbody{padding:14px 16px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.gcard .gtitle{font-size:15px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.gcard .gmeta{font-size:13.5px;color:var(--soft)}
+.gcard .gnote{font-size:13px;color:var(--soft);font-style:italic}
+.gstat{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-top:4px}
+.gstat.av{color:#7a8a7e}.gstat.cl{color:#a8742a}
+.gcard .claim{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:var(--soft);margin-top:2px}
+.gcard .claim span{font-style:normal}
+.gcard .gfoot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid #f0ece2;margin-top:auto}
+.gcard .gfoot .glink{font-size:13.5px;color:var(--soft);text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+.gcard .gfoot .glink:hover{color:var(--green);text-decoration:underline}
+.gcard .gfoot .glink.del{margin-left:auto;color:#a35b4a}
+.grip{top:8px;right:8px;width:26px;height:26px;border-radius:0!important;background:rgba(255,255,255,.9);box-shadow:none;border:1px solid #eee8dc;opacity:0}
+.gcard:hover .grip{opacity:.9}
+@media(pointer:coarse){.grip{opacity:.9}}
+.gcard.gone .gpic img{opacity:.5}
