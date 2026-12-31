@@ -38,7 +38,7 @@
 {% block scripts %}
 <script>
 {
-const csrf = document.querySelector("meta[name=csrf]").content;
+const csrf = document.querySelector("input[name=csrf]").value;
 const pick = document.getElementById("pick"), drop = document.getElementById("drop");
 async function upload(files) {
   files = [...files].filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic)$/i.test(f.name));
