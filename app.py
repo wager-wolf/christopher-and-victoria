@@ -2067,7 +2067,8 @@ def _date(v):
 def admin_vendors():
     import datetime as _dt
     vendors = db.query("SELECT * FROM vendors ORDER BY sort, id")
-    pays = db.query("SELECT * FROM vendor_payments ORDER BY CASE WHEN due = '' THEN 1 ELSE 0 END, due, id")
+    pays = db.query("SELECT * FROM vendor_payments ORDER BY CASE WHEN COALESCE(NULLIF(plan_by, ''), due) = '' THEN 1 ELSE 0 END, "
+                    "COALESCE(NULLIF(plan_by, ''), due), id")
     docs = db.query("SELECT id, title FROM documents ORDER BY sort, id")
     by = {}
     for p in pays:
@@ -2085,7 +2086,9 @@ def admin_vendors():
         v["unscheduled"] = v["total"] - sum(p["amount"] for p in vp if not p["refundable"])
     return render_template("admin/vendors.html", vendors=vendors, by=by, upcoming=upcoming, names=names,
                            total=total, paid=paid, owed=max(total - paid, 0), deposits=deposits, today=today,
-                           docs=docs, overdue=[p for p in upcoming if p["due"] and p["due"] < today])
+                           docs=docs, overdue=[p for p in upcoming if p["due"] and p["due"] < today],
+                           behind=[p for p in upcoming if p["plan_by"] and p["plan_by"] < today and not (p["due"] and p["due"] < today)],
+                           soon=(_dt.date.today() + _dt.timedelta(days=14)).isoformat())
 
 
 @app.post("/admin/vendors")
@@ -2118,15 +2121,20 @@ def admin_vendors_post():
         flash("Vendor removed.")
         return redirect(url_for("admin_vendors"))
     elif act in ("add_payment", "save_payment") and vid:
-        vals = (f.get("label", "").strip()[:120] or "Payment", _cents(f.get("amount")), _date(f.get("due")),
+        import datetime as _dt
+        due = _date(f.get("due"))
+        plan = _date(f.get("plan_by"))
+        if due and not plan and act == "add_payment":
+            plan = (_dt.date.fromisoformat(due) - _dt.timedelta(days=30)).isoformat()
+        vals = (f.get("label", "").strip()[:120] or "Payment", _cents(f.get("amount")), due, plan,
                 _date(f.get("paid_on")), 1 if f.get("refundable") else 0, f.get("notes", "").strip()[:500])
         if act == "add_payment":
-            db.execute("INSERT INTO vendor_payments (vendor_id, label, amount, due, paid_on, refundable, notes) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                       (vid,) + vals)
+            db.execute("INSERT INTO vendor_payments (vendor_id, label, amount, due, plan_by, paid_on, refundable, notes) "
+                       "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (vid,) + vals)
             flash("Payment added.")
         else:
-            db.execute("UPDATE vendor_payments SET label = ?, amount = ?, due = ?, paid_on = ?, refundable = ?, notes = ? WHERE id = ?",
-                       vals + (pid,))
+            db.execute("UPDATE vendor_payments SET label = ?, amount = ?, due = ?, plan_by = ?, paid_on = ?, refundable = ?, notes = ? "
+                       "WHERE id = ?", vals + (pid,))
             flash("Saved.")
     elif act == "mark_paid" and pid:
         import datetime as _dt

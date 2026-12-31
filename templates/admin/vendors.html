@@ -4,23 +4,28 @@
 <section class="vt-tiles">
   <div class="vt"><span>Total booked</span><b>{{ total|usd }}</b><em>{{ vendors|length }} vendor{{ '' if vendors|length == 1 else 's' }}</em></div>
   <div class="vt vt-paid"><span>Paid so far</span><b>{{ paid|usd }}</b><em>{{ (100*paid/total)|round|int if total else 0 }}% of total</em></div>
-  <div class="vt vt-owe"><span>Still owed</span><b>{{ owed|usd }}</b><em>{% if upcoming %}next: {{ upcoming[0].amount|usd }} {{ ('on ' ~ upcoming[0].due|nicedate) if upcoming[0].due else '' }}{% else %}nothing scheduled{% endif %}</em></div>
+  <div class="vt vt-owe"><span>Still owed</span><b>{{ owed|usd }}</b><em>{% if upcoming %}{% set n = upcoming[0] %}next: {{ n.amount|usd }}{% if n.plan_by or n.due %} · pay by {{ (n.plan_by or n.due)|nicedate }}{% endif %}{% else %}nothing scheduled{% endif %}</em></div>
   <div class="vt"><span>Refundable deposits</span><b>{{ deposits|usd }}</b><em>paid, coming back</em></div>
   <div class="vt-bar"><i style="width:{{ (100*paid/total) if total else 0 }}%"></i></div>
 </section>
 
+{% if behind %}
+<p class="vt-alert soft"><b>{{ behind|length }} payment{{ '' if behind|length == 1 else 's' }} past your pay-by goal</b> (still before the contract deadline).</p>
+{% endif %}
 {% if overdue %}
 <p class="vt-alert"><b>{{ overdue|length }} payment{{ '' if overdue|length == 1 else 's' }} past due.</b> If you've already paid, tap “Mark paid” so the totals stay right.</p>
 {% endif %}
 
 <section class="card">
   <h2>Upcoming payments <i class="count">{{ upcoming|length }}</i></h2>
+  <p class="hint">Sorted by your <b>pay-by goal</b>, set ahead of each contract deadline so nothing is paid last-minute. New payments get a goal 30 days before the deadline; change it with Edit.</p>
   {% if not upcoming %}<p class="muted">Nothing left to pay. 🎉</p>{% endif %}
   <ul class="vt-up">
     {% for p in upcoming %}
-    <li class="{{ 'late' if p.due and p.due < today }}">
-      <span class="d">{{ p.due|nicedate if p.due else 'No date' }}{% if p.due and p.due < today %}<i>Past due</i>{% endif %}</span>
-      <span class="w"><b>{{ names[p.vendor_id] }}</b> · {{ p.label }}{% if p.refundable %} <i class="tag">refundable</i>{% endif %}{% if p.notes %}<small>{{ p.notes }}</small>{% endif %}</span>
+    {% set goal = p.plan_by or p.due %}
+    <li class="{{ 'late' if p.due and p.due < today else ('behind' if goal and goal < today else ('soon' if goal and goal <= soon else '')) }}">
+      <span class="d"><small>Pay by</small>{{ goal|nicedate if goal else 'No date' }}{% if p.due and p.due < today %}<i>Past contract deadline</i>{% elif goal and goal < today %}<i>Goal passed</i>{% elif goal and goal <= soon %}<i>Coming up</i>{% endif %}</span>
+      <span class="w"><b>{{ names[p.vendor_id] }}</b> · {{ p.label }}{% if p.refundable %} <i class="tag">refundable</i>{% endif %}<small>{% if p.due %}Contract deadline {{ p.due|nicedate }}{% endif %}{% if p.notes %}{{ ' · ' if p.due }}{{ p.notes }}{% endif %}</small></span>
       <span class="a">{{ p.amount|usd(true) }}</span>
       <form method="post" action="{{ url_for('admin_vendors_post') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ p.vendor_id }}"><button class="btn sm" name="action" value="mark_paid">Mark paid</button></form>
     </li>
@@ -42,14 +47,15 @@
     </header>
     {% if v.notes %}<p class="vnotes">{{ v.notes }}</p>{% endif %}
     <table class="pt">
-      <thead><tr><th>Payment</th><th>Due</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Payment</th><th>Pay by (goal)</th><th>Contract deadline</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead>
       <tbody>
       {% for p in by.get(v.id, []) %}
       <tr class="{{ 'done' if p.paid_on else ('late' if p.due and p.due < today else '') }}">
         <td>{{ p.label }}{% if p.refundable %} <i class="tag">refundable</i>{% endif %}{% if p.notes %}<small>{{ p.notes }}</small>{% endif %}</td>
+        <td class="goal">{{ (p.plan_by or p.due)|nicedate if (p.plan_by or p.due) else '—' }}</td>
         <td>{{ p.due|nicedate if p.due else '—' }}</td>
         <td class="r">{{ p.amount|usd(true) }}</td>
-        <td>{% if p.paid_on %}<span class="ok">✓ Paid {{ p.paid_on|nicedate }}</span>{% elif p.due and p.due < today %}<span class="bad">Past due</span>{% else %}<span class="muted">Not paid</span>{% endif %}</td>
+        <td>{% if p.paid_on %}<span class="ok">✓ Paid {{ p.paid_on|nicedate }}</span>{% elif p.due and p.due < today %}<span class="bad">Past due</span>{% elif (p.plan_by or p.due) and (p.plan_by or p.due) < today %}<span class="warnx">Goal passed</span>{% else %}<span class="muted">Not paid</span>{% endif %}</td>
         <td class="pa">
           <form method="post" action="{{ url_for('admin_vendors_post') }}" class="inl"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
             {% if p.paid_on %}<button class="btn ghost sm" name="action" value="mark_unpaid">Undo</button>{% else %}<button class="btn sm" name="action" value="mark_paid">Mark paid</button>{% endif %}
@@ -58,7 +64,8 @@
             <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
               <label>What<input name="label" value="{{ p.label }}"></label>
               <label>Amount<input name="amount" inputmode="decimal" value="{{ '%.2f'|format(p.amount/100) }}"></label>
-              <label>Due<input type="date" name="due" value="{{ p.due }}"></label>
+              <label>Pay by (goal)<input type="date" name="plan_by" value="{{ p.plan_by }}"></label>
+              <label>Contract deadline<input type="date" name="due" value="{{ p.due }}"></label>
               <label>Paid on<input type="date" name="paid_on" value="{{ p.paid_on }}"></label>
               <label class="ck"><input type="checkbox" name="refundable" {{ 'checked' if p.refundable }}> Refundable deposit</label>
               <label class="full">Note<input name="notes" value="{{ p.notes }}"></label>
@@ -68,7 +75,7 @@
         </td>
       </tr>
       {% endfor %}
-      {% if v.unscheduled > 0 %}<tr class="uns"><td colspan="5">{{ v.unscheduled|usd(true) }} of the total has no payment scheduled yet.</td></tr>{% endif %}
+      {% if v.unscheduled > 0 %}<tr class="uns"><td colspan="6">{{ v.unscheduled|usd(true) }} of the total has no payment scheduled yet.</td></tr>{% endif %}
       </tbody>
     </table>
     <div class="vtools">
@@ -76,7 +83,8 @@
         <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
           <label>What<input name="label" placeholder="e.g. Final payment" required></label>
           <label>Amount<input name="amount" inputmode="decimal" placeholder="0.00" required></label>
-          <label>Due<input type="date" name="due"></label>
+          <label>Contract deadline<input type="date" name="due"></label>
+          <label>Pay by (goal)<input type="date" name="plan_by" placeholder="30 days early if blank"></label>
           <label>Paid on<input type="date" name="paid_on"></label>
           <label class="ck"><input type="checkbox" name="refundable"> Refundable deposit</label>
           <label class="full">Note<input name="notes"></label>
@@ -104,12 +112,14 @@
 .vt-bar i{display:block;height:100%;background:#4f8a5a}
 .vt-alert{background:#fbecd9;color:#7a4b10;border-radius:8px;padding:10px 14px;margin:0 0 16px}
 .vt-up{list-style:none;margin:0;padding:0}
-.vt-up li{display:grid;grid-template-columns:130px 1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid rgba(0,0,0,.07)}
+.vt-up li{display:grid;grid-template-columns:150px 1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid rgba(0,0,0,.07)}
 .vt-up li:first-child{border-top:0}
 .vt-up .d{font-weight:600;font-size:14px}.vt-up .d i{display:block;font-style:normal;color:#b0452e;font-size:12px}
 .vt-up .w small,.pt small{display:block;font-size:12px;opacity:.65}
 .vt-up .a{font-weight:600;font-variant-numeric:tabular-nums}
-.vt-up li.late .d{color:#b0452e}
+.vt-up li.late .d{color:#b0452e}.vt-up li.behind .d,.vt-up li.behind .d i{color:#a8742a}.vt-up li.soon .d i{color:#3f7a4a}
+.vt-up .d small{display:block;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;opacity:.6}
+.vt-alert.soft{background:#f6efdd}.warnx{color:#a8742a;font-weight:600}.pt td.goal{font-weight:600}
 .tag{font-style:normal;font-size:11px;background:rgba(79,138,90,.14);color:#3f7a4a;border-radius:4px;padding:1px 6px}
 .vend{border-top:1px solid rgba(0,0,0,.08);padding:18px 0}
 .vend:first-of-type{border-top:0;padding-top:4px}
