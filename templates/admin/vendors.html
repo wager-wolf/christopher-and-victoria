@@ -40,7 +40,7 @@ document.querySelectorAll("form.sp").forEach(f => {
   <h2>Upcoming payments</h2>
   {% if upcoming %}
   <table class="vt up">
-    <thead><tr><th>Due</th><th>Vendor</th><th class="r">Amount</th><th class="hide-m"></th><th></th></tr></thead>
+    <thead><tr><th>Contract due</th><th>Vendor</th><th class="r">Amount</th><th class="hide-m"></th><th></th></tr></thead>
     <tbody>
     {% for p in upcoming %}{% set goal = p.due %}
       <tr class="{{ 'late' if p.due and p.due < today else ('behind' if goal and goal < today else '') }}">
@@ -85,7 +85,7 @@ document.querySelectorAll("form.sp").forEach(f => {
       {% if by.get(v.id) %}
       <h4 class="ph">Payments</h4>
       <table class="vt pt">
-        <thead><tr><th>Payment</th><th>Due</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Payment</th><th>Contract due</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead>
         <tbody>
         {% for p in by.get(v.id, []) %}{% set goal = p.due %}
         <tr class="{{ 'done' if p.paid_on }}">
@@ -104,7 +104,7 @@ document.querySelectorAll("form.sp").forEach(f => {
           <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="payment_id" value="{{ p.id }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
             <label>What<input name="label" value="{{ p.label }}"></label>
             <label>Amount<input name="amount" inputmode="decimal" value="{{ '%.2f'|format(p.amount/100) }}"></label>
-            <label>Due<input type="date" name="due" value="{{ p.due }}"></label>
+            <label>Contract due date<input type="date" name="due" value="{{ p.due }}"></label>
             <label>Paid on<input type="date" name="paid_on" value="{{ p.paid_on }}"></label>
             <label class="ck"><input type="checkbox" name="refundable" {{ 'checked' if p.refundable }}> Refundable deposit</label>
             <label class="full">Note<input name="notes" value="{{ p.notes }}"></label>
@@ -124,7 +124,7 @@ document.querySelectorAll("form.sp").forEach(f => {
         <form method="post" action="{{ url_for('admin_vendors_post') }}" class="pf"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="vendor_id" value="{{ v.id }}">
           <label>What<input name="label" placeholder="e.g. Final payment" required></label>
           <label>Amount<input name="amount" inputmode="decimal" placeholder="0.00" required></label>
-          <label>Due<input type="date" name="due"></label>
+          <label>Contract due date<input type="date" name="due"></label>
           <label>Paid on<input type="date" name="paid_on"></label>
           <label class="ck"><input type="checkbox" name="refundable"> Refundable deposit</label>
           <label class="full">Note<input name="notes"></label>
