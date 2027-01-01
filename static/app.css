@@ -669,3 +669,7 @@ input:autofill{background:#fffdf5!important;color:#1f2b22!important}
 .gchg{flex:1;white-space:nowrap;min-height:38px;border:0;border-radius:0;background:#fffaf0;color:#2c4636;box-shadow:inset 0 0 0 1.5px #2c4636;font:600 14.5px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
 .gchg:hover{background:#f1ead8}
 @media(max-width:600px){.gchg{font-size:13.5px;padding:0 6px}}
+
+/* picked-gifts bar: rounded */
+.pickbar{border-radius:999px!important;padding-left:24px!important;padding-right:8px!important}
+.pickbar .pbgo{border-radius:999px!important}
