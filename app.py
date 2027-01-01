@@ -1475,7 +1475,7 @@ def _gift_email(name, got, needs_rsvp=False):
 {(f'<tr><td align="center" style="padding:20px 28px 0"><div style="background:#f6efdf;border:1px solid #e9dcbc;padding:14px 16px;font:15px/1.5 {serif};color:{INK}">We haven&rsquo;t received your RSVP yet.<br><a href="{abs_url("/rsvp")}" style="display:inline-block;margin-top:10px;background:{G};color:#fff;text-decoration:none;font:600 12px/1 {sans};letter-spacing:.1em;padding:10px 18px">RSVP NOW</a></div></td></tr>') if needs_rsvp else ""}
 <tr><td align="center" style="padding:22px 28px 6px;font:italic 14px/1.6 {serif};color:{SOFT}">It will remain a secret. We won&rsquo;t know who bought what until after the wedding is over.</td></tr>
 <tr><td align="center" style="padding:14px 28px 30px"><a href="{abs_url('/registry')}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 26px;border-radius:2px">VIEW OUR REGISTRY</a>
-<div style="margin-top:10px;font:12px/1.5 {sans};color:{SOFT}">Changed your mind? You can release a gift from the registry page.<br>You&rsquo;ll stay signed in on the device you used. On a different browser or device, you&rsquo;ll verify your number again.</div></td></tr>
+<div style="margin-top:10px;font:12px/1.5 {sans};color:{SOFT}">Want to change your gift? Open the registry and tap &ldquo;Change gift.&rdquo;<br>You&rsquo;ll stay signed in on the device you used. On a different browser or device, you&rsquo;ll verify your number again.</div></td></tr>
 <tr><td align="center" style="background:#f6efdf;border-top:1px solid #e9dcbc;padding:16px 24px;font:12px/1.5 {sans};letter-spacing:.06em"><a href="{abs_url('/')}" style="color:{G};text-decoration:none">happilyeverbolinger.com</a></td></tr>
 </table></td></tr></table></body></html>"""
 
@@ -1894,7 +1894,10 @@ def registry_release(iid):
     else:
         db.execute("DELETE FROM registry_claims WHERE item_id = ? AND invitation_id = ? AND giver_id IS NULL", (iid, who["id"]))
     db.log("gift_released", "Someone released a gift", None, "guest")
-    flash("Released. Someone else can claim it now.")
+    if request.form.get("swap"):
+        flash("Your old gift is back on the list. Pick a new one below.")
+        return redirect(url_for("registry") + "#list")
+    flash("Removed. That gift is back on the list for someone else.")
     return redirect(url_for("registry"))
 
 

@@ -20,7 +20,7 @@
       {% endif %}
 
       {% set avail = open_items|rejectattr('mine')|list %}
-      {% if mine %}<h2 class="regh">Still On The List</h2>{% endif %}
+      {% if mine %}<h2 class="regh" id="list">Still On The List</h2>{% else %}<span id="list"></span>{% endif %}
       {% if avail %}
       <div class="gifts">
         {% for it in avail %}{% include "_gift.html" %}{% endfor %}

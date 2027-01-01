@@ -8,13 +8,14 @@
   <div class="gbtns">
     {% if it.mine %}
       {% if it.url %}<a class="gbuy" href="{{ it.url }}" target="_blank" rel="noopener">Buy gift</a>{% endif %}
+      <form method="post" class="gswap" action="{{ url_for('registry_release', iid=it.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="swap" value="1"><button class="gchg">Change gift</button></form>
     {% else %}
       <form method="post" class="gpick" data-id="{{ it.id }}" action="{{ url_for('registry_claim', iid=it.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="gbuy" aria-pressed="false"><span class="gon">✓ Picked</span><span class="goff">I'll get this</span></button></form>
     {% endif %}
     {% if it.url or it.mine %}<details class="gmore"><summary aria-label="More options"><span></span><span></span><span></span></summary>
       <div class="gmenu">
         {% if it.url %}<a href="{{ it.url }}" target="_blank" rel="noopener">View at {{ it.store or 'store' }}</a>{% endif %}
-        {% if it.mine %}<form method="post" action="{{ url_for('registry_release', iid=it.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>Release this gift</button></form>{% endif %}
+        {% if it.mine %}<form method="post" action="{{ url_for('registry_release', iid=it.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>Remove this gift</button></form>{% endif %}
       </div>
     </details>{% endif %}
   </div>

@@ -688,3 +688,18 @@ body.sorting,body.sorting *{cursor:grabbing!important}
 .taken .tkimg{width:44px;height:44px;flex:none;background:#fff;border:1px solid #eee8dc;display:grid;place-items:center;overflow:hidden}
 .taken .tkimg img{width:100%;height:100%;object-fit:contain}
 .tkundo{display:inline;margin-left:12px}
+
+/* thank-you list, tidy */
+.tyhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.tycount{font:500 12px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.tysub{margin:4px 0 14px;color:var(--soft);font-size:14px}
+.tyempty{margin:0 0 16px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--soft);font-size:14px;text-align:center}
+.giveradd{border-top:0}
+.giveradd>summary{font:500 14px Jost,sans-serif;color:var(--ink,#2c3a2f);padding:6px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.giveradd[open]>summary{margin-bottom:4px}
+.gvform{background:#faf8f2;border:1px solid var(--line);padding:16px;margin-top:8px;max-width:620px;border-radius:0}
+.gvform .gvhint{margin:0;color:var(--soft);font-size:13px}
+.gvform label>*,.gvform label .addrwrap,.gvform label div{width:100%;box-sizing:border-box}
+.gvform input,.gvform textarea{width:100%;box-sizing:border-box;border-radius:0}
+.gvform .gvaddr{margin-top:-4px}
+.gvbtns{grid-column:1/-1}

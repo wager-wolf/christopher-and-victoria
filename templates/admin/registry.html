@@ -87,33 +87,39 @@
 </section>
 
 <section class="card thanks" id="thanks">
-  <h2>Thank-you list</h2>
+  <div class="tyhead">
+    <h2>Thank-you list</h2>
+    {% set tyn = (thanks|length) + (givers|length) %}{% if tyn %}<span class="tycount">{{ tyn }} {{ "person" if tyn == 1 else "people" }}</span>{% endif %}
+  </div>
   {% if revealed %}
-  <p class="muted">Everyone who gave you a gift, with their mailing address for thank-you cards.</p>
+  <p class="tysub">Everyone who gave you a gift, with a mailing address for thank-you cards.</p>
   {% else %}
-  <p class="muted">Who claimed each registry gift stays private until <b>{{ reveal_text }}</b>, two days after the wedding. Then their names and mailing addresses appear here.{% if hidden_count %} So far, <b>{{ hidden_count }}</b> {{ 'gift has' if hidden_count == 1 else 'gifts have' }} been claimed.{% endif %}</p>
+  <p class="tysub">Registry names and addresses unlock on <b>{{ reveal_text }}</b>.{% if hidden_count %} {{ hidden_count }} {{ 'gift' if hidden_count == 1 else 'gifts' }} claimed so far.{% endif %}</p>
   {% endif %}
+  {% if thanks or givers %}
   <table class="tytable">
     <thead><tr><th>From</th><th>Gift</th><th>Mailing address</th><th></th></tr></thead>
     <tbody>
-      {% for t in thanks %}<tr><td><b>{{ t.name }}</b><small class="muted">Registry</small></td><td>{{ t.gift }}</td><td class="addr">{{ t.address or '—' }}</td><td></td></tr>{% endfor %}
-      {% for gv in givers %}<tr><td><b>{{ gv.name }}</b><small class="muted">Added by {{ gv.created_by }}</small></td><td>{{ gv.gift or '—' }}{% if gv.note %}<small class="muted">{{ gv.note }}</small>{% endif %}</td><td class="addr">{{ gv.address or '—' }}</td>
+      {% for t in thanks %}<tr><td><b>{{ t.name }}</b><small>Registry</small></td><td>{{ t.gift }}</td><td class="addr">{{ t.address or '—' }}</td><td></td></tr>{% endfor %}
+      {% for gv in givers %}<tr><td><b>{{ gv.name }}</b><small>Added by {{ gv.created_by }}</small></td><td>{{ gv.gift or '—' }}{% if gv.note %}<small>{{ gv.note }}</small>{% endif %}</td><td class="addr">{{ gv.address or '—' }}</td>
         <td><form method="post" data-msg="Remove {{ gv.name }} from the thank-you list?" onsubmit="return confirm(this.dataset.msg)"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="giver_id" value="{{ gv.id }}"><button class="glink del" name="action" value="giver_delete">Remove</button></form></td></tr>{% endfor %}
-      {% if not thanks and not givers %}<tr><td colspan="4" class="muted">No one on the list yet.</td></tr>{% endif %}
     </tbody>
   </table>
-  <details class="giveradd"{{ ' open' if not givers }}>
-    <summary class="btn small ghost">+ Add someone who gave a gift</summary>
+  {% else %}
+  <p class="tyempty">No one on the list yet.</p>
+  {% endif %}
+  <details class="giveradd">
+    <summary>+ Add a gift from outside the registry</summary>
     <form method="post" class="gvform">
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-      <p class="muted small">For gifts that didn't come through the registry, like a card in the mail from someone who couldn't come.</p>
-      <label>Name<input name="g_name" required placeholder="e.g. Aunt Linda & Uncle Joe"></label>
-      <label>Gift<input name="g_gift" placeholder="e.g. Card with a check, Le Creuset pot"></label>
-      <label class="wide">Find their address<input id="gSearch" placeholder="Start typing the street address" data-addr data-fill="#gAddr" data-verified="#gVer"></label>
-      <label class="wide">Mailing address<textarea id="gAddr" name="g_address" rows="2" placeholder="Street&#10;City, State ZIP"></textarea></label>
+      <p class="gvhint">Like a card in the mail from someone who couldn't come.</p>
+      <label>Name<input name="g_name" required placeholder="Aunt Linda & Uncle Joe"></label>
+      <label>Gift<input name="g_gift" placeholder="Card with a check"></label>
+      <label class="wide">Address<input id="gSearch" placeholder="Start typing to look it up" data-addr data-fill="#gAddr" data-verified="#gVer"></label>
+      <label class="wide gvaddr"><textarea id="gAddr" name="g_address" rows="2" aria-label="Mailing address" placeholder="Street&#10;City, State ZIP"></textarea></label>
       <input type="hidden" id="gVer" name="g_verified" value="">
       <label class="wide">Note<input name="g_note" placeholder="Optional"></label>
-      <button class="btn" name="action" value="giver_add">Add to thank-you list</button>
+      <div class="gvbtns"><button class="btn" name="action" value="giver_add">Add to list</button></div>
     </form>
   </details>
 </section>
