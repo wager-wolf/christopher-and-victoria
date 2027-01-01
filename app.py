@@ -363,7 +363,7 @@ def _guest_html(coming, people, note="", updated=False):
         hotel = f"""
 <tr><td align="center" style="padding:26px 32px 0">
   <a href="{escape(HOTEL_URL)}" style="display:inline-block;background:{E};color:{CREAM};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.18em;padding:15px 26px;border-radius:999px">BOOK THE RADNOR HOTEL</a>
-  <div style="margin-top:10px;font:italic 14px/1.5 {serif};color:{SOFT}">Our room block has a discounted rate, and a shuttle runs back to The Radnor Hotel after the reception.</div>
+  <div style="margin-top:10px;font:italic 14px/1.5 {serif};color:{SOFT}">We have a room block there, and a shuttle runs back to The Radnor Hotel after the reception.</div>
 </td></tr>"""
     note_row = f'<tr><td style="padding:8px 0 0;font:italic 14px/1.5 {serif};color:{SOFT}" colspan="2">{escape(note)}</td></tr>' if note else ""
     photo = abs_url("/static/photos/email-couple.jpg")
