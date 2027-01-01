@@ -673,3 +673,10 @@ input:autofill{background:#fffdf5!important;color:#1f2b22!important}
 /* picked-gifts bar: rounded */
 .pickbar{border-radius:999px!important;padding-left:24px!important;padding-right:8px!important}
 .pickbar .pbgo{border-radius:999px!important}
+
+/* checkout: remove a pick, Claim Gift step */
+.rc-del{flex:none;display:grid;place-items:center;width:38px;height:38px;color:#8a6f5a;border-radius:50%;text-decoration:none}
+.rc-del:hover{background:#f6efe2;color:#9c3d2e}
+.rc-claim{width:100%;margin-top:22px}
+.rc-claim[hidden]{display:none}
+#s1{scroll-margin-top:20px}

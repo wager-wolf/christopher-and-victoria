@@ -1,23 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Claim Your Gifts · PERKO-BOLINGER WEDDING June 11th 2027{% endblock %}
+{% block title %}Your Cart · PERKO-BOLINGER WEDDING June 11th 2027{% endblock %}
 {% block bodyclass %}guided{% endblock %}
 {% block content %}
 <main class="stage ffz regstage">
   {% include "_stage.html" %}
   <div class="panel">
     <article class="page regpage rc">
-      <h1 class="script">Claim Your Gifts</h1>
+      <h1 class="script">Your Cart</h1>
       <svg class="orn" viewBox="0 0 190 40" aria-hidden="true"></svg>
 
       <ul class="rc-gifts">
         {% for it in items %}
         <li><span class="rc-th">{% if it.image %}<img src="{{ it.image }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}</span>
-          <span class="rc-t"><b>{{ it.title }}</b><small>{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}</small></span></li>
+          <span class="rc-t"><b>{{ it.title }}</b><small>{{ it.price }}{{ ' · ' if it.price and it.store }}{{ it.store }}</small></span>
+          {% set rest = items|rejectattr('id', 'equalto', it.id)|map(attribute='id')|join(',') %}
+          <a class="rc-del" href="{{ url_for('registry_checkout', pick=rest) if rest else url_for('registry') }}" aria-label="Remove {{ it.title }}" title="Remove"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></a></li>
         {% endfor %}
       </ul>
       <p class="rc-edit"><a href="{{ url_for('registry') }}?pick={{ ids }}">Change my picks</a></p>
+      <button type="button" class="gbuy rc-go rc-claim" id="claimBtn">Claim {{ 'Gift' if items|length == 1 else 'Gifts' }}</button>
 
-      <div id="s1">
+      <div id="s1" hidden>
         <h2 class="rc-h">Who's giving?</h2>
         <div class="rc-mode" role="radiogroup" aria-label="Who's giving">
           <button type="button" role="radio" aria-checked="false" data-mode="guest">I'm attending the wedding</button>
@@ -74,7 +77,6 @@
         <p class="rc-small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span> · <button type="button" class="link" id="back">Change my details</button></p>
       </form>
 
-      <p class="rc-small rc-priv">It will remain a secret. We won't know who bought what until after the wedding is over.</p>
     </article>
   </div>
 </main>
@@ -162,6 +164,7 @@ const send = async (btn, err) => {
   $("#sentTo").textContent = d.masked; $("#s1").hidden = true; $("#s2").hidden = false; $("#code").focus(); cooldown();
   if (d.dev_code) { $("#devcode").hidden = false; $("#devcode").textContent = "Test mode: your code is " + d.dev_code; }
 };
+$("#claimBtn").onclick = () => { $("#claimBtn").hidden = true; $("#s1").hidden = false; $("#s1").scrollIntoView({ behavior: "smooth", block: "start" }); };
 $("#send").onclick = () => send($("#send"), $("#err1"));
 $("#resend").onclick = () => send($("#resend"), $("#err2"));
 $("#back").onclick = () => { $("#s2").hidden = true; $("#s1").hidden = false; };
