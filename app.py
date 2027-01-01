@@ -135,7 +135,7 @@ def static_version(endpoint, values):
 
 @app.context_processor
 def inject():
-    return {"site": SITE, "csrf_token": csrf_token, "admin": session.get("admin"),
+    return {"site": SITE, "csrf_token": csrf_token, "admin": session.get("admin") if _admin_ok() else None,
             "help_text": db.get_setting("help_text", DEFAULT_HELP),
             "draft": os.environ.get("DRAFT_BADGE", "0") == "1"}
 
@@ -743,12 +743,21 @@ def rsvp_done():
 
 # ------------------------------------------------------------------ admin
 
+ADMIN_STAY = 30 * 24 * 3600  # stay signed in 30 days on a device; renews with each visit
+
+
+def _admin_ok():
+    return bool(session.get("admin")) and session.get("admin_until", 0) >= time.time()
+
+
 def admin_required(fn):
     @wraps(fn)
     def wrap(*a, **kw):
-        if not session.get("admin") or session.get("admin_until", 0) < time.time():
+        if not _admin_ok():
+            session.pop("admin", None); session.pop("admin_until", None)
             return redirect(url_for("admin_login", next=request.path))
-        session["admin_until"] = time.time() + 12 * 3600
+        session["admin_until"] = time.time() + ADMIN_STAY
+        session.permanent = True
         return fn(*a, **kw)
     return wrap
 
@@ -756,6 +765,10 @@ def admin_required(fn):
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     error = ""
+    if request.method == "GET":
+        if _admin_ok():
+            return redirect(url_for("admin_dashboard"))
+        session.pop("admin", None); session.pop("admin_until", None)
     if request.method == "POST":
         if not sv.allow(f"login:{client_ip()}", 10, 900):
             error = "Too many attempts. Try again in 15 minutes."
@@ -766,7 +779,8 @@ def admin_login():
             if match:
                 session.clear()
                 session["admin"] = match["name"]
-                session["admin_until"] = time.time() + 12 * 3600
+                session["admin_until"] = time.time() + ADMIN_STAY
+                session.permanent = True
                 db.log("admin_login", "", None, match["name"])
                 nxt = request.args.get("next", "")
                 return redirect(nxt if nxt.startswith("/admin") else url_for("admin_dashboard"))
