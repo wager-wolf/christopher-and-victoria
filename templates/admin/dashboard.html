@@ -66,12 +66,6 @@
       {% else %}<p class="muted">No one has said yes to the Radnor Hotel yet.</p>{% endfor %}
     </section>
 
-    <section class="card mini">
-      <h2>Dietary needs {% if diet %}<i class="count">{{ diet|length }}</i>{% endif %}</h2>
-      {% for g in diet %}
-        <a class="drow" href="{{ url_for('admin_guest', gid=g.id) }}"><span><b>{{ g.first_name }} {{ g.last_name }}</b><small>{{ g.dietary }}</small></span><em>{{ g.meal_name or 'No dish' }}</em></a>
-      {% else %}<p class="muted">None yet.</p>{% endfor %}
-    </section>
 
     <section class="card mini">
       <h2>Registry {% if gifts %}<i class="count">{{ gifts|length }} claimed</i>{% endif %}</h2>

@@ -67,11 +67,10 @@
     </div>
     {% if errors.status %}<p class="err">{{ errors.status }}</p>{% endif %}
     <div id="yesOnly" class="yesbox">
-      <div class="row2">
+      <div>
         <div><label for="meal">Entrée</label>
           <select id="meal" name="meal"><option value="">{{ 'Not chosen yet' if meals else 'No meal options set yet' }}</option>
           {% for m in meals %}<option value="{{ m.id }}" {{ 'selected' if form.meal == m.id }}>{{ m.name }}{{ ' (vegan)' if m.silent }}</option>{% endfor %}</select></div>
-        <div><label for="dietary">Dietary needs</label><input id="dietary" name="dietary" value="{{ form.dietary }}" placeholder="e.g. nut allergy"></div>
       </div>
       <label for="song">Song request</label><input id="song" name="song" value="{{ form.song }}">
     </div>

@@ -36,7 +36,7 @@
         <a class="grow" href="{{ url_for('admin_guest', gid=g.id) }}">
           <span class="who"><b>{{ g.first_name }} {{ g.last_name }}</b>{% if g.invitation and g.invitation|trim != (g.first_name ~ ' ' ~ g.last_name)|trim %}<small>{{ g.invitation }}</small>{% endif %}</span>
           <span class="what">
-            {% if g.status == 'yes' %}<small>{{ g.meal_name or 'No dish yet' }}{% if g.dietary %} · <i class="dflag">{{ g.dietary }}</i>{% endif %}</small>{% endif %}
+            {% if g.status == 'yes' %}<small>{{ g.meal_name or 'No dish yet' }}</small>{% endif %}
             <span class="pill {{ g.status }}">{{ {'yes':'Attending','no':'Declined','pending':'Waiting'}[g.status] }}</span>
           </span>
         </a>
