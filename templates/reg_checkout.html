@@ -17,7 +17,6 @@
           <a class="rc-del" href="{{ url_for('registry_checkout', pick=rest) if rest else url_for('registry') }}" aria-label="Remove {{ it.title }}" title="Remove"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></a></li>
         {% endfor %}
       </ul>
-      <p class="rc-edit"><a href="{{ url_for('registry') }}?pick={{ ids }}">Change my picks</a></p>
       <button type="button" class="gbuy rc-go rc-claim" id="claimBtn">Claim {{ 'Gift' if items|length == 1 else 'Gifts' }}</button>
 
       <div id="s1" hidden>
@@ -77,6 +76,7 @@
         <p class="rc-small">Didn't get it? <button type="button" class="link" id="resend" disabled>Resend code</button> <span id="wait"></span> · <button type="button" class="link" id="back">Change my details</button></p>
       </form>
 
+      <p class="rc-edit rc-back"><a href="{{ url_for('registry') }}?pick={{ ids }}">Back to Registry</a></p>
     </article>
   </div>
 </main>
