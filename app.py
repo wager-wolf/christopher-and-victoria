@@ -1471,8 +1471,7 @@ def _gift_email(name, got, needs_rsvp=False):
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe3"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:{CREAM};border:1px solid #e2d4b7;border-radius:16px;overflow:hidden">
 <tr><td align="center" style="padding:30px 28px 6px"><div style="font:600 11px/1 {sans};letter-spacing:.3em;color:{G}">CHRIS &amp; TORI&rsquo;S REGISTRY</div>
-<div style="margin-top:14px;font:italic 30px/1.2 {serif};color:{E}">Thank you{(", " + str(escape(first))) if first else ""}!</div>
-<div style="margin-top:10px;font:16px/1.55 {serif};color:{INK}">{"This gift is" if len(got) == 1 else "These gifts are"} set aside for you, so nobody else will buy {"it" if len(got) == 1 else "them"}. Use the {"button" if len(got) == 1 else "buttons"} below to buy {"it" if len(got) == 1 else "them"}.</div></td></tr>
+<div style="margin-top:14px;font:italic 30px/1.2 {serif};color:{E}">Thank you{(", " + str(escape(first))) if first else ""}!</div></td></tr>
 <tr><td style="padding:10px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table></td></tr>
 {(f'<tr><td align="center" style="padding:20px 28px 0"><div style="background:#f6efdf;border:1px solid #e9dcbc;padding:14px 16px;font:15px/1.5 {serif};color:{INK}">We haven&rsquo;t received your RSVP yet.<br><a href="{abs_url("/rsvp")}" style="display:inline-block;margin-top:10px;background:{G};color:#fff;text-decoration:none;font:600 12px/1 {sans};letter-spacing:.1em;padding:10px 18px">RSVP NOW</a></div></td></tr>') if needs_rsvp else ""}
 <tr><td align="center" style="padding:14px 28px 30px"><a href="{abs_url('/registry')}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 26px;border-radius:2px">VIEW OUR REGISTRY</a>
