@@ -1458,7 +1458,7 @@ def _gift_email(name, got, needs_rsvp=False):
         img = (f'<img src="{escape(it["image"])}" width="72" height="72" alt="" style="display:block;width:72px;height:72px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee5d3">'
                if (it.get("image") or "").startswith("http") else "")
         meta = " at ".join(x for x in (it.get("price") or "", it.get("store") or "") if x)
-        buy = (f'<a href="{escape(abs_url("/registry/go/" + str(it["id"])))}" style="display:block;text-align:center;background:{E};color:{CREAM};text-decoration:none;font:600 13px/1 {sans};letter-spacing:.1em;padding:14px 18px;border-radius:2px">BUY GIFT{(" AT " + str(escape(it["store"])).upper()) if it.get("store") else ""}</a>'
+        buy = (f'<a href="{escape(abs_url("/registry/go/" + str(it["id"])))}" style="display:block;text-align:center;background:{E};color:{CREAM};text-decoration:none;font:600 13px/1 {sans};letter-spacing:.1em;padding:14px 18px;border-radius:2px">LINK TO BUY GIFT</a>'
                if it.get("url") else "")
         line = "border-bottom:1px solid #efe5cf;"
         rows += (f'<tr><td width="84" valign="top" style="padding:14px 12px {"10px" if buy else "14px"} 0;{"" if buy else line}">{img}</td>'
@@ -1474,9 +1474,9 @@ def _gift_email(name, got, needs_rsvp=False):
 <div style="margin-top:14px;font:italic 30px/1.2 {serif};color:{E}">Thank you{(", " + str(escape(first))) if first else ""}!</div></td></tr>
 <tr><td style="padding:22px 0 0;line-height:0"><img src="{abs_url('/static/photos/email-couple-wide.jpg')}" width="520" alt="Chris and Tori" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
 <tr><td style="padding:10px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table></td></tr>
+<tr><td style="padding:12px 28px 0"><a href="{abs_url('/registry')}" style="display:block;text-align:center;border:1.5px solid {E};color:{E};text-decoration:none;font:600 13px/1 {sans};letter-spacing:.1em;padding:13px 18px;border-radius:2px">GO TO REGISTRY</a></td></tr>
 {(f'<tr><td align="center" style="padding:20px 28px 0"><div style="background:#f6efdf;border:1px solid #e9dcbc;padding:14px 16px;font:15px/1.5 {serif};color:{INK}">We haven&rsquo;t received your RSVP yet.<br><a href="{abs_url("/rsvp")}" style="display:inline-block;margin-top:10px;background:{G};color:#fff;text-decoration:none;font:600 12px/1 {sans};letter-spacing:.1em;padding:10px 18px">RSVP NOW</a></div></td></tr>') if needs_rsvp else ""}
-<tr><td align="center" style="padding:14px 28px 30px"><a href="{abs_url('/registry')}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 26px;border-radius:2px">VIEW OUR REGISTRY</a>
-</td></tr>
+<tr><td style="padding:0 0 30px"></td></tr>
 <tr><td align="center" style="background:#f6efdf;border-top:1px solid #e9dcbc;padding:16px 24px;font:12px/1.5 {sans};letter-spacing:.06em"><a href="{abs_url('/')}" style="color:{G};text-decoration:none">happilyeverbolinger.com</a></td></tr>
 </table></td></tr></table></body></html>"""
 
