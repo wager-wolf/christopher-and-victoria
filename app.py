@@ -1458,11 +1458,13 @@ def _gift_email(name, got, needs_rsvp=False):
         img = (f'<img src="{escape(it["image"])}" width="72" height="72" alt="" style="display:block;width:72px;height:72px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee5d3">'
                if (it.get("image") or "").startswith("http") else "")
         meta = " at ".join(x for x in (it.get("price") or "", it.get("store") or "") if x)
-        buy = (f'<a href="{escape(abs_url("/registry/go/" + str(it["id"])))}" style="display:inline-block;margin-top:8px;background:{E};color:{CREAM};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.08em;padding:10px 18px;border-radius:2px">BUY GIFT{(" AT " + str(escape(it["store"])).upper()) if it.get("store") else ""}</a>'
+        buy = (f'<a href="{escape(abs_url("/registry/go/" + str(it["id"])))}" style="display:block;text-align:center;background:{E};color:{CREAM};text-decoration:none;font:600 13px/1 {sans};letter-spacing:.1em;padding:14px 18px;border-radius:2px">BUY GIFT{(" AT " + str(escape(it["store"])).upper()) if it.get("store") else ""}</a>'
                if it.get("url") else "")
-        rows += (f'<tr><td width="84" valign="top" style="padding:14px 12px 14px 0;border-bottom:1px solid #efe5cf">{img}</td>'
-                 f'<td valign="top" style="padding:14px 0;border-bottom:1px solid #efe5cf"><div style="font:17px/1.35 {serif};color:{INK}">{escape(it["title"])}</div>'
-                 f'<div style="font:14px/1.5 {sans};color:{SOFT}">{escape(meta)}</div>{buy}</td></tr>')
+        line = "border-bottom:1px solid #efe5cf;"
+        rows += (f'<tr><td width="84" valign="top" style="padding:14px 12px {"10px" if buy else "14px"} 0;{"" if buy else line}">{img}</td>'
+                 f'<td valign="top" style="padding:14px 0 {"10px" if buy else "14px"};{"" if buy else line}"><div style="font:17px/1.35 {serif};color:{INK}">{escape(it["title"])}</div>'
+                 f'<div style="font:14px/1.5 {sans};color:{SOFT}">{escape(meta)}</div></td></tr>'
+                 + (f'<tr><td colspan="2" style="padding:0 0 16px;{line}">{buy}</td></tr>' if buy else ""))
     first = (name or "").strip()
     return f"""<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>
 <body style="margin:0;padding:0;background:#f4efe3">
@@ -1473,9 +1475,8 @@ def _gift_email(name, got, needs_rsvp=False):
 <div style="margin-top:10px;font:16px/1.55 {serif};color:{INK}">{"This gift is" if len(got) == 1 else "These gifts are"} set aside for you, so nobody else will buy {"it" if len(got) == 1 else "them"}. Use the {"button" if len(got) == 1 else "buttons"} below to buy {"it" if len(got) == 1 else "them"}.</div></td></tr>
 <tr><td style="padding:10px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table></td></tr>
 {(f'<tr><td align="center" style="padding:20px 28px 0"><div style="background:#f6efdf;border:1px solid #e9dcbc;padding:14px 16px;font:15px/1.5 {serif};color:{INK}">We haven&rsquo;t received your RSVP yet.<br><a href="{abs_url("/rsvp")}" style="display:inline-block;margin-top:10px;background:{G};color:#fff;text-decoration:none;font:600 12px/1 {sans};letter-spacing:.1em;padding:10px 18px">RSVP NOW</a></div></td></tr>') if needs_rsvp else ""}
-<tr><td align="center" style="padding:22px 28px 6px;font:italic 14px/1.6 {serif};color:{SOFT}">It will remain a secret. We won&rsquo;t know who bought what until after the wedding is over.</td></tr>
 <tr><td align="center" style="padding:14px 28px 30px"><a href="{abs_url('/registry')}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 26px;border-radius:2px">VIEW OUR REGISTRY</a>
-<div style="margin-top:10px;font:12px/1.5 {sans};color:{SOFT}">Want to change your gift? Open the registry and tap &ldquo;Change gift.&rdquo;<br>You&rsquo;ll stay signed in on the device you used. On a different browser or device, you&rsquo;ll verify your number again.</div></td></tr>
+</td></tr>
 <tr><td align="center" style="background:#f6efdf;border-top:1px solid #e9dcbc;padding:16px 24px;font:12px/1.5 {sans};letter-spacing:.06em"><a href="{abs_url('/')}" style="color:{G};text-decoration:none">happilyeverbolinger.com</a></td></tr>
 </table></td></tr></table></body></html>"""
 
@@ -1526,8 +1527,8 @@ def _send_gift_email(who, got):
     txt = "\n\n".join(f"{it['title']}\n{it['price']} at {it['store']}\nBuy it here: {abs_url('/registry/go/' + str(it['id']))}" for it in got)
     rsvp_line = (f"\n\nWe haven't received your RSVP yet. You can reply here: {abs_url('/rsvp')}" if _needs_rsvp(who) else "")
     sv.send_email(who["email"], subj,
-                  f"Thank you for choosing a gift from our registry!\n\n{txt}{rsvp_line}\n\nIt will remain a secret. Chris and Tori won't know who bought what until after the wedding is over.\n\n"
-                  f"You'll stay signed in on this device. On a different browser or device, you'll verify your number again.\n\nView the registry: {abs_url('/registry')}",
+                  f"Thank you for choosing a gift from our registry!\n\n{txt}{rsvp_line}\n\n"
+                  f"View the registry: {abs_url('/registry')}",
                   _gift_email(who["label"], got, _needs_rsvp(who)))
 
 
