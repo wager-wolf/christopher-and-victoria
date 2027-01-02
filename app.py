@@ -1458,13 +1458,13 @@ def _gift_email(name, got, needs_rsvp=False):
         img = (f'<img src="{escape(it["image"])}" width="72" height="72" alt="" style="display:block;width:72px;height:72px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee5d3">'
                if (it.get("image") or "").startswith("http") else "")
         meta = " at ".join(x for x in (it.get("price") or "", it.get("store") or "") if x)
-        buy = (f'<a href="{escape(abs_url("/registry/go/" + str(it["id"])))}" style="display:block;text-align:center;background:{E};color:{CREAM};text-decoration:none;font:600 13px/1 {sans};letter-spacing:.1em;padding:14px 18px;border-radius:2px">LINK TO BUY GIFT</a>'
+        buy = (f'<a href="{escape(abs_url("/registry/go/" + str(it["id"])))}" style="display:inline-block;background:{E};color:{CREAM};text-decoration:none;font:600 13px/1 {sans};letter-spacing:.1em;padding:13px 22px;border-radius:2px">LINK TO BUY GIFT</a>'
                if it.get("url") else "")
         line = "border-bottom:1px solid #efe5cf;"
         rows += (f'<tr><td width="84" valign="top" style="padding:14px 12px {"10px" if buy else "14px"} 0;{"" if buy else line}">{img}</td>'
                  f'<td valign="top" style="padding:14px 0 {"10px" if buy else "14px"};{"" if buy else line}"><div style="font:17px/1.35 {serif};color:{INK}">{escape(it["title"])}</div>'
                  f'<div style="font:14px/1.5 {sans};color:{SOFT}">{escape(meta)}</div></td></tr>'
-                 + (f'<tr><td colspan="2" style="padding:0 0 16px;{line}">{buy}</td></tr>' if buy else ""))
+                 + (f'<tr><td colspan="2" align="left" style="padding:0 0 16px;{line}">{buy}</td></tr>' if buy else ""))
     first = (name or "").strip()
     return f"""<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>
 <body style="margin:0;padding:0;background:#f4efe3">
