@@ -71,7 +71,7 @@ const bloom = (x, y, s) => U("blossom", x, y, 0, s * .75);
 const orn = (() => { let o = `<path d="M8 22C50 6 70 34 95 20C120 6 140 34 182 18" fill="none" stroke="var(--gold)" stroke-width="1.2"/>`;
   for (let i = 0; i < 8; i++) { const x = 18 + i * 21 + (i > 3 ? 14 : 0) - (i > 3 ? 0 : 6); if (Math.abs(x - 95) < 16) continue; const y = 20 + Math.sin(x / 14) * 7; o += leaf(x, y, (i % 2 ? -40 : 140) + (x > 95 ? 180 : 0), .62, i % 2 ? "var(--leaf)" : "var(--leaf2)"); }
   return o + rose(95, 20, .82) + bloom(72, 15, .7) + bloom(118, 26, .7); })();
-document.querySelectorAll(".orn").forEach(s => s.innerHTML = orn);
+document.querySelectorAll(".orn").forEach(s => { s.setAttribute("viewBox", "0 0 190 40"); s.innerHTML = `<image href="/static/img/rose-divider.png" x="0" y="0" width="190" height="40" preserveAspectRatio="xMidYMid meet"/>`; });
 /* hanging vines from the top corners of the hero */
 const vine = (() => { let v = "", pts = [];
   for (let t = 0; t <= 1.0001; t += .04) { const x = 300 * (1 - t) ** 3 * 0 + 3 * (1 - t) ** 2 * t * 140 + 3 * (1 - t) * t * t * 40 + t ** 3 * 70, y = 3 * (1 - t) ** 2 * t * 20 + 3 * (1 - t) * t * t * 120 + t ** 3 * 280; pts.push([x, y]); }
@@ -83,7 +83,7 @@ const vine = (() => { let v = "", pts = [];
   [[pts[6], .9], [pts[14], .75], [pts[22], .6]].forEach(([p, s]) => v += rose(p[0].toFixed(1), p[1].toFixed(1), s));
   [[180, 12], [96, 26], [pts[10][0] + 8, pts[10][1]], [pts[18][0] - 6, pts[18][1]]].forEach(([x, y]) => v += bloom(x.toFixed ? x.toFixed(1) : x, y.toFixed ? y.toFixed(1) : y, .9));
   return v; })();
-document.querySelectorAll(".vine").forEach(s => s.innerHTML = vine);
+document.querySelectorAll(".vine").forEach(s => { s.setAttribute("viewBox", "0 0 300 300"); s.innerHTML = `<image href="/static/img/rose-corner.png" x="0" y="0" width="300" height="300" preserveAspectRatio="xMinYMin meet"/>`; });
 /* corner sprigs on the RSVP card */
 const corner = (() => { let c = `<path d="M10 10C30 12 48 22 64 40M10 10C12 30 22 48 40 64" fill="none" stroke="var(--gold)" stroke-width="1"/>`;
   [[26, 12, 20], [44, 22, 32], [12, 26, 70], [22, 44, 58]].forEach(([x, y, r], i) => c += leaf(x, y, r + (i % 2 ? 0 : 180), .7, i % 2 ? "var(--leaf)" : "var(--leaf2)"));
