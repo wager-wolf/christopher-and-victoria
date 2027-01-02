@@ -1461,8 +1461,8 @@ def _gift_email(name, got, needs_rsvp=False):
         buy = (f'<a href="{escape(abs_url("/registry/go/" + str(it["id"])))}" style="display:inline-block;background:{E};color:{CREAM};text-decoration:none;font:600 13px/1 {sans};letter-spacing:.1em;padding:13px 22px;border-radius:2px">LINK TO BUY GIFT</a>'
                if it.get("url") else "")
         line = "border-bottom:1px solid #efe5cf;"
-        rows += (f'<tr><td width="84" valign="top" style="padding:14px 12px {"10px" if buy else "14px"} 0;{"" if buy else line}">{img}</td>'
-                 f'<td valign="top" style="padding:14px 0 {"10px" if buy else "14px"};{"" if buy else line}"><div style="font:17px/1.35 {serif};color:{INK}">{escape(it["title"])}</div>'
+        rows += ((f'<tr><td width="84" valign="top" style="padding:14px 12px {"10px" if buy else "14px"} 0;{"" if buy else line}">{img}</td>' if img else '<tr>')
+                 + f'<td valign="top"{"" if img else " colspan=\"2\""} style="padding:14px 0 {"10px" if buy else "14px"};{"" if buy else line}"><div style="font:17px/1.35 {serif};color:{INK}">{escape(it["title"])}</div>'
                  f'<div style="font:14px/1.5 {sans};color:{SOFT}">{escape(meta)}</div></td></tr>'
                  + (f'<tr><td colspan="2" align="left" style="padding:0 0 16px;{line}">{buy}</td></tr>' if buy else ""))
     first = (name or "").strip()
