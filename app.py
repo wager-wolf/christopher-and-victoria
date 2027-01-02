@@ -1767,6 +1767,13 @@ def registry_checkout_party(iid):
         return jsonify(ok=False), 429
     inv = inv_by_id(iid) or abort(404)
     has_addr = all((inv.get(k) or "").strip() for k in ("address", "city", "state", "zip"))
+    me = verified_inv()
+    if me and me["id"] == inv["id"]:
+        # already text-verified as this party on this device: show their own details in full
+        full = ", ".join(x for x in ((inv.get("address") or "").strip(), (inv.get("city") or "").strip(),
+                                    " ".join(y for y in ((inv.get("state") or "").strip(), (inv.get("zip") or "").strip()) if y)) if x)
+        return jsonify(ok=True, phone=sv.pretty_phone(inv.get("phone")) if sv.normalize_phone(inv.get("phone") or "") else "",
+                       email=(inv.get("email") or "").strip(), address=full if has_addr else "")
     return jsonify(ok=True, phone=sv.mask_phone(inv.get("phone")) if sv.normalize_phone(inv.get("phone") or "") else "",
                    email=_mask_email(inv.get("email")),
                    address=", ".join(x for x in ((inv.get("city") or "").strip(), (inv.get("state") or "").strip()) if x) if has_addr else "")
