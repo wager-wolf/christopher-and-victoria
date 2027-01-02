@@ -366,7 +366,7 @@ def _guest_html(coming, people, note="", updated=False):
   <div style="margin-top:10px;font:italic 14px/1.5 {serif};color:{SOFT}">We have a room block there, and a shuttle runs back to The Radnor Hotel after the reception.</div>
 </td></tr>"""
     note_row = f'<tr><td style="padding:8px 0 0;font:italic 14px/1.5 {serif};color:{SOFT}" colspan="2">{escape(note)}</td></tr>' if note else ""
-    photo = abs_url("/static/photos/email-couple-crop.jpg")
+    photo = abs_url("/static/photos/email-couple-wide.jpg")
     rsvp = abs_url("/rsvp")
     iid = next((p.get("invitation_id") for p in people if p.get("invitation_id")), None) if people and hasattr(people[0], "get") else None
     change = abs_url(f"/invitation/{iid}") if iid else rsvp  # straight to their invitation; they confirm with a texted code
@@ -1472,7 +1472,7 @@ def _gift_email(name, got, needs_rsvp=False):
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:{CREAM};border:1px solid #e2d4b7;border-radius:16px;overflow:hidden">
 <tr><td align="center" style="padding:30px 28px 6px"><div style="font:600 11px/1 {sans};letter-spacing:.3em;color:{G}">CHRIS &amp; TORI&rsquo;S REGISTRY</div>
 <div style="margin-top:14px;font:italic 30px/1.2 {serif};color:{E}">Thank you{(", " + str(escape(first))) if first else ""}!</div></td></tr>
-<tr><td style="padding:22px 0 0;line-height:0"><img src="{abs_url('/static/photos/email-couple-crop.jpg')}" width="520" alt="Chris and Tori" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
+<tr><td style="padding:22px 0 0;line-height:0"><img src="{abs_url('/static/photos/email-couple-wide.jpg')}" width="520" alt="Chris and Tori" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
 <tr><td style="padding:10px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table></td></tr>
 {(f'<tr><td align="center" style="padding:20px 28px 0"><div style="background:#f6efdf;border:1px solid #e9dcbc;padding:14px 16px;font:15px/1.5 {serif};color:{INK}">We haven&rsquo;t received your RSVP yet.<br><a href="{abs_url("/rsvp")}" style="display:inline-block;margin-top:10px;background:{G};color:#fff;text-decoration:none;font:600 12px/1 {sans};letter-spacing:.1em;padding:10px 18px">RSVP NOW</a></div></td></tr>') if needs_rsvp else ""}
 <tr><td align="center" style="padding:14px 28px 30px"><a href="{abs_url('/registry')}" style="display:inline-block;border:1.5px solid {E};color:{E};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.12em;padding:13px 26px;border-radius:2px">VIEW OUR REGISTRY</a>
