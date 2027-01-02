@@ -17,6 +17,7 @@
       <div class="gifts">
         {% for it in mine %}{% include "_gift.html" %}{% endfor %}
       </div>
+      {% if g and g.email %}<form method="post" action="{{ url_for('registry_resend') }}" class="resend"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link">Email me my gift links</button></form>{% endif %}
       {% endif %}
 
       {% set avail = open_items|rejectattr('mine')|list %}

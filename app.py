@@ -1458,7 +1458,7 @@ def _gift_email(name, got, needs_rsvp=False):
         img = (f'<img src="{escape(it["image"])}" width="72" height="72" alt="" style="display:block;width:72px;height:72px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee5d3">'
                if (it.get("image") or "").startswith("http") else "")
         meta = " at ".join(x for x in (it.get("price") or "", it.get("store") or "") if x)
-        buy = (f'<a href="{escape(it["url"])}" style="display:inline-block;margin-top:8px;background:{E};color:{CREAM};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.08em;padding:10px 18px;border-radius:2px">BUY GIFT{(" AT " + str(escape(it["store"])).upper()) if it.get("store") else ""}</a>'
+        buy = (f'<a href="{escape(abs_url("/registry/go/" + str(it["id"])))}" style="display:inline-block;margin-top:8px;background:{E};color:{CREAM};text-decoration:none;font:600 12px/1 {sans};letter-spacing:.08em;padding:10px 18px;border-radius:2px">BUY GIFT{(" AT " + str(escape(it["store"])).upper()) if it.get("store") else ""}</a>'
                if it.get("url") else "")
         rows += (f'<tr><td width="84" valign="top" style="padding:14px 12px 14px 0;border-bottom:1px solid #efe5cf">{img}</td>'
                  f'<td valign="top" style="padding:14px 0;border-bottom:1px solid #efe5cf"><div style="font:17px/1.35 {serif};color:{INK}">{escape(it["title"])}</div>'
@@ -1523,7 +1523,7 @@ def _send_gift_email(who, got):
     if not (who and who.get("email") and got):
         return
     subj = f"Your gift for Chris & Tori: {got[0]['title'][:50]}" if len(got) == 1 else f"Your {len(got)} gifts for Chris & Tori"
-    txt = "\n\n".join(f"{it['title']}\n{it['price']} at {it['store']}\nBuy it here: {it['url']}" for it in got)
+    txt = "\n\n".join(f"{it['title']}\n{it['price']} at {it['store']}\nBuy it here: {abs_url('/registry/go/' + str(it['id']))}" for it in got)
     rsvp_line = (f"\n\nWe haven't received your RSVP yet. You can reply here: {abs_url('/rsvp')}" if _needs_rsvp(who) else "")
     sv.send_email(who["email"], subj,
                   f"Thank you for choosing a gift from our registry!\n\n{txt}{rsvp_line}\n\nIt will remain a secret. Chris and Tori won't know who bought what until after the wedding is over.\n\n"
@@ -1891,6 +1891,30 @@ def registry_thanks():
     if pend:
         _send_gift_email(who, [items[i] for i in pend if i in items])
     return render_template("reg_thanks.html", who=who, got=got, gone=last.get("gone", []), needs_rsvp=_needs_rsvp(who))
+
+
+@app.get("/registry/go/<int:iid>")
+def registry_go(iid):
+    """Store link for a gift, used in emails so the link always works and can be fixed later."""
+    it = db.query("SELECT url FROM registry_items WHERE id = ?", (iid,), one=True)
+    url = (it or {}).get("url") or ""
+    if not re.match(r"^https?://", url.strip(), re.I):
+        return redirect(url_for("registry"))
+    return redirect(url.strip())
+
+
+@app.post("/registry/resend")
+def registry_resend():
+    who = reg_claimer()
+    if not who:
+        return redirect(url_for("registry"))
+    mine = [i for i in registry_items(who) if i["mine"]]
+    if not who.get("email"):
+        flash("We don't have an email on file for you.")
+    elif mine:
+        _send_gift_email(who, mine)
+        flash(f"Sent! Check {who['email']} for your gift links.")
+    return redirect(url_for("registry") + "#yours")
 
 
 @app.post("/registry/<int:iid>/release")
